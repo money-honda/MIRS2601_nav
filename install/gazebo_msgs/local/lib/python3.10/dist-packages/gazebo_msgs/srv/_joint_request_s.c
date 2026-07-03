@@ -1,1 +1,0 @@
-/home/money/ros2_ws/build/gazebo_msgs/rosidl_generator_py/gazebo_msgs/srv/_joint_request_s.c

@@ -1,1 +1,0 @@
-/home/money/ros2_ws/build/gazebo_msgs/rosidl_generator_cpp/gazebo_msgs/srv/detail/get_link_state__type_support.hpp

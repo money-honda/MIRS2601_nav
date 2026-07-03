@@ -1,1 +1,0 @@
-/home/money/ros2_ws/build/gazebo_msgs/rosidl_generator_rs/gazebo_msgs/rust/src/srv.rs

@@ -1,1 +1,0 @@
-/home/money/ros2_ws/build/gazebo_plugins/ament_cmake_environment_hooks/local_setup.zsh

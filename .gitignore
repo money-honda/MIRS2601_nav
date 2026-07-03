@@ -1,0 +1,57 @@
+# =========================
+# ROS 2 Workspace
+# =========================
+# colcon buildによって自動生成されるディレクトリ
+build/
+install/
+log/
+
+# =========================
+# Python
+# =========================
+# ROS 2パッケージでPythonを使用する場合の中間ファイル
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 仮想環境を使用する場合
+venv/
+env/
+.venv/
+.env/
+
+# =========================
+# C++
+# =========================
+# コンパイルされたオブジェクトファイルなど（build/以外で生成された場合）
+*.o
+*.out
+*.app
+
+# =========================
+# VS Code
+# =========================
+# VS Codeのワークスペース設定を共有しない場合は有効化
+.vscode/*
+# チームで共有したい設定ファイルがある場合は以下のように除外設定を解除します
+#!.vscode/settings.json
+#!.vscode/tasks.json
+#!.vscode/launch.json
+#!.vscode/extensions.json
+#!.vscode/c_cpp_properties.json
+
+# =========================
+# OS / 環境
+# =========================
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# External Packages
+src/gazebo_ros_pkgs/
+src/turtlebot3_simulations/

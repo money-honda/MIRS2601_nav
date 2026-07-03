@@ -1,1 +1,0 @@
-/home/money/ros2_ws/build/gazebo_msgs/rosidl_typesupport_introspection_c/gazebo_msgs/srv/detail/get_model_list__rosidl_typesupport_introspection_c.h

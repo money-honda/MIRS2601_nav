@@ -1,1 +1,0 @@
-/home/money/ros2_ws/build/gazebo_msgs/rosidl_generator_py/gazebo_msgs/msg/_sensor_performance_metric.py
