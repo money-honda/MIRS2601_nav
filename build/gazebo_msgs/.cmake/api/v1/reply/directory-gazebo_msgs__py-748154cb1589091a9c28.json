@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "gazebo_msgs__py",
+		"source" : "/home/money/ros2_ws/build/gazebo_msgs/gazebo_msgs__py"
+	}
+}

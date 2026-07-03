@@ -1,0 +1,1 @@
+/home/money/ros2_ws/src/gazebo_ros_pkgs/gazebo_ros/scripts/__init__.py

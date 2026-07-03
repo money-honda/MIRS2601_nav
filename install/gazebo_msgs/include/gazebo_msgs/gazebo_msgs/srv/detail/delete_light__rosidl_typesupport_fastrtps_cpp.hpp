@@ -1,0 +1,1 @@
+/home/money/ros2_ws/build/gazebo_msgs/rosidl_typesupport_fastrtps_cpp/gazebo_msgs/srv/detail/delete_light__rosidl_typesupport_fastrtps_cpp.hpp

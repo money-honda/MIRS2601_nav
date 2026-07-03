@@ -1,0 +1,16 @@
+/home/money/ros2_ws/install/gazebo_dev/share/ament_index/resource_index/package_run_dependencies/gazebo_dev
+/home/money/ros2_ws/install/gazebo_dev/share/ament_index/resource_index/parent_prefix_path/gazebo_dev
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/environment/ament_prefix_path.sh
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/environment/ament_prefix_path.dsv
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/environment/path.sh
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/environment/path.dsv
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/local_setup.bash
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/local_setup.sh
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/local_setup.zsh
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/local_setup.dsv
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/package.dsv
+/home/money/ros2_ws/install/gazebo_dev/share/ament_index/resource_index/packages/gazebo_dev
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/cmake/gazebo_dev-extras.cmake
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/cmake/gazebo_devConfig.cmake
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/cmake/gazebo_devConfig-version.cmake
+/home/money/ros2_ws/install/gazebo_dev/share/gazebo_dev/package.xml
