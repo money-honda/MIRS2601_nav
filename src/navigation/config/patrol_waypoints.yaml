@@ -1,0 +1,11 @@
+mirs_patrol:
+  ros__parameters:
+    frame_id: map
+    loop: false
+    start_delay_sec: 0.0
+    server_timeout_sec: 30.0
+    goal_timeout_sec: 0.0
+    waypoints:
+      - "0.5,0.0,0.0"
+      - "0.5,0.5,1.5708"
+      - "0.0,0.5,3.1416"

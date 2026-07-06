@@ -31,5 +31,19 @@ install(
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(
+  PROGRAMS
+    scripts/fake_navigate_to_pose.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME fake_navigate_to_pose
+)
+
+install(
+  PROGRAMS
+    scripts/mirs_patrol.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME mirs_patrol
+)
+
 # ament_package は必須
 ament_package()
