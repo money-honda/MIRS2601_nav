@@ -27,7 +27,7 @@ endif()
 
 # install ディレクトリに launch, config, maps をコピーする
 install(
-  DIRECTORY launch config maps
+  DIRECTORY launch config maps urdf rviz
   DESTINATION share/${PROJECT_NAME}
 )
 
@@ -43,6 +43,13 @@ install(
     scripts/mirs_patrol.py
   DESTINATION lib/${PROJECT_NAME}
   RENAME mirs_patrol
+)
+
+install(
+  PROGRAMS
+    scripts/virtual_mirs_robot.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME virtual_mirs_robot
 )
 
 # ament_package は必須

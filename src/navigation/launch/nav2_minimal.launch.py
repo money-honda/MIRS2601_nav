@@ -19,6 +19,7 @@ def generate_launch_description():
     params_file = LaunchConfiguration('params_file')
     publish_fake_odom_tf = LaunchConfiguration('publish_fake_odom_tf')
     publish_fake_map_tf = LaunchConfiguration('publish_fake_map_tf')
+    amcl_tf_broadcast = LaunchConfiguration('amcl_tf_broadcast')
     log_level = LaunchConfiguration('log_level')
 
     description_path = os.path.join(
@@ -46,6 +47,7 @@ def generate_launch_description():
             param_rewrites={
                 'use_sim_time': use_sim_time,
                 'yaml_filename': map_file,
+                'tf_broadcast': amcl_tf_broadcast,
             },
             convert_types=True,
         ),
@@ -99,6 +101,11 @@ def generate_launch_description():
             'publish_fake_map_tf',
             default_value='false',
             description='Publish a static map->odom transform for launch-only checks',
+        ),
+        DeclareLaunchArgument(
+            'amcl_tf_broadcast',
+            default_value='true',
+            description='Let AMCL publish map->odom transform',
         ),
         DeclareLaunchArgument(
             'log_level',
@@ -237,7 +244,7 @@ def generate_launch_description():
 
     nodes.append(Node(
         package='nav2_velocity_smoother',
-        executable='velocity_smoother',
+        executable='velocity_smoother', 
         name='velocity_smoother',
         output='screen',
         parameters=[configured_params],

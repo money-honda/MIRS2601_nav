@@ -1,0 +1,10 @@
+virtual_demo_goal_sender:
+  ros__parameters:
+    action_name: navigate_to_pose
+    frame_id: map
+    loop: false
+    start_delay_sec: 0.0
+    server_timeout_sec: 20.0
+    goal_timeout_sec: 60.0
+    waypoints:
+      - "2.0,1.0,0.0"
