@@ -1,0 +1,25 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 50  # 制御の更新頻度 (50Hz = 1秒間に50回計算)
+
+    # 1. 各関節の現在状態を配信する機能
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    # 2. 差動駆動用のコントローラ
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+# 差動駆動コントローラ個別の詳細設定
+diff_drive_controller:
+  ros__parameters:
+    # URDFで定義したジョイント名と合わせる（超重要）
+    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+
+    # URDFで設定したロボットの物理サイズと合わせる
+    wheel_separation: 0.22  # 左右の車輪の中心間距離 (m)
+    wheel_radius: 0.05      # 車輪の半径 (m)
+
+    # ROS 2標準の速度コマンド形式を使用する設定
+    use_stamped_vel: false
