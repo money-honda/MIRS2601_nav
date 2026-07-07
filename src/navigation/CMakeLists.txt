@@ -52,5 +52,12 @@ install(
   RENAME virtual_mirs_robot
 )
 
+install(
+  PROGRAMS
+    scripts/dummy_lidar.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME dummy_lidar
+)
+
 # ament_package は必須
 ament_package()

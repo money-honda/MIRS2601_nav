@@ -171,10 +171,13 @@ def main(args=None):
             node.get_logger().error(str(exc))
         else:
             print(exc)
+    except KeyboardInterrupt:
+        exit_code = 130
     finally:
         if node is not None:
             node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
     return exit_code
 

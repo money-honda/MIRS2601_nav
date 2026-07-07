@@ -8,6 +8,7 @@ def generate_launch_description():
     pkg_share = get_package_share_directory('MIRS2601_robot_control')
     urdf_file = os.path.join(pkg_share, 'urdf', 'test_robot.urdf.xacro')
     config_file = os.path.join(pkg_share, 'config', 'controllers.yaml')
+    diff_drive_params_file = os.path.join(pkg_share, 'config', 'diff_drive_controller.yaml')
 
     # 1. ロボットモデルの配信
     robot_state_publisher = Node(
@@ -35,7 +36,7 @@ def generate_launch_description():
     diff_drive_controller = Node(
         package='controller_manager',
         executable='spawner',
-        arguments=['diff_drive_controller'],
+        arguments=['diff_drive_controller', '--param-file', diff_drive_params_file],
     )
 
     # 5. RViz2の起動
@@ -50,7 +51,7 @@ def generate_launch_description():
         package='rqt_robot_steering',
         executable='rqt_robot_steering',
         remappings=[
-            ('/cmd_vel', '/diff_drive_controller/cmd_vel_unstamped')
+            ('/cmd_vel', '/controller_manager/cmd_vel_unstamped')
         ]
     )
 

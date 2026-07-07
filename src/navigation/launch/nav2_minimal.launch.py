@@ -21,6 +21,9 @@ def generate_launch_description():
     publish_fake_map_tf = LaunchConfiguration('publish_fake_map_tf')
     amcl_tf_broadcast = LaunchConfiguration('amcl_tf_broadcast')
     log_level = LaunchConfiguration('log_level')
+    odom_topic = LaunchConfiguration('odom_topic')
+    cmd_vel_output_topic = LaunchConfiguration('cmd_vel_output_topic')
+    start_robot_state_publisher = LaunchConfiguration('start_robot_state_publisher')
 
     description_path = os.path.join(
         package_dir,
@@ -48,6 +51,7 @@ def generate_launch_description():
                 'use_sim_time': use_sim_time,
                 'yaml_filename': map_file,
                 'tf_broadcast': amcl_tf_broadcast,
+                'odom_topic': odom_topic,
             },
             convert_types=True,
         ),
@@ -88,6 +92,21 @@ def generate_launch_description():
             description='Use /clock from simulation',
         ),
         DeclareLaunchArgument(
+            'odom_topic',
+            default_value='/odom',
+            description='Odometry topic used by Nav2',
+        ),
+        DeclareLaunchArgument(
+            'cmd_vel_output_topic',
+            default_value='cmd_vel',
+            description='Final velocity command topic published by Nav2',
+        ),
+        DeclareLaunchArgument(
+            'start_robot_state_publisher',
+            default_value='true',
+            description='Start the built-in robot_state_publisher',
+        ),
+        DeclareLaunchArgument(
             'autostart',
             default_value='true',
             description='Automatically transition Nav2 lifecycle nodes to active',
@@ -118,6 +137,7 @@ def generate_launch_description():
 
     if os.path.exists(description_path):
         nodes.append(Node(
+            condition=IfCondition(start_robot_state_publisher),
             package='robot_state_publisher',
             executable='robot_state_publisher',
             name='robot_state_publisher',
@@ -251,7 +271,7 @@ def generate_launch_description():
         arguments=['--ros-args', '--log-level', log_level],
         remappings=remappings + [
             ('cmd_vel', 'cmd_vel_nav'),
-            ('cmd_vel_smoothed', 'cmd_vel'),
+            ('cmd_vel_smoothed', cmd_vel_output_topic),
         ],
     ))
 
