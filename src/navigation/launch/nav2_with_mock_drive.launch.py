@@ -18,6 +18,7 @@ def generate_launch_description():
     map_file = LaunchConfiguration('map')
     params_file = LaunchConfiguration('params_file')
     start_dummy_lidar = LaunchConfiguration('start_dummy_lidar')
+    virtual_obstacles = LaunchConfiguration('virtual_obstacles')
     autostart_goal = LaunchConfiguration('autostart_goal')
     goal_delay_sec = LaunchConfiguration('goal_delay_sec')
     log_level = LaunchConfiguration('log_level')
@@ -87,6 +88,11 @@ def generate_launch_description():
             description='Start a dummy /scan publisher for bench tests',
         ),
         DeclareLaunchArgument(
+            'virtual_obstacles',
+            default_value='rect:0.25,0.75,0.65,1.10',
+            description='Semicolon-separated LiDAR-only obstacles: rect:x0,y0,x1,y1 or circle:x,y,r',
+        ),
+        DeclareLaunchArgument(
             'autostart_goal',
             default_value='false',
             description='Automatically send the obstacle demo NavigateToPose goal',
@@ -111,6 +117,7 @@ def generate_launch_description():
                 'scan_topic': 'scan',
                 'frame_id': 'laser',
                 'map': map_file,
+                'virtual_obstacles': virtual_obstacles,
             }],
             arguments=['--ros-args', '--log-level', log_level],
         ),

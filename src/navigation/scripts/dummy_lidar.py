@@ -26,6 +26,7 @@ class DummyLidar(Node):
         self.declare_parameter('range_min', 0.05)
         self.declare_parameter('range_max', 8.0)
         self.declare_parameter('ray_step', 0.025)
+        self.declare_parameter('virtual_obstacles', '')
 
         scan_topic = self.get_parameter('scan_topic').value
         self.frame_id = self.get_parameter('frame_id').value
@@ -38,6 +39,9 @@ class DummyLidar(Node):
         self.range_min = float(self.get_parameter('range_min').value)
         self.range_max = float(self.get_parameter('range_max').value)
         self.ray_step = float(self.get_parameter('ray_step').value)
+        self.virtual_obstacles = self._parse_virtual_obstacles(
+            self.get_parameter('virtual_obstacles').value
+        )
         publish_rate = float(self.get_parameter('publish_rate').value)
 
         self.scan_count = (
@@ -50,14 +54,54 @@ class DummyLidar(Node):
         self.timer = self.create_timer(1.0 / publish_rate, self.publish_scan)
 
         self.get_logger().info(
-            'dummy lidar ready: topic=%s frame=%s beams=%d map=%s'
+            'dummy lidar ready: topic=%s frame=%s beams=%d map=%s virtual_obstacles=%d'
             % (
                 scan_topic,
                 self.frame_id,
                 self.scan_count,
                 self.map_info['image_path'] if self.map_info else 'none',
+                len(self.virtual_obstacles),
             )
         )
+
+    def _parse_virtual_obstacles(self, obstacle_specs):
+        obstacles = []
+        if not obstacle_specs:
+            return obstacles
+
+        for raw_spec in str(obstacle_specs).split(';'):
+            spec = raw_spec.strip()
+            if not spec:
+                continue
+
+            try:
+                shape, values = spec.split(':', 1)
+                numbers = [float(value.strip()) for value in values.split(',')]
+            except ValueError as exc:
+                self.get_logger().warn('invalid virtual obstacle "%s": %s' % (spec, exc))
+                continue
+
+            if shape == 'rect' and len(numbers) == 4:
+                min_x, min_y, max_x, max_y = numbers
+                obstacles.append({
+                    'type': 'rect',
+                    'min_x': min(min_x, max_x),
+                    'min_y': min(min_y, max_y),
+                    'max_x': max(min_x, max_x),
+                    'max_y': max(min_y, max_y),
+                })
+            elif shape == 'circle' and len(numbers) == 3:
+                center_x, center_y, radius = numbers
+                obstacles.append({
+                    'type': 'circle',
+                    'center_x': center_x,
+                    'center_y': center_y,
+                    'radius': max(0.0, radius),
+                })
+            else:
+                self.get_logger().warn('unsupported virtual obstacle "%s"' % spec)
+
+        return obstacles
 
     def _load_map(self, yaml_path):
         if not yaml_path:
@@ -127,6 +171,9 @@ class DummyLidar(Node):
         return math.atan2(siny_cosp, cosy_cosp)
 
     def _is_occupied(self, world_x, world_y):
+        if self._is_virtual_obstacle(world_x, world_y):
+            return True
+
         if self.map_info is None:
             return False
 
@@ -146,6 +193,21 @@ class DummyLidar(Node):
         else:
             occupancy = (255.0 - value) / 255.0
         return occupancy >= self.map_info['occupied_thresh']
+
+    def _is_virtual_obstacle(self, world_x, world_y):
+        for obstacle in self.virtual_obstacles:
+            if obstacle['type'] == 'rect':
+                if (
+                    obstacle['min_x'] <= world_x <= obstacle['max_x']
+                    and obstacle['min_y'] <= world_y <= obstacle['max_y']
+                ):
+                    return True
+            elif obstacle['type'] == 'circle':
+                dx = world_x - obstacle['center_x']
+                dy = world_y - obstacle['center_y']
+                if dx * dx + dy * dy <= obstacle['radius'] * obstacle['radius']:
+                    return True
+        return False
 
     def _raycast(self, origin_x, origin_y, angle):
         distance = self.range_min

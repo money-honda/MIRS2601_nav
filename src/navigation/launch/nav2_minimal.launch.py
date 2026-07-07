@@ -2,7 +2,7 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, TimerAction
 from launch.conditions import IfCondition
 from launch.substitutions import Command, LaunchConfiguration
 from launch_ros.actions import Node
@@ -275,18 +275,23 @@ def generate_launch_description():
         ],
     ))
 
-    nodes.append(Node(
-        package='nav2_lifecycle_manager',
-        executable='lifecycle_manager',
-        name='lifecycle_manager_navigation',
-        output='screen',
-        arguments=['--ros-args', '--log-level', log_level],
-        parameters=[{
-            'use_sim_time': use_sim_time,
-            'autostart': autostart,
-            'node_names': lifecycle_nodes,
-        }],
-        remappings=remappings,
+    nodes.append(TimerAction(
+        period=3.0,
+        actions=[
+            Node(
+                package='nav2_lifecycle_manager',
+                executable='lifecycle_manager',
+                name='lifecycle_manager_navigation',
+                output='screen',
+                arguments=['--ros-args', '--log-level', log_level],
+                parameters=[{
+                    'use_sim_time': use_sim_time,
+                    'autostart': autostart,
+                    'node_names': lifecycle_nodes,
+                }],
+                remappings=remappings,
+            ),
+        ],
     ))
 
     return LaunchDescription(nodes)
