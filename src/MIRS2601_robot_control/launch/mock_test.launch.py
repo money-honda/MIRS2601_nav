@@ -45,10 +45,20 @@ def generate_launch_description():
         output='screen'
     )
 
+    # 6. スライダー(rqt_robot_steering)の起動とトピック名の自動変換
+    rqt_steering_node = Node(
+        package='rqt_robot_steering',
+        executable='rqt_robot_steering',
+        remappings=[
+            ('/cmd_vel', '/diff_drive_controller/cmd_vel_unstamped')
+        ]
+    )
+
     return LaunchDescription([
         robot_state_publisher,
         controller_manager,
         joint_state_broadcaster,
         diff_drive_controller,
-        rviz_node
+        rviz_node,
+        rqt_steering_node
     ])
