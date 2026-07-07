@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<robot name="mirs2601_test" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- =============================== -->
+  <!-- 1. 物理パラメータの定義            -->
+  <!-- =============================== -->
+  <xacro:property name="body_mass" value="1.0" />
+  <xacro:property name="wheel_mass" value="0.1" />
+  <xacro:property name="wheel_radius" value="0.05" />
+  <xacro:property name="wheel_length" value="0.02" />
+  <xacro:property name="wheel_separation" value="0.22" /> <!-- 左右車輪の間隔 -->
+
+  <!-- =============================== -->
+  <!-- 2. リンク（身体のパーツ）の定義     -->
+  <!-- =============================== -->
+
+  <!-- ボディ（ base_link） -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.3 0.2 0.1"/>
+      </geometry>
+      <material name="cyan">
+        <color rgba="0.0 1.0 1.0 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.3 0.2 0.1"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="${body_mass}"/>
+      <inertia ixx="0.0041" ixy="0" ixz="0" iyy="0.0083" iyz="0" izz="0.0091"/>
+    </inertial>
+  </link>
+
+  <!-- 左車輪（ left_wheel） -->
+  <link name="left_wheel_link">
+    <visual>
+      <geometry>
+        <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.0 0.0 0.0 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="${wheel_mass}"/>
+      <inertia ixx="0.000072" ixy="0" ixz="0" iyy="0.000072" iyz="0" izz="0.000125"/>
+    </inertial>
+  </link>
+
+  <!-- 右車輪（ right_wheel） -->
+  <link name="right_wheel_link">
+    <visual>
+      <geometry>
+        <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.0 0.0 0.0 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="${wheel_mass}"/>
+      <inertia ixx="0.000072" ixy="0" ixz="0" iyy="0.000072" iyz="0" izz="0.000125"/>
+    </inertial>
+  </link>
+
+  <!-- =============================== -->
+  <!-- 3. ジョイント（関節）の定義          -->
+  <!-- =============================== -->
+
+  <!-- 左車輪のジョイント -->
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <axis xyz="0 1 0"/> <!-- 車輪の回転軸 -->
+    <origin xyz="0 ${wheel_separation/2} -0.05" rpy="-1.5708 0 0"/> <!-- 配置位置 -->
+  </joint>
+
+  <!-- 右車輪のジョイント -->
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <origin xyz="0 ${-wheel_separation/2} -0.05" rpy="-1.5708 0 0"/>
+  </joint>
+
+  <!-- =============================== -->
+  <!-- 4. ros2_control の設定項目       -->
+  <!-- =============================== -->
+  <!-- ❗ ここが Drive担当のメイン作業箇所です -->
+  <ros2_control name="mirs2601_test_robot_system" type="system">
+    <hardware>
+      <plugin>mock_components/GenericSystem</plugin>
+      <param name="calculate_dynamics">true</param>
+    </hardware>
+
+    <joint name="left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+</robot>

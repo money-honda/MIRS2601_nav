@@ -1,0 +1,272 @@
+import os
+
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition
+from launch.substitutions import Command, LaunchConfiguration
+from launch_ros.actions import Node
+from launch_ros.descriptions import ParameterFile
+from nav2_common.launch import RewrittenYaml
+
+
+def generate_launch_description():
+    package_dir = get_package_share_directory('navigation')
+
+    use_sim_time = LaunchConfiguration('use_sim_time')
+    autostart = LaunchConfiguration('autostart')
+    map_file = LaunchConfiguration('map')
+    params_file = LaunchConfiguration('params_file')
+    publish_fake_odom_tf = LaunchConfiguration('publish_fake_odom_tf')
+    publish_fake_map_tf = LaunchConfiguration('publish_fake_map_tf')
+    amcl_tf_broadcast = LaunchConfiguration('amcl_tf_broadcast')
+    log_level = LaunchConfiguration('log_level')
+
+    description_path = os.path.join(
+        package_dir,
+        'urdf',
+        'mirs_crawler.xacro'
+    )
+
+    default_map_file = os.path.join(
+        package_dir,
+        'maps',
+        'empty_maps.yaml'
+    )
+
+    default_params_file = os.path.join(
+        package_dir,
+        'config',
+        'nav2_params.yaml'
+    )
+
+    configured_params = ParameterFile(
+        RewrittenYaml(
+            source_file=params_file,
+            root_key='',
+            param_rewrites={
+                'use_sim_time': use_sim_time,
+                'yaml_filename': map_file,
+                'tf_broadcast': amcl_tf_broadcast,
+            },
+            convert_types=True,
+        ),
+        allow_substs=True,
+    )
+
+    remappings = [
+        ('/tf', 'tf'),
+        ('/tf_static', 'tf_static'),
+    ]
+
+    lifecycle_nodes = [
+        'map_server',
+        'amcl',
+        'controller_server',
+        'smoother_server',
+        'planner_server',
+        'behavior_server',
+        'bt_navigator',
+        'waypoint_follower',
+        'velocity_smoother',
+    ]
+
+    launch_arguments = [
+        DeclareLaunchArgument(
+            'map',
+            default_value=default_map_file,
+            description='Full path to map yaml file',
+        ),
+        DeclareLaunchArgument(
+            'params_file',
+            default_value=default_params_file,
+            description='Full path to Nav2 parameter file',
+        ),
+        DeclareLaunchArgument(
+            'use_sim_time',
+            default_value='false',
+            description='Use /clock from simulation',
+        ),
+        DeclareLaunchArgument(
+            'autostart',
+            default_value='true',
+            description='Automatically transition Nav2 lifecycle nodes to active',
+        ),
+        DeclareLaunchArgument(
+            'publish_fake_odom_tf',
+            default_value='false',
+            description='Publish a static odom->base_link transform for launch-only checks',
+        ),
+        DeclareLaunchArgument(
+            'publish_fake_map_tf',
+            default_value='false',
+            description='Publish a static map->odom transform for launch-only checks',
+        ),
+        DeclareLaunchArgument(
+            'amcl_tf_broadcast',
+            default_value='true',
+            description='Let AMCL publish map->odom transform',
+        ),
+        DeclareLaunchArgument(
+            'log_level',
+            default_value='info',
+            description='ROS log level',
+        ),
+    ]
+
+    nodes = list(launch_arguments)
+
+    if os.path.exists(description_path):
+        nodes.append(Node(
+            package='robot_state_publisher',
+            executable='robot_state_publisher',
+            name='robot_state_publisher',
+            parameters=[{
+                'use_sim_time': use_sim_time,
+                'robot_description': Command(['xacro ', description_path]),
+            }],
+            output='screen'
+        ))
+
+    nodes.append(Node(
+        condition=IfCondition(publish_fake_map_tf),
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='fake_map_to_odom',
+        arguments=[
+            '--x', '0',
+            '--y', '0',
+            '--z', '0',
+            '--roll', '0',
+            '--pitch', '0',
+            '--yaw', '0',
+            '--frame-id', 'map',
+            '--child-frame-id', 'odom',
+        ],
+    ))
+
+    nodes.append(Node(
+        condition=IfCondition(publish_fake_odom_tf),
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='fake_odom_to_base_link',
+        arguments=[
+            '--x', '0',
+            '--y', '0',
+            '--z', '0',
+            '--roll', '0',
+            '--pitch', '0',
+            '--yaw', '0',
+            '--frame-id', 'odom',
+            '--child-frame-id', 'base_link',
+        ],
+    ))
+
+    nodes.append(Node(
+        package='nav2_map_server',
+        executable='map_server',
+        name='map_server',
+        output='screen',
+        parameters=[configured_params],
+        arguments=['--ros-args', '--log-level', log_level],
+        remappings=remappings,
+    ))
+
+    nodes.append(Node(
+        package='nav2_amcl',
+        executable='amcl',
+        name='amcl',
+        output='screen',
+        parameters=[configured_params],
+        arguments=['--ros-args', '--log-level', log_level],
+        remappings=remappings,
+    ))
+
+    nodes.append(Node(
+        package='nav2_controller',
+        executable='controller_server',
+        name='controller_server',
+        output='screen',
+        parameters=[configured_params],
+        arguments=['--ros-args', '--log-level', log_level],
+        remappings=remappings + [('cmd_vel', 'cmd_vel_nav')],
+    ))
+
+    nodes.append(Node(
+        package='nav2_smoother',
+        executable='smoother_server',
+        name='smoother_server',
+        output='screen',
+        parameters=[configured_params],
+        arguments=['--ros-args', '--log-level', log_level],
+        remappings=remappings,
+    ))
+
+    nodes.append(Node(
+        package='nav2_planner',
+        executable='planner_server',
+        name='planner_server',
+        output='screen',
+        parameters=[configured_params],
+        arguments=['--ros-args', '--log-level', log_level],
+        remappings=remappings,
+    ))
+
+    nodes.append(Node(
+        package='nav2_behaviors',
+        executable='behavior_server',
+        name='behavior_server',
+        output='screen',
+        parameters=[configured_params],
+        arguments=['--ros-args', '--log-level', log_level],
+        remappings=remappings,
+    ))
+
+    nodes.append(Node(
+        package='nav2_bt_navigator',
+        executable='bt_navigator',
+        name='bt_navigator',
+        output='screen',
+        parameters=[configured_params],
+        arguments=['--ros-args', '--log-level', log_level],
+        remappings=remappings,
+    ))
+
+    nodes.append(Node(
+        package='nav2_waypoint_follower',
+        executable='waypoint_follower',
+        name='waypoint_follower',
+        output='screen',
+        parameters=[configured_params],
+        arguments=['--ros-args', '--log-level', log_level],
+        remappings=remappings,
+    ))
+
+    nodes.append(Node(
+        package='nav2_velocity_smoother',
+        executable='velocity_smoother', 
+        name='velocity_smoother',
+        output='screen',
+        parameters=[configured_params],
+        arguments=['--ros-args', '--log-level', log_level],
+        remappings=remappings + [
+            ('cmd_vel', 'cmd_vel_nav'),
+            ('cmd_vel_smoothed', 'cmd_vel'),
+        ],
+    ))
+
+    nodes.append(Node(
+        package='nav2_lifecycle_manager',
+        executable='lifecycle_manager',
+        name='lifecycle_manager_navigation',
+        output='screen',
+        arguments=['--ros-args', '--log-level', log_level],
+        parameters=[{
+            'use_sim_time': use_sim_time,
+            'autostart': autostart,
+            'node_names': lifecycle_nodes,
+        }],
+        remappings=remappings,
+    ))
+
+    return LaunchDescription(nodes)
