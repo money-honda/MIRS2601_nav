@@ -110,6 +110,7 @@ def generate_launch_description():
             parameters=[{
                 'scan_topic': 'scan',
                 'frame_id': 'laser',
+                'map': map_file,
             }],
             arguments=['--ros-args', '--log-level', log_level],
         ),
