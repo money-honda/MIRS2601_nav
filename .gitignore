@@ -5,6 +5,7 @@
 build/
 install/
 log/
+ros_logs/
 
 # =========================
 # Python
