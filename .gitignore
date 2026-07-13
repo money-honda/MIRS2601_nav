@@ -56,3 +56,6 @@ Desktop.ini
 # External Packages
 src/gazebo_ros_pkgs/
 src/turtlebot3_simulations/
+src/micro_ros_agent/
+src/micro_ros_msgs/
+tools/
