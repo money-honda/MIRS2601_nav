@@ -24,6 +24,8 @@ constexpr uint8_t LEFT_ENCODER_A_PIN = 18;
 constexpr uint8_t LEFT_ENCODER_B_PIN = 19;
 constexpr uint8_t RIGHT_ENCODER_A_PIN = 16;
 constexpr uint8_t RIGHT_ENCODER_B_PIN = 17;
+constexpr int8_t LEFT_ENCODER_SIGN = -1;
+constexpr int8_t RIGHT_ENCODER_SIGN = 1;
 
 // Based on mirs2502/mirs2502_esp32 mirs24_esp32 config.h.
 constexpr float WHEEL_RADIUS_M = 0.0391f;
@@ -156,14 +158,14 @@ int8_t IRAM_ATTR quadratureDelta(uint8_t previous_state, uint8_t current_state)
 void IRAM_ATTR handleLeftEncoder()
 {
   const uint8_t left_state = readEncoderState(LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN);
-  left_wheel.ticks += quadratureDelta(left_wheel.encoder_state, left_state);
+  left_wheel.ticks += LEFT_ENCODER_SIGN * quadratureDelta(left_wheel.encoder_state, left_state);
   left_wheel.encoder_state = left_state;
 }
 
 void IRAM_ATTR handleRightEncoder()
 {
   const uint8_t right_state = readEncoderState(RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN);
-  right_wheel.ticks += quadratureDelta(right_wheel.encoder_state, right_state);
+  right_wheel.ticks += RIGHT_ENCODER_SIGN * quadratureDelta(right_wheel.encoder_state, right_state);
   right_wheel.encoder_state = right_state;
 }
 

@@ -22,6 +22,7 @@ install(DIRECTORY
 )
 
 install(PROGRAMS
+  scripts/drive_open_loop_test.py
   scripts/odom_calibration_test.py
   DESTINATION lib/${PROJECT_NAME}
 )

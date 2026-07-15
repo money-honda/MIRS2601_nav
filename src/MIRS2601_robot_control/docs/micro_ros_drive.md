@@ -16,6 +16,9 @@ PC側ではmicro-ROS Agentを起動して実機の駆動系をROS 2に接続す�
 | 16 | 右Encoder A |
 | 17 | 右Encoder B |
 
+Arduino単体の `encoder_plotter_test` で確認した結果に合わせて、
+micro-ROSスケッチでは左エンコーダのtick符号を反転している。
+
 ## ROS 2トピック
 
 - Subscribe: `/cmd_vel` (`geometry_msgs/msg/Twist`)
@@ -40,12 +43,60 @@ ESP32 Dev Moduleは通常 `/dev/ttyUSB0` として見えるため、launchのデ
 別端末で速度指令を送って、車輪の向きとエンコーダの符号を確認する。
 
 ```bash
-ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.05}, angular: {z: 0.0}}"
+ros2 topic pub --rate 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.5}, angular: {z: 0.0}}"
 ros2 topic echo --once /odom
 ros2 topic echo --once /wheel_ticks
 ros2 topic echo --once /encoder_raw
 ros2 run tf2_ros tf2_echo odom base_link
 ```
+
+`/cmd_vel` は500 msでタイムアウトするため、動作試験では1回だけではなく連続送信する。
+停止するときは `ros2 topic pub` を `Ctrl+C` で終了する。
+
+## 開ループ診断
+
+PID制御やオドメトリを介さず、micro-ROS接続中のモーター出力とエンコーダ入力だけを
+確認するときは、次の診断用スケッチを使用する。
+
+```text
+arduino/micro_ros_drive_diagnostic/micro_ros_drive_diagnostic.ino
+```
+
+診断用スケッチのトピックは次のとおり。
+
+- Subscribe: `/motor_pwm` (`geometry_msgs/msg/Vector3`, x=left PWM, y=right PWM)
+- Publish: `/wheel_ticks` (`geometry_msgs/msg/Vector3Stamped`)
+- Publish: `/wheel_cps` (`geometry_msgs/msg/Vector3Stamped`)
+- Publish: `/motor_output` (`geometry_msgs/msg/Vector3`, x/y=applied PWM, z=watchdog state)
+
+PWM指令が500 ms以上途切れた場合は左右とも停止する。診断時のモーター符号と
+エンコーダ符号はどちらも未補正の `1` とし、目視した回転方向とtickの増減から
+本番スケッチに設定する符号を決める。
+
+ESP32向けコンパイル例:
+
+```bash
+tools/bin/arduino-cli --config-file tools/arduino-cli.yaml compile \
+  --fqbn esp32:esp32:esp32 \
+  --build-path tools/arduino-build/micro_ros_drive_diagnostic \
+  src/MIRS2601_robot_control/arduino/micro_ros_drive_diagnostic
+```
+
+診断用スケッチを書き込んでmicro-ROS Agentを起動した後、左右を順番に一定PWMで
+駆動するテストは次のコマンドで実行する。最初の試験では車体を固定して駆動輪を
+床から浮かせておく。
+
+```bash
+source install/setup.bash
+ros2 run MIRS2601_robot_control drive_open_loop_test.py \
+  --pwm 120 --duration 1.5 \
+  --phases left-forward right-forward
+```
+
+逆転も含める場合は `left-reverse right-reverse` を `--phases` に追加する。
+ここでの `forward` は正PWM、`reverse` は負PWMを表す仮の名前であり、実際の
+前進・後退方向は試験結果から決定する。出力される `applied` が指令値と一致し、
+駆動した側の `delta_ticks` と `peak_abs_cps` が十分に変化することを確認する。
 
 ## 実機調整が必要な値
 
