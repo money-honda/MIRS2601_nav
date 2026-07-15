@@ -67,13 +67,9 @@ UTF-8
 複数クライアント接続可
 ```
 
-TurboWarpから1つの文字列を送ると、ROS 2 Gatewayは確認応答として次の文字列を返します。
+TurboWarpから1つの文字列を送っても、ROS 2 Gateway単体は確認応答を返しません。
 
-```text
-ok
-```
-
-この `ok` は「WebSocket Gatewayが受信してROS topicへpublishした」という意味です。ロボットが動作に成功したという意味ではありません。
+返答は、`/turbowarp/incoming` を処理したROS 2コマンドノードが `/turbowarp/outgoing` にpublishしたJSON文字列だけです。
 
 ## Topic対応
 
@@ -111,10 +107,10 @@ TurboWarp側から、まずは普通の文字列を送ってください。
 hello
 ```
 
-WebSocketの受信イベントで次の応答が返れば、Gatewayまでは届いています。
+WebSocketの受信イベントで次の応答が返れば、Gatewayとコマンドノードまで届いています。
 
-```text
-ok
+```json
+{"ok":false,"cmd":"unknown","event":"error","reason":"invalid_json"}
 ```
 
 ROS 2側では次のコマンドで確認できます。
@@ -217,20 +213,42 @@ TurboWarpからROS 2側へログ文字列を送ります。デバッグや画面
 
 ### move
 
-指定した速度で一定時間動かすコマンドです。
+TurboWarp側の `move: x ,y ,r` ブロックから送る速度指令です。
 
 送信:
 
 ```json
-{"cmd":"move","linear":0.2,"angular":0.0,"duration":1.0}
+{"cmd":"move","x":50,"y":0,"r":0}
 ```
 
 フィールド:
 
 ```text
-linear    前後速度[m/s]
-angular   回転速度[rad/s]
-duration  実行時間[sec]
+x  前後方向の指令値[%]。正で前進、負で後退
+y  左右方向の指令値[%]。現在の差動二輪ROS側では受信のみで未使用
+r  回転方向の指令値[%]。正で左回転、負で右回転
+```
+
+ROS 2側のデフォルト変換:
+
+```text
+linear.x  = x * 0.003  [m/s]
+angular.z = r * 0.01   [rad/s]
+duration  = 0.2        [sec]
+```
+
+`duration` は省略可能です。TurboWarp側で同じ `move` を繰り返し送る前提なので、省略時は短い保持時間になります。
+
+送信:
+
+```json
+{"cmd":"move","x":50,"y":0,"r":0,"duration":0.5}
+```
+
+低レベル互換形式として、ROS速度を直接指定する形式も受け付けます。
+
+```json
+{"cmd":"move","linear":0.2,"angular":0.0,"duration":1.0}
 ```
 
 期待される応答:
@@ -357,7 +375,7 @@ ROSへ文字列 [TEXT] を送る
 ROSへpingを送る
 ROSログ [TEXT] を送る
 停止する
-速度 [LINEAR] 回転 [ANGULAR] 秒数 [DURATION] で動く
+move: x [X] ,y [Y] ,r [R]
 座標 x [X] y [Y] yaw [YAW] へ移動
 キャンセルする
 状態を問い合わせる
@@ -382,13 +400,19 @@ ROSログ [TEXT] を送る
 前進:
 
 ```text
-{"cmd":"move","linear":0.2,"angular":0.0,"duration":1.0}
+{"cmd":"move","x":50,"y":0,"r":0}
 ```
 
 左回転:
 
 ```text
-{"cmd":"move","linear":0.0,"angular":0.5,"duration":1.0}
+{"cmd":"move","x":0,"y":0,"r":50}
+```
+
+停止方向の速度指令:
+
+```text
+{"cmd":"move","x":0,"y":0,"r":0}
 ```
 
 停止:
@@ -415,7 +439,7 @@ ROS 2側へ送るのは、単発コマンドだけです。
 1. {"cmd":"log","text":"start"}
 2. {"cmd":"navigate","x":1.0,"y":0.0,"yaw":0.0}
 3. ROSから succeeded が返るまで待つ
-4. {"cmd":"move","linear":0.0,"angular":0.5,"duration":1.0}
+4. {"cmd":"move","x":0,"y":0,"r":50}
 5. {"cmd":"stop"}
 ```
 
@@ -440,7 +464,7 @@ ROS 2側でコマンドを解釈できない場合は、次のようなJSON文�
 引数不足:
 
 ```json
-{"ok":false,"cmd":"move","event":"error","reason":"missing_field","field":"duration"}
+{"ok":false,"cmd":"move","event":"error","reason":"missing_field","field":"x"}
 ```
 
 実行失敗:
@@ -451,7 +475,7 @@ ROS 2側でコマンドを解釈できない場合は、次のようなJSON文�
 
 ## 注意点
 
-- WebSocket Gatewayからの `ok` は受信確認だけです。
+- WebSocket Gatewayは自動応答を返しません。
 - ロボット動作の成功/失敗は、ROS 2側が `/turbowarp/outgoing` へ送るJSONで判断してください。
 - WebSocketが切断された場合、TurboWarp側は再接続できるようにしてください。
 - 別PCから接続する場合は、ROS 2側を `host:=0.0.0.0` で起動してください。

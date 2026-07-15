@@ -48,8 +48,7 @@ class TurboWarpWebSocketGateway(Node):
 
         try:
             async for raw_message in websocket:
-                response = self.receive_message(raw_message)
-                await websocket.send(response)
+                self.receive_message(raw_message)
         except websockets.exceptions.ConnectionClosed:
             self.get_logger().info('TurboWarp client disconnected: %s' % (peer,))
         finally:
@@ -63,7 +62,6 @@ class TurboWarpWebSocketGateway(Node):
         self.get_logger().info(
             'received TurboWarp text: %s' % message.data
         )
-        return 'ok'
 
     def send_to_clients(self, message):
         if self.loop is None:

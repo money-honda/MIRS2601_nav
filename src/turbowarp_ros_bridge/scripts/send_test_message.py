@@ -11,11 +11,11 @@ DEFAULT_MESSAGE = 'hello from TurboWarp websocket test'
 async def send_message(uri, message, listen):
     async with websockets.connect(uri) as websocket:
         await websocket.send(message)
-        response = await websocket.recv()
-        print(response)
-        if listen:
-            while True:
-                print(await websocket.recv())
+        while True:
+            response = await websocket.recv()
+            print(response)
+            if not listen:
+                return
 
 
 def main():

@@ -23,6 +23,9 @@ class TurboWarpCommandNode(Node):
         self.declare_parameter('navigate_action_name', 'navigate_to_pose')
         self.declare_parameter('frame_id', 'map')
         self.declare_parameter('move_publish_period_sec', 0.1)
+        self.declare_parameter('default_move_duration_sec', 0.2)
+        self.declare_parameter('x_to_linear_scale', 0.003)
+        self.declare_parameter('r_to_angular_scale', 0.01)
 
         incoming_topic_name = self.get_parameter('incoming_topic_name').value
         outgoing_topic_name = self.get_parameter('outgoing_topic_name').value
@@ -34,6 +37,11 @@ class TurboWarpCommandNode(Node):
         )
         if self.move_publish_period_sec <= 0.0:
             self.move_publish_period_sec = 0.1
+        self.default_move_duration_sec = float(
+            self.get_parameter('default_move_duration_sec').value
+        )
+        self.x_to_linear_scale = float(self.get_parameter('x_to_linear_scale').value)
+        self.r_to_angular_scale = float(self.get_parameter('r_to_angular_scale').value)
 
         self.outgoing = self.create_publisher(String, outgoing_topic_name, 10)
         self.cmd_vel = self.create_publisher(Twist, cmd_vel_topic_name, 10)
@@ -120,23 +128,11 @@ class TurboWarpCommandNode(Node):
         self.publish_response(ok=True, cmd='stop', event='stopped')
 
     def handle_move(self, payload):
-        missing = self.require_fields(payload, 'move', ['linear', 'angular', 'duration'])
-        if missing:
+        move_values = self.parse_move_payload(payload)
+        if move_values is None:
             return
 
-        try:
-            linear = float(payload['linear'])
-            angular = float(payload['angular'])
-            duration = float(payload['duration'])
-        except (TypeError, ValueError):
-            self.publish_response(
-                ok=False,
-                cmd='move',
-                event='error',
-                reason='invalid_field',
-            )
-            return
-
+        linear, angular, duration = move_values
         if duration < 0.0:
             self.publish_response(
                 ok=False,
@@ -164,6 +160,53 @@ class TurboWarpCommandNode(Node):
                 self.move_publish_period_sec,
                 self.tick_move,
             )
+
+    def parse_move_payload(self, payload):
+        if any(field in payload for field in ['linear', 'angular']):
+            missing = self.require_fields(
+                payload,
+                'move',
+                ['linear', 'angular', 'duration'],
+            )
+            if missing:
+                return None
+
+            try:
+                return (
+                    float(payload['linear']),
+                    float(payload['angular']),
+                    float(payload['duration']),
+                )
+            except (TypeError, ValueError):
+                self.publish_response(
+                    ok=False,
+                    cmd='move',
+                    event='error',
+                    reason='invalid_field',
+                )
+                return None
+
+        missing = self.require_fields(payload, 'move', ['x', 'y', 'r'])
+        if missing:
+            return None
+
+        try:
+            x = float(payload['x'])
+            float(payload['y'])
+            r = float(payload['r'])
+            duration = float(payload.get('duration', self.default_move_duration_sec))
+        except (TypeError, ValueError):
+            self.publish_response(
+                ok=False,
+                cmd='move',
+                event='error',
+                reason='invalid_field',
+            )
+            return None
+
+        linear = x * self.x_to_linear_scale
+        angular = r * self.r_to_angular_scale
+        return linear, angular, duration
 
     def handle_navigate(self, payload):
         missing = self.require_fields(payload, 'navigate', ['x', 'y', 'yaw'])
