@@ -27,6 +27,8 @@ class DriveOpenLoopTest(Node):
         self.motor_output = None
         self.max_abs_left_cps = 0.0
         self.max_abs_right_cps = 0.0
+        self.expected_output = None
+        self.expected_output_seen = False
 
         self.motor_pwm_pub = self.create_publisher(Vector3, args.motor_pwm_topic, 10)
         self.create_subscription(
@@ -46,6 +48,13 @@ class DriveOpenLoopTest(Node):
 
     def motor_output_callback(self, msg):
         self.motor_output = msg
+        if self.expected_output is None:
+            return
+
+        actual = (int(round(msg.x)), int(round(msg.y)))
+        watchdog_active = bool(round(msg.z))
+        if actual == self.expected_output and watchdog_active:
+            self.expected_output_seen = True
 
     def wait_for_diagnostic_topics(self):
         deadline = time.monotonic() + self.args.wait_timeout
@@ -68,10 +77,10 @@ class DriveOpenLoopTest(Node):
         while rclpy.ok() and time.monotonic() < deadline:
             started = time.monotonic()
             self.publish_pwm(left_pwm, right_pwm)
-            rclpy.spin_once(self, timeout_sec=0.0)
-            remaining = period - (time.monotonic() - started)
-            if remaining > 0.0:
-                time.sleep(remaining)
+            cycle_deadline = started + period
+            while rclpy.ok() and time.monotonic() < cycle_deadline:
+                remaining = cycle_deadline - time.monotonic()
+                rclpy.spin_once(self, timeout_sec=min(0.005, remaining))
 
     def stop(self, duration=None):
         if duration is None:
@@ -90,25 +99,24 @@ class DriveOpenLoopTest(Node):
         start_left, start_right = self.tick_snapshot()
         self.max_abs_left_cps = 0.0
         self.max_abs_right_cps = 0.0
+        self.expected_output = (left_pwm, right_pwm)
+        self.expected_output_seen = False
 
         print('')
         print('phase=%s command=(%d, %d)' % (phase, left_pwm, right_pwm))
         self.hold_pwm(left_pwm, right_pwm, self.args.duration)
 
-        applied_left = int(round(self.motor_output.x))
-        applied_right = int(round(self.motor_output.y))
-        watchdog_active = bool(round(self.motor_output.z))
+        expected_output_seen = self.expected_output_seen
+        self.expected_output = None
         self.stop()
         end_left, end_right = self.tick_snapshot()
 
         print(
-            'result phase=%s applied=(%d, %d) watchdog=%s '
+            'result phase=%s command_seen=%s '
             'delta_ticks=(%d, %d) peak_abs_cps=(%.1f, %.1f)'
             % (
                 phase,
-                applied_left,
-                applied_right,
-                watchdog_active,
+                expected_output_seen,
                 end_left - start_left,
                 end_right - start_right,
                 self.max_abs_left_cps,

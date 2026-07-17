@@ -4,13 +4,14 @@ constexpr uint8_t LEFT_ENCODER_A_PIN = 18;
 constexpr uint8_t LEFT_ENCODER_B_PIN = 19;
 constexpr uint8_t RIGHT_ENCODER_A_PIN = 16;
 constexpr uint8_t RIGHT_ENCODER_B_PIN = 17;
+constexpr int8_t LEFT_ENCODER_DIRECTION = 1;
+constexpr int8_t RIGHT_ENCODER_DIRECTION = 1;
 
 constexpr uint32_t SERIAL_BAUDRATE = 115200;
 constexpr uint32_t PLOT_PERIOD_MS = 50;
 
 struct EncoderState {
   volatile int32_t ticks = 0;
-  volatile uint8_t state = 0;
 };
 
 EncoderState left_encoder;
@@ -25,37 +26,22 @@ uint8_t IRAM_ATTR readEncoderState(uint8_t pin_a, uint8_t pin_b)
   return (digitalRead(pin_a) << 1) | digitalRead(pin_b);
 }
 
-int8_t IRAM_ATTR quadratureDelta(uint8_t previous_state, uint8_t current_state)
+int8_t IRAM_ATTR encoderDeltaOnA(uint8_t pin_a, uint8_t pin_b, int8_t direction)
 {
-  const int8_t transition = (previous_state << 2) | current_state;
-  switch (transition) {
-    case 0b0001:
-    case 0b0111:
-    case 0b1110:
-    case 0b1000:
-      return 1;
-    case 0b0010:
-    case 0b1011:
-    case 0b1101:
-    case 0b0100:
-      return -1;
-    default:
-      return 0;
-  }
+  const int8_t delta = digitalRead(pin_a) == digitalRead(pin_b) ? 1 : -1;
+  return direction * delta;
 }
 
 void IRAM_ATTR handleLeftEncoder()
 {
-  const uint8_t state = readEncoderState(LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN);
-  left_encoder.ticks += quadratureDelta(left_encoder.state, state);
-  left_encoder.state = state;
+  left_encoder.ticks += encoderDeltaOnA(
+    LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN, LEFT_ENCODER_DIRECTION);
 }
 
 void IRAM_ATTR handleRightEncoder()
 {
-  const uint8_t state = readEncoderState(RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN);
-  right_encoder.ticks += quadratureDelta(right_encoder.state, state);
-  right_encoder.state = state;
+  right_encoder.ticks += encoderDeltaOnA(
+    RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN, RIGHT_ENCODER_DIRECTION);
 }
 
 void readSnapshot(
@@ -67,9 +53,9 @@ void readSnapshot(
   noInterrupts();
   left_ticks = left_encoder.ticks;
   right_ticks = right_encoder.ticks;
-  left_state = left_encoder.state;
-  right_state = right_encoder.state;
   interrupts();
+  left_state = readEncoderState(LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN);
+  right_state = readEncoderState(RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN);
 }
 
 void resetCounts()
@@ -77,8 +63,6 @@ void resetCounts()
   noInterrupts();
   left_encoder.ticks = 0;
   right_encoder.ticks = 0;
-  left_encoder.state = readEncoderState(LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN);
-  right_encoder.state = readEncoderState(RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN);
   interrupts();
   last_left_ticks = 0;
   last_right_ticks = 0;
@@ -94,13 +78,8 @@ void setup()
   pinMode(RIGHT_ENCODER_A_PIN, INPUT_PULLUP);
   pinMode(RIGHT_ENCODER_B_PIN, INPUT_PULLUP);
 
-  left_encoder.state = readEncoderState(LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN);
-  right_encoder.state = readEncoderState(RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN);
-
   attachInterrupt(digitalPinToInterrupt(LEFT_ENCODER_A_PIN), handleLeftEncoder, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(LEFT_ENCODER_B_PIN), handleLeftEncoder, CHANGE);
   attachInterrupt(digitalPinToInterrupt(RIGHT_ENCODER_A_PIN), handleRightEncoder, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(RIGHT_ENCODER_B_PIN), handleRightEncoder, CHANGE);
 
   last_plot_ms = millis();
 }

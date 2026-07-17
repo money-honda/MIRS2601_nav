@@ -16,8 +16,11 @@ PC側ではmicro-ROS Agentを起動して実機の駆動系をROS 2に接続す�
 | 16 | 右Encoder A |
 | 17 | 右Encoder B |
 
-Arduino単体の `encoder_plotter_test` で確認した結果に合わせて、
-micro-ROSスケッチでは左エンコーダのtick符号を反転している。
+同一機体で動作実績のある `6kam/mirs260x-esp` に合わせ、エンコーダはA相の
+`CHANGE`だけでカウントする。現在のA/B配線では左右ともAとBが同値のとき加算する。
+モーター正転時のDIRは左をHIGH、右をLOWとし、PWM周波数は5 kHzとする。
+速度PIDは過去実装の線速度ゲインを現在の角速度・時間ベースの式へ単位変換し、
+左Kp=4.0、右Kp=3.2、Ki=12、Kd=0.032を初期値とする。
 
 ## ROS 2トピック
 
@@ -26,6 +29,8 @@ micro-ROSスケッチでは左エンコーダのtick符号を反転している�
 - Publish: `/odom` (`nav_msgs/msg/Odometry`)
 - Publish: `/tf` (`tf2_msgs/msg/TFMessage`, `odom` -> `base_link`)
 - Publish: `/wheel_ticks` (`geometry_msgs/msg/Vector3Stamped`, x=left ticks, y=right ticks)
+- Publish: `/wheel_velocity` (`geometry_msgs/msg/Vector3Stamped`, x/y=左右車輪速度[m/s])
+- Publish: `/motor_output` (`geometry_msgs/msg/Vector3`, x/y=適用PWM, z=0:停止/1:cmd_vel/2:raw PWM)
 - Publish: `/encoder_raw` (`geometry_msgs/msg/Vector3Stamped`, x=left AB state, y=right AB state)
 
 Nav2を実機で動かすときは、Nav2の出力先を `/cmd_vel`、オドメトリ入力を `/odom` にする。
@@ -50,7 +55,7 @@ ros2 topic echo --once /encoder_raw
 ros2 run tf2_ros tf2_echo odom base_link
 ```
 
-`/cmd_vel` は500 msでタイムアウトするため、動作試験では1回だけではなく連続送信する。
+`/cmd_vel` は1000 msでタイムアウトするため、動作試験では1回だけではなく連続送信する。
 停止するときは `ros2 topic pub` を `Ctrl+C` で終了する。
 
 ## 開ループ診断
@@ -69,9 +74,8 @@ arduino/micro_ros_drive_diagnostic/micro_ros_drive_diagnostic.ino
 - Publish: `/wheel_cps` (`geometry_msgs/msg/Vector3Stamped`)
 - Publish: `/motor_output` (`geometry_msgs/msg/Vector3`, x/y=applied PWM, z=watchdog state)
 
-PWM指令が500 ms以上途切れた場合は左右とも停止する。診断時のモーター符号と
-エンコーダ符号はどちらも未補正の `1` とし、目視した回転方向とtickの増減から
-本番スケッチに設定する符号を決める。
+PWM指令が500 ms以上途切れた場合は左右とも停止する。診断用スケッチも過去実装と
+同じA相のみのカウント、左右別のエンコーダ方向、左右別のDIR極性、5 kHz PWMを使う。
 
 ESP32向けコンパイル例:
 
@@ -94,9 +98,9 @@ ros2 run MIRS2601_robot_control drive_open_loop_test.py \
 ```
 
 逆転も含める場合は `left-reverse right-reverse` を `--phases` に追加する。
-ここでの `forward` は正PWM、`reverse` は負PWMを表す仮の名前であり、実際の
-前進・後退方向は試験結果から決定する。出力される `applied` が指令値と一致し、
-駆動した側の `delta_ticks` と `peak_abs_cps` が十分に変化することを確認する。
+ここでの `forward` は過去実装で前進に使われていたDIR極性への正PWMを表す。
+現在の配線でも実際に前進することを目視確認する。出力される `command_seen` が
+`True`で、駆動した側の `delta_ticks` と `peak_abs_cps` が十分に変化することを確認する。
 
 ## 実機調整が必要な値
 

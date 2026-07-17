@@ -14,25 +14,24 @@ constexpr uint8_t RIGHT_PWM_PIN = 26;
 constexpr uint8_t RIGHT_DIR_PIN = 27;
 constexpr uint8_t LEFT_PWM_CHANNEL = 0;
 constexpr uint8_t RIGHT_PWM_CHANNEL = 1;
-constexpr uint32_t PWM_FREQUENCY_HZ = 20000;
+constexpr uint32_t PWM_FREQUENCY_HZ = 5000;
 constexpr uint8_t PWM_RESOLUTION_BITS = 8;
 constexpr int MAX_PWM = 220;
+constexpr uint8_t LEFT_FORWARD_DIR_LEVEL = HIGH;
+constexpr uint8_t RIGHT_FORWARD_DIR_LEVEL = LOW;
 
 constexpr uint8_t LEFT_ENCODER_A_PIN = 18;
 constexpr uint8_t LEFT_ENCODER_B_PIN = 19;
 constexpr uint8_t RIGHT_ENCODER_A_PIN = 16;
 constexpr uint8_t RIGHT_ENCODER_B_PIN = 17;
 
-// Keep both signs raw during diagnosis. Decide the production signs from the
-// observed wheel direction and tick direction, not from mounting assumptions.
-constexpr int8_t LEFT_MOTOR_SIGN = 1;
-constexpr int8_t RIGHT_MOTOR_SIGN = 1;
-constexpr int8_t LEFT_ENCODER_SIGN = 1;
-constexpr int8_t RIGHT_ENCODER_SIGN = 1;
+// The previous program proven on this chassis counted only A-channel edges.
+constexpr int8_t LEFT_ENCODER_DIRECTION = 1;
+constexpr int8_t RIGHT_ENCODER_DIRECTION = 1;
 
 constexpr uint32_t COMMAND_TIMEOUT_MS = 500;
 constexpr uint32_t OUTPUT_UPDATE_PERIOD_MS = 20;
-constexpr uint32_t TELEMETRY_PERIOD_MS = 50;
+constexpr uint32_t TELEMETRY_PERIOD_MS = 100;
 
 rcl_node_t node;
 rclc_support_t support;
@@ -50,8 +49,6 @@ geometry_msgs__msg__Vector3 motor_output_msg;
 
 volatile int32_t left_ticks = 0;
 volatile int32_t right_ticks = 0;
-volatile uint8_t left_encoder_state = 0;
-volatile uint8_t right_encoder_state = 0;
 
 int requested_left_pwm = 0;
 int requested_right_pwm = 0;
@@ -69,7 +66,11 @@ int32_t previous_right_ticks = 0;
     if ((temp_rc) != RCL_RET_OK) { errorLoop(); } \
   }
 
-void setMotor(uint8_t channel, uint8_t direction_pin, int pwm)
+void setMotor(
+  uint8_t channel,
+  uint8_t direction_pin,
+  uint8_t forward_direction_level,
+  int pwm)
 {
   pwm = constrain(pwm, -MAX_PWM, MAX_PWM);
   if (pwm == 0) {
@@ -77,7 +78,9 @@ void setMotor(uint8_t channel, uint8_t direction_pin, int pwm)
     return;
   }
 
-  digitalWrite(direction_pin, pwm > 0 ? HIGH : LOW);
+  const uint8_t direction_level =
+    pwm > 0 ? forward_direction_level : !forward_direction_level;
+  digitalWrite(direction_pin, direction_level);
   ledcWrite(channel, abs(pwm));
 }
 
@@ -97,42 +100,22 @@ void errorLoop()
   }
 }
 
-uint8_t IRAM_ATTR readEncoderState(uint8_t pin_a, uint8_t pin_b)
+int8_t IRAM_ATTR encoderDeltaOnA(uint8_t pin_a, uint8_t pin_b, int8_t direction)
 {
-  return (digitalRead(pin_a) << 1) | digitalRead(pin_b);
-}
-
-int8_t IRAM_ATTR quadratureDelta(uint8_t previous_state, uint8_t current_state)
-{
-  const uint8_t transition = (previous_state << 2) | current_state;
-  switch (transition) {
-    case 0b0001:
-    case 0b0111:
-    case 0b1110:
-    case 0b1000:
-      return 1;
-    case 0b0010:
-    case 0b1011:
-    case 0b1101:
-    case 0b0100:
-      return -1;
-    default:
-      return 0;
-  }
+  const int8_t delta = digitalRead(pin_a) == digitalRead(pin_b) ? 1 : -1;
+  return direction * delta;
 }
 
 void IRAM_ATTR handleLeftEncoder()
 {
-  const uint8_t state = readEncoderState(LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN);
-  left_ticks += LEFT_ENCODER_SIGN * quadratureDelta(left_encoder_state, state);
-  left_encoder_state = state;
+  left_ticks += encoderDeltaOnA(
+    LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN, LEFT_ENCODER_DIRECTION);
 }
 
 void IRAM_ATTR handleRightEncoder()
 {
-  const uint8_t state = readEncoderState(RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN);
-  right_ticks += RIGHT_ENCODER_SIGN * quadratureDelta(right_encoder_state, state);
-  right_encoder_state = state;
+  right_ticks += encoderDeltaOnA(
+    RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN, RIGHT_ENCODER_DIRECTION);
 }
 
 void readEncoderSnapshot(int32_t &left, int32_t &right)
@@ -165,10 +148,12 @@ void updateMotorOutput()
     requested_right_pwm = 0;
   }
 
-  applied_left_pwm = LEFT_MOTOR_SIGN * requested_left_pwm;
-  applied_right_pwm = RIGHT_MOTOR_SIGN * requested_right_pwm;
-  setMotor(LEFT_PWM_CHANNEL, LEFT_DIR_PIN, applied_left_pwm);
-  setMotor(RIGHT_PWM_CHANNEL, RIGHT_DIR_PIN, applied_right_pwm);
+  applied_left_pwm = requested_left_pwm;
+  applied_right_pwm = requested_right_pwm;
+  setMotor(
+    LEFT_PWM_CHANNEL, LEFT_DIR_PIN, LEFT_FORWARD_DIR_LEVEL, applied_left_pwm);
+  setMotor(
+    RIGHT_PWM_CHANNEL, RIGHT_DIR_PIN, RIGHT_FORWARD_DIR_LEVEL, applied_right_pwm);
 }
 
 void publishTelemetry()
@@ -229,12 +214,8 @@ void setup()
   ledcAttachPin(RIGHT_PWM_PIN, RIGHT_PWM_CHANNEL);
   stopMotors();
 
-  left_encoder_state = readEncoderState(LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN);
-  right_encoder_state = readEncoderState(RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN);
   attachInterrupt(digitalPinToInterrupt(LEFT_ENCODER_A_PIN), handleLeftEncoder, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(LEFT_ENCODER_B_PIN), handleLeftEncoder, CHANGE);
   attachInterrupt(digitalPinToInterrupt(RIGHT_ENCODER_A_PIN), handleRightEncoder, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(RIGHT_ENCODER_B_PIN), handleRightEncoder, CHANGE);
 
   last_command_ms = millis() - COMMAND_TIMEOUT_MS - 1;
   last_output_update_ms = millis();

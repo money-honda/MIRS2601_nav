@@ -17,35 +17,39 @@ constexpr uint8_t RIGHT_PWM_PIN = 26;
 constexpr uint8_t RIGHT_DIR_PIN = 27;
 constexpr uint8_t LEFT_PWM_CHANNEL = 0;
 constexpr uint8_t RIGHT_PWM_CHANNEL = 1;
-constexpr uint32_t PWM_FREQUENCY_HZ = 20000;
+constexpr uint32_t PWM_FREQUENCY_HZ = 5000;
 constexpr uint8_t PWM_RESOLUTION_BITS = 8;
+constexpr uint8_t LEFT_FORWARD_DIR_LEVEL = HIGH;
+constexpr uint8_t RIGHT_FORWARD_DIR_LEVEL = LOW;
 
 constexpr uint8_t LEFT_ENCODER_A_PIN = 18;
 constexpr uint8_t LEFT_ENCODER_B_PIN = 19;
 constexpr uint8_t RIGHT_ENCODER_A_PIN = 16;
 constexpr uint8_t RIGHT_ENCODER_B_PIN = 17;
-constexpr int8_t LEFT_ENCODER_SIGN = -1;
-constexpr int8_t RIGHT_ENCODER_SIGN = 1;
+constexpr int8_t LEFT_ENCODER_DIRECTION = 1;
+constexpr int8_t RIGHT_ENCODER_DIRECTION = 1;
 
-// Based on mirs2502/mirs2502_esp32 mirs24_esp32 config.h.
-constexpr float WHEEL_RADIUS_M = 0.0391f;
-constexpr float WHEEL_SEPARATION_M = 0.424f;
+// Values proven on this chassis in 6kam/mirs260x-esp.
+constexpr float WHEEL_RADIUS_M = 0.04f;
+constexpr float WHEEL_SEPARATION_M = 0.38f;
 constexpr int32_t ENCODER_TICKS_PER_REV = 4096;
 constexpr float MAX_WHEEL_SPEED_RAD_S = 15.0f;
-constexpr float CMD_VEL_TIMEOUT_MS = 500.0f;
+constexpr float CMD_VEL_TIMEOUT_MS = 1000.0f;
 
-// Initial real-robot gains. Keep I/D disabled until encoder signs are verified.
-constexpr float KP = 18.0f;
-constexpr float KI = 0.0f;
-constexpr float KD = 0.0f;
-constexpr float INTEGRAL_LIMIT = 20.0f;
+// Converted from the proven linear-speed gains in 6kam/mirs260x-esp.
+// The controller below uses wheel rad/s and a time-based integral/derivative.
+constexpr float LEFT_KP = 4.0f;
+constexpr float RIGHT_KP = 3.2f;
+constexpr float KI = 12.0f;
+constexpr float KD = 0.032f;
+constexpr float INTEGRAL_LIMIT = 18.0f;
 constexpr int MAX_PWM = 220;
 constexpr float STOP_TARGET_EPS_RAD_S = 0.02f;
 
-constexpr uint32_t CONTROL_PERIOD_MS = 20;
+constexpr uint32_t CONTROL_PERIOD_MS = 100;
 constexpr uint32_t ODOM_PERIOD_MS = 250;
 constexpr uint32_t ENCODER_RAW_PERIOD_MS = 100;
-constexpr uint32_t RAW_PWM_TIMEOUT_MS = 300;
+constexpr uint32_t RAW_PWM_TIMEOUT_MS = 1000;
 constexpr float MIRS_TWO_PI = 6.28318530718f;
 
 constexpr bool DEBUG_SERIAL = false;
@@ -59,6 +63,8 @@ rcl_publisher_t odom_pub;
 rcl_publisher_t tf_pub;
 rcl_publisher_t wheel_ticks_pub;
 rcl_publisher_t encoder_raw_pub;
+rcl_publisher_t wheel_velocity_pub;
+rcl_publisher_t motor_output_pub;
 rclc_executor_t executor;
 
 geometry_msgs__msg__Twist cmd_vel_msg;
@@ -68,12 +74,13 @@ tf2_msgs__msg__TFMessage tf_msg;
 geometry_msgs__msg__TransformStamped tf_transform;
 geometry_msgs__msg__Vector3Stamped wheel_ticks_msg;
 geometry_msgs__msg__Vector3Stamped encoder_raw_msg;
+geometry_msgs__msg__Vector3Stamped wheel_velocity_msg;
+geometry_msgs__msg__Vector3 motor_output_msg;
 
 struct WheelState {
   volatile int32_t ticks = 0;
   int32_t previous_ticks = 0;
   int32_t previous_odom_ticks = 0;
-  volatile uint8_t encoder_state = 0;
   float target_rad_s = 0.0f;
   float measured_rad_s = 0.0f;
   float integral = 0.0f;
@@ -93,6 +100,9 @@ uint32_t last_encoder_raw_ms = 0;
 bool raw_pwm_active = false;
 int raw_left_pwm = 0;
 int raw_right_pwm = 0;
+int applied_left_pwm = 0;
+int applied_right_pwm = 0;
+uint8_t control_mode = 0;
 
 float robot_x_m = 0.0f;
 float robot_y_m = 0.0f;
@@ -112,10 +122,16 @@ void error_loop()
   }
 }
 
-void setMotor(uint8_t pwm_channel, uint8_t dir_pin, int pwm)
+void setMotor(
+  uint8_t pwm_channel,
+  uint8_t dir_pin,
+  uint8_t forward_direction_level,
+  int pwm)
 {
   pwm = constrain(pwm, -MAX_PWM, MAX_PWM);
-  digitalWrite(dir_pin, pwm >= 0 ? HIGH : LOW);
+  const uint8_t direction_level =
+    pwm >= 0 ? forward_direction_level : !forward_direction_level;
+  digitalWrite(dir_pin, direction_level);
   ledcWrite(pwm_channel, abs(pwm));
 }
 
@@ -123,6 +139,9 @@ void stopMotors()
 {
   ledcWrite(LEFT_PWM_CHANNEL, 0);
   ledcWrite(RIGHT_PWM_CHANNEL, 0);
+  applied_left_pwm = 0;
+  applied_right_pwm = 0;
+  control_mode = 0;
 }
 
 void resetWheelController(WheelState &wheel)
@@ -136,37 +155,22 @@ uint8_t IRAM_ATTR readEncoderState(uint8_t pin_a, uint8_t pin_b)
   return (digitalRead(pin_a) << 1) | digitalRead(pin_b);
 }
 
-int8_t IRAM_ATTR quadratureDelta(uint8_t previous_state, uint8_t current_state)
+int8_t IRAM_ATTR encoderDeltaOnA(uint8_t pin_a, uint8_t pin_b, int8_t direction)
 {
-  const int8_t transition = (previous_state << 2) | current_state;
-  switch (transition) {
-    case 0b0001:
-    case 0b0111:
-    case 0b1110:
-    case 0b1000:
-      return 1;
-    case 0b0010:
-    case 0b1011:
-    case 0b1101:
-    case 0b0100:
-      return -1;
-    default:
-      return 0;
-  }
+  const int8_t delta = digitalRead(pin_a) == digitalRead(pin_b) ? 1 : -1;
+  return direction * delta;
 }
 
 void IRAM_ATTR handleLeftEncoder()
 {
-  const uint8_t left_state = readEncoderState(LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN);
-  left_wheel.ticks += LEFT_ENCODER_SIGN * quadratureDelta(left_wheel.encoder_state, left_state);
-  left_wheel.encoder_state = left_state;
+  left_wheel.ticks += encoderDeltaOnA(
+    LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN, LEFT_ENCODER_DIRECTION);
 }
 
 void IRAM_ATTR handleRightEncoder()
 {
-  const uint8_t right_state = readEncoderState(RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN);
-  right_wheel.ticks += RIGHT_ENCODER_SIGN * quadratureDelta(right_wheel.encoder_state, right_state);
-  right_wheel.encoder_state = right_state;
+  right_wheel.ticks += encoderDeltaOnA(
+    RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN, RIGHT_ENCODER_DIRECTION);
 }
 
 void readEncoderSnapshot(int32_t &left_ticks, int32_t &right_ticks, uint8_t &left_state, uint8_t &right_state)
@@ -174,9 +178,9 @@ void readEncoderSnapshot(int32_t &left_ticks, int32_t &right_ticks, uint8_t &lef
   noInterrupts();
   left_ticks = left_wheel.ticks;
   right_ticks = right_wheel.ticks;
-  left_state = left_wheel.encoder_state;
-  right_state = right_wheel.encoder_state;
   interrupts();
+  left_state = readEncoderState(LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN);
+  right_state = readEncoderState(RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN);
 }
 
 void publishEncoderRaw()
@@ -240,7 +244,7 @@ void updateTargetsFromCmdVel()
     clampFloat(right_linear_m_s / WHEEL_RADIUS_M, -MAX_WHEEL_SPEED_RAD_S, MAX_WHEEL_SPEED_RAD_S);
 }
 
-int computePwm(WheelState &wheel, float dt_s)
+int computePwm(WheelState &wheel, float dt_s, float kp)
 {
   if (fabsf(wheel.target_rad_s) < STOP_TARGET_EPS_RAD_S) {
     resetWheelController(wheel);
@@ -252,7 +256,7 @@ int computePwm(WheelState &wheel, float dt_s)
   const float derivative = (error - wheel.previous_error) / dt_s;
   wheel.previous_error = error;
 
-  const float output = KP * error + KI * wheel.integral + KD * derivative;
+  const float output = kp * error + KI * wheel.integral + KD * derivative;
   return static_cast<int>(clampFloat(output, -MAX_PWM, MAX_PWM));
 }
 
@@ -300,8 +304,17 @@ void updateControl()
       target_angular_rad_s = 0.0f;
       resetWheelController(left_wheel);
       resetWheelController(right_wheel);
-      setMotor(LEFT_PWM_CHANNEL, LEFT_DIR_PIN, raw_left_pwm);
-      setMotor(RIGHT_PWM_CHANNEL, RIGHT_DIR_PIN, raw_right_pwm);
+      setMotor(
+        LEFT_PWM_CHANNEL, LEFT_DIR_PIN, LEFT_FORWARD_DIR_LEVEL, raw_left_pwm);
+      setMotor(
+        RIGHT_PWM_CHANNEL, RIGHT_DIR_PIN, RIGHT_FORWARD_DIR_LEVEL, raw_right_pwm);
+      applied_left_pwm = constrain(raw_left_pwm, -MAX_PWM, MAX_PWM);
+      applied_right_pwm = constrain(raw_right_pwm, -MAX_PWM, MAX_PWM);
+      control_mode = 2;
+      motor_output_msg.x = applied_left_pwm;
+      motor_output_msg.y = applied_right_pwm;
+      motor_output_msg.z = control_mode;
+      rcl_publish(&motor_output_pub, &motor_output_msg, NULL);
       return;
     }
     raw_pwm_active = false;
@@ -309,16 +322,23 @@ void updateControl()
     raw_right_pwm = 0;
   }
 
-  const int left_pwm = computePwm(left_wheel, dt_s);
-  const int right_pwm = computePwm(right_wheel, dt_s);
+  const int left_pwm = computePwm(left_wheel, dt_s, LEFT_KP);
+  const int right_pwm = computePwm(right_wheel, dt_s, RIGHT_KP);
   if (DEBUG_SERIAL) {
     Serial.printf("CTRL dt=%.3f Lmeas=%.3f Rmeas=%.3f Ltar=%.3f Rtar=%.3f Lpwm=%d Rpwm=%d\n",
                   dt_s, left_wheel.measured_rad_s, right_wheel.measured_rad_s,
                   left_wheel.target_rad_s, right_wheel.target_rad_s,
                   left_pwm, right_pwm);
   }
-  setMotor(LEFT_PWM_CHANNEL, LEFT_DIR_PIN, left_pwm);
-  setMotor(RIGHT_PWM_CHANNEL, RIGHT_DIR_PIN, right_pwm);
+  setMotor(LEFT_PWM_CHANNEL, LEFT_DIR_PIN, LEFT_FORWARD_DIR_LEVEL, left_pwm);
+  setMotor(RIGHT_PWM_CHANNEL, RIGHT_DIR_PIN, RIGHT_FORWARD_DIR_LEVEL, right_pwm);
+  applied_left_pwm = left_pwm;
+  applied_right_pwm = right_pwm;
+  control_mode = (left_pwm != 0 || right_pwm != 0) ? 1 : 0;
+  motor_output_msg.x = applied_left_pwm;
+  motor_output_msg.y = applied_right_pwm;
+  motor_output_msg.z = control_mode;
+  rcl_publish(&motor_output_pub, &motor_output_msg, NULL);
 }
 
 void updateOdometry()
@@ -379,6 +399,12 @@ void updateOdometry()
   wheel_ticks_msg.vector.z = 0.0;
   rcl_publish(&wheel_ticks_pub, &wheel_ticks_msg, NULL);
 
+  wheel_velocity_msg.header.stamp = odom_msg.header.stamp;
+  wheel_velocity_msg.vector.x = left_v_m_s;
+  wheel_velocity_msg.vector.y = right_v_m_s;
+  wheel_velocity_msg.vector.z = 0.0;
+  rcl_publish(&wheel_velocity_pub, &wheel_velocity_msg, NULL);
+
   tf_transform.header.stamp = odom_msg.header.stamp;
   tf_transform.transform.translation.x = robot_x_m;
   tf_transform.transform.translation.y = robot_y_m;
@@ -429,17 +455,13 @@ void setup()
   ledcAttachPin(RIGHT_PWM_PIN, RIGHT_PWM_CHANNEL);
 
   stopMotors();
-  left_wheel.encoder_state = readEncoderState(LEFT_ENCODER_A_PIN, LEFT_ENCODER_B_PIN);
-  right_wheel.encoder_state = readEncoderState(RIGHT_ENCODER_A_PIN, RIGHT_ENCODER_B_PIN);
   last_cmd_vel_ms = millis();
   last_control_ms = millis();
   last_odom_ms = millis();
   last_encoder_raw_ms = millis();
 
   attachInterrupt(digitalPinToInterrupt(LEFT_ENCODER_A_PIN), handleLeftEncoder, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(LEFT_ENCODER_B_PIN), handleLeftEncoder, CHANGE);
   attachInterrupt(digitalPinToInterrupt(RIGHT_ENCODER_A_PIN), handleRightEncoder, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(RIGHT_ENCODER_B_PIN), handleRightEncoder, CHANGE);
 
   set_microros_transports();
   while (rmw_uros_ping_agent(100, 1) != RMW_RET_OK) {
@@ -487,10 +509,23 @@ void setup()
     ROSIDL_GET_MSG_TYPE_SUPPORT(geometry_msgs, msg, Vector3Stamped),
     "/encoder_raw"));
 
+  RCCHECK(rclc_publisher_init_default(
+    &wheel_velocity_pub,
+    &node,
+    ROSIDL_GET_MSG_TYPE_SUPPORT(geometry_msgs, msg, Vector3Stamped),
+    "/wheel_velocity"));
+
+  RCCHECK(rclc_publisher_init_default(
+    &motor_output_pub,
+    &node,
+    ROSIDL_GET_MSG_TYPE_SUPPORT(geometry_msgs, msg, Vector3),
+    "/motor_output"));
+
   rosidl_runtime_c__String__assign(&odom_msg.header.frame_id, "odom");
   rosidl_runtime_c__String__assign(&odom_msg.child_frame_id, "base_link");
   rosidl_runtime_c__String__assign(&wheel_ticks_msg.header.frame_id, "base_link");
   rosidl_runtime_c__String__assign(&encoder_raw_msg.header.frame_id, "base_link");
+  rosidl_runtime_c__String__assign(&wheel_velocity_msg.header.frame_id, "base_link");
   rosidl_runtime_c__String__assign(&tf_transform.header.frame_id, "odom");
   rosidl_runtime_c__String__assign(&tf_transform.child_frame_id, "base_link");
   tf_msg.transforms.data = &tf_transform;
