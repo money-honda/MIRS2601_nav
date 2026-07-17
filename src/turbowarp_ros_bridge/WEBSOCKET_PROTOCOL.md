@@ -328,7 +328,7 @@ ROS 2側の現在状態を問い合わせます。
 期待される応答:
 
 ```json
-{"ok":true,"cmd":"status","state":"idle"}
+{"ok":true,"cmd":"status","event":"status","state":"idle","active_cmd":"","datas":["state","idle","active_cmd","","move_linear",0.0,"move_angular",0.0,"move_x",0.0,"move_y",0.0,"move_r",0.0,"x_to_linear_scale",0.003,"r_to_angular_scale",0.01]}
 ```
 
 状態例:
@@ -340,6 +340,14 @@ navigating
 canceled
 error
 ```
+
+`datas` はTurboWarp側でリスト展開しやすいように、次のようなキー・値の交互リストです。
+
+```text
+["state","idle","active_cmd","","move_linear",0.0,...]
+```
+
+TurboWarp側で `datas` をリストに展開すると、`state` や `move_linear` などの値を取り出せます。
 
 ## TurboWarp側の実装方針
 

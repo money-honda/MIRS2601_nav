@@ -63,6 +63,9 @@ class TurboWarpCommandNode(Node):
         self.move_end_time = None
         self.move_linear = 0.0
         self.move_angular = 0.0
+        self.last_move_x = 0.0
+        self.last_move_y = 0.0
+        self.last_move_r = 0.0
         self.navigate_goal_handle = None
 
         self.get_logger().info('listening for TurboWarp commands on %s' % incoming_topic_name)
@@ -192,7 +195,7 @@ class TurboWarpCommandNode(Node):
 
         try:
             x = float(payload['x'])
-            float(payload['y'])
+            y = float(payload['y'])
             r = float(payload['r'])
             duration = float(payload.get('duration', self.default_move_duration_sec))
         except (TypeError, ValueError):
@@ -206,6 +209,9 @@ class TurboWarpCommandNode(Node):
 
         linear = x * self.x_to_linear_scale
         angular = r * self.r_to_angular_scale
+        self.last_move_x = x
+        self.last_move_y = y
+        self.last_move_r = r
         return linear, angular, duration
 
     def handle_navigate(self, payload):
@@ -263,11 +269,24 @@ class TurboWarpCommandNode(Node):
         self.publish_response(ok=True, cmd='cancel', event='canceled')
 
     def handle_status(self, payload):
+        datas = [
+            'state', self.state,
+            'active_cmd', self.active_cmd,
+            'move_linear', round(float(self.move_linear), 3),
+            'move_angular', round(float(self.move_angular), 3),
+            'move_x', round(float(self.last_move_x), 3),
+            'move_y', round(float(self.last_move_y), 3),
+            'move_r', round(float(self.last_move_r), 3),
+            'x_to_linear_scale', self.x_to_linear_scale,
+            'r_to_angular_scale', self.r_to_angular_scale,
+        ]
         self.publish_response(
             ok=True,
             cmd='status',
+            event='status',
             state=self.state,
             active_cmd=self.active_cmd,
+            datas=datas,
         )
 
     def handle_navigation_feedback(self, feedback_msg):
