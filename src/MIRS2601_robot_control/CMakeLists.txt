@@ -16,7 +16,15 @@ install(DIRECTORY
   urdf
   config
   launch
+  arduino
+  docs
   DESTINATION share/${PROJECT_NAME}
+)
+
+install(PROGRAMS
+  scripts/drive_open_loop_test.py
+  scripts/odom_calibration_test.py
+  DESTINATION lib/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
