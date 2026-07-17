@@ -25,6 +25,12 @@ def generate_launch_description():
     cmd_vel_output_topic = LaunchConfiguration('cmd_vel_output_topic')
     publish_fake_map_tf = LaunchConfiguration('publish_fake_map_tf')
     amcl_tf_broadcast = LaunchConfiguration('amcl_tf_broadcast')
+    laser_x = LaunchConfiguration('laser_x')
+    laser_y = LaunchConfiguration('laser_y')
+    laser_z = LaunchConfiguration('laser_z')
+    laser_roll = LaunchConfiguration('laser_roll')
+    laser_pitch = LaunchConfiguration('laser_pitch')
+    laser_yaw = LaunchConfiguration('laser_yaw')
     log_level = LaunchConfiguration('log_level')
 
     nav2_launch_file = os.path.join(
@@ -110,6 +116,36 @@ def generate_launch_description():
             description='Let AMCL publish map->odom when real localization is used',
         ),
         DeclareLaunchArgument(
+            'laser_x',
+            default_value='0.0',
+            description='LiDAR x offset from base_link in metres',
+        ),
+        DeclareLaunchArgument(
+            'laser_y',
+            default_value='0.0',
+            description='LiDAR y offset from base_link in metres',
+        ),
+        DeclareLaunchArgument(
+            'laser_z',
+            default_value='0.19',
+            description='LiDAR z offset from base_link in metres',
+        ),
+        DeclareLaunchArgument(
+            'laser_roll',
+            default_value='0.0',
+            description='LiDAR roll offset from base_link in radians',
+        ),
+        DeclareLaunchArgument(
+            'laser_pitch',
+            default_value='0.0',
+            description='LiDAR pitch offset from base_link in radians',
+        ),
+        DeclareLaunchArgument(
+            'laser_yaw',
+            default_value='0.0',
+            description='LiDAR yaw offset from base_link in radians',
+        ),
+        DeclareLaunchArgument(
             'log_level',
             default_value='info',
             description='ROS log level',
@@ -149,6 +185,12 @@ def generate_launch_description():
                 'publish_fake_map_tf': publish_fake_map_tf,
                 'publish_fake_odom_tf': 'false',
                 'amcl_tf_broadcast': amcl_tf_broadcast,
+                'laser_x': laser_x,
+                'laser_y': laser_y,
+                'laser_z': laser_z,
+                'laser_roll': laser_roll,
+                'laser_pitch': laser_pitch,
+                'laser_yaw': laser_yaw,
                 'log_level': log_level,
             }.items(),
         ),

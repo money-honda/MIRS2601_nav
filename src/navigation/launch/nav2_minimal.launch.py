@@ -24,6 +24,12 @@ def generate_launch_description():
     odom_topic = LaunchConfiguration('odom_topic')
     cmd_vel_output_topic = LaunchConfiguration('cmd_vel_output_topic')
     start_robot_state_publisher = LaunchConfiguration('start_robot_state_publisher')
+    laser_x = LaunchConfiguration('laser_x')
+    laser_y = LaunchConfiguration('laser_y')
+    laser_z = LaunchConfiguration('laser_z')
+    laser_roll = LaunchConfiguration('laser_roll')
+    laser_pitch = LaunchConfiguration('laser_pitch')
+    laser_yaw = LaunchConfiguration('laser_yaw')
 
     description_path = os.path.join(
         package_dir,
@@ -107,6 +113,36 @@ def generate_launch_description():
             description='Start the built-in robot_state_publisher',
         ),
         DeclareLaunchArgument(
+            'laser_x',
+            default_value='0.0',
+            description='LiDAR x offset from base_link in metres',
+        ),
+        DeclareLaunchArgument(
+            'laser_y',
+            default_value='0.0',
+            description='LiDAR y offset from base_link in metres',
+        ),
+        DeclareLaunchArgument(
+            'laser_z',
+            default_value='0.19',
+            description='LiDAR z offset from base_link in metres',
+        ),
+        DeclareLaunchArgument(
+            'laser_roll',
+            default_value='0.0',
+            description='LiDAR roll offset from base_link in radians',
+        ),
+        DeclareLaunchArgument(
+            'laser_pitch',
+            default_value='0.0',
+            description='LiDAR pitch offset from base_link in radians',
+        ),
+        DeclareLaunchArgument(
+            'laser_yaw',
+            default_value='0.0',
+            description='LiDAR yaw offset from base_link in radians',
+        ),
+        DeclareLaunchArgument(
             'autostart',
             default_value='true',
             description='Automatically transition Nav2 lifecycle nodes to active',
@@ -143,7 +179,15 @@ def generate_launch_description():
             name='robot_state_publisher',
             parameters=[{
                 'use_sim_time': use_sim_time,
-                'robot_description': Command(['xacro ', description_path]),
+                'robot_description': Command([
+                    'xacro ', description_path,
+                    ' laser_x:=', laser_x,
+                    ' laser_y:=', laser_y,
+                    ' laser_z:=', laser_z,
+                    ' laser_roll:=', laser_roll,
+                    ' laser_pitch:=', laser_pitch,
+                    ' laser_yaw:=', laser_yaw,
+                ]),
             }],
             output='screen'
         ))
@@ -264,7 +308,7 @@ def generate_launch_description():
 
     nodes.append(Node(
         package='nav2_velocity_smoother',
-        executable='velocity_smoother', 
+        executable='velocity_smoother',
         name='velocity_smoother',
         output='screen',
         parameters=[configured_params],
