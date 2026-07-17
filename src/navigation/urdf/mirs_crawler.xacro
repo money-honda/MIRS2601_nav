@@ -5,7 +5,7 @@
   <xacro:arg name="laser_z" default="0.19"/>
   <xacro:arg name="laser_roll" default="0.0"/>
   <xacro:arg name="laser_pitch" default="0.0"/>
-  <xacro:arg name="laser_yaw" default="0.0"/>
+  <xacro:arg name="laser_yaw" default="3.141592653589793"/>
 
   <link name="base_link">
     <visual>

@@ -116,7 +116,7 @@ def generate_launch_description():
         DeclareLaunchArgument('laser_z', default_value='0.19'),
         DeclareLaunchArgument('laser_roll', default_value='0.0'),
         DeclareLaunchArgument('laser_pitch', default_value='0.0'),
-        DeclareLaunchArgument('laser_yaw', default_value='0.0'),
+        DeclareLaunchArgument('laser_yaw', default_value='3.141592653589793'),
         DeclareLaunchArgument('start_rviz', default_value='false'),
         DeclareLaunchArgument('rviz_config', default_value=default_rviz_config),
         OpaqueFunction(function=_validate_serial_devices),

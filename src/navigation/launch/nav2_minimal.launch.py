@@ -143,7 +143,7 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             'laser_yaw',
-            default_value='0.0',
+            default_value='3.141592653589793',
             description='LiDAR yaw offset from base_link in radians',
         ),
         DeclareLaunchArgument(
