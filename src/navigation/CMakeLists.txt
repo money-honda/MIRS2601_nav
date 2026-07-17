@@ -59,5 +59,12 @@ install(
   RENAME dummy_lidar
 )
 
+install(
+  PROGRAMS
+    scripts/scan_self_filter.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME scan_self_filter
+)
+
 # ament_package は必須
 ament_package()

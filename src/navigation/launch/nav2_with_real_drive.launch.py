@@ -25,6 +25,10 @@ def generate_launch_description():
     cmd_vel_output_topic = LaunchConfiguration('cmd_vel_output_topic')
     publish_fake_map_tf = LaunchConfiguration('publish_fake_map_tf')
     amcl_tf_broadcast = LaunchConfiguration('amcl_tf_broadcast')
+    amcl_set_initial_pose = LaunchConfiguration('amcl_set_initial_pose')
+    amcl_initial_pose_x = LaunchConfiguration('amcl_initial_pose_x')
+    amcl_initial_pose_y = LaunchConfiguration('amcl_initial_pose_y')
+    amcl_initial_pose_yaw = LaunchConfiguration('amcl_initial_pose_yaw')
     laser_x = LaunchConfiguration('laser_x')
     laser_y = LaunchConfiguration('laser_y')
     laser_z = LaunchConfiguration('laser_z')
@@ -116,6 +120,14 @@ def generate_launch_description():
             description='Let AMCL publish map->odom when real localization is used',
         ),
         DeclareLaunchArgument(
+            'amcl_set_initial_pose',
+            default_value='false',
+            description='Initialize AMCL from launch parameters',
+        ),
+        DeclareLaunchArgument('amcl_initial_pose_x', default_value='0.0'),
+        DeclareLaunchArgument('amcl_initial_pose_y', default_value='0.0'),
+        DeclareLaunchArgument('amcl_initial_pose_yaw', default_value='0.0'),
+        DeclareLaunchArgument(
             'laser_x',
             default_value='0.0',
             description='LiDAR x offset from base_link in metres',
@@ -185,6 +197,10 @@ def generate_launch_description():
                 'publish_fake_map_tf': publish_fake_map_tf,
                 'publish_fake_odom_tf': 'false',
                 'amcl_tf_broadcast': amcl_tf_broadcast,
+                'amcl_set_initial_pose': amcl_set_initial_pose,
+                'amcl_initial_pose_x': amcl_initial_pose_x,
+                'amcl_initial_pose_y': amcl_initial_pose_y,
+                'amcl_initial_pose_yaw': amcl_initial_pose_yaw,
                 'laser_x': laser_x,
                 'laser_y': laser_y,
                 'laser_z': laser_z,

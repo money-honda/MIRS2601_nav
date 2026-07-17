@@ -20,6 +20,10 @@ def generate_launch_description():
     publish_fake_odom_tf = LaunchConfiguration('publish_fake_odom_tf')
     publish_fake_map_tf = LaunchConfiguration('publish_fake_map_tf')
     amcl_tf_broadcast = LaunchConfiguration('amcl_tf_broadcast')
+    amcl_set_initial_pose = LaunchConfiguration('amcl_set_initial_pose')
+    amcl_initial_pose_x = LaunchConfiguration('amcl_initial_pose_x')
+    amcl_initial_pose_y = LaunchConfiguration('amcl_initial_pose_y')
+    amcl_initial_pose_yaw = LaunchConfiguration('amcl_initial_pose_yaw')
     log_level = LaunchConfiguration('log_level')
     odom_topic = LaunchConfiguration('odom_topic')
     cmd_vel_output_topic = LaunchConfiguration('cmd_vel_output_topic')
@@ -163,6 +167,14 @@ def generate_launch_description():
             description='Let AMCL publish map->odom transform',
         ),
         DeclareLaunchArgument(
+            'amcl_set_initial_pose',
+            default_value='false',
+            description='Initialize AMCL from launch parameters',
+        ),
+        DeclareLaunchArgument('amcl_initial_pose_x', default_value='0.0'),
+        DeclareLaunchArgument('amcl_initial_pose_y', default_value='0.0'),
+        DeclareLaunchArgument('amcl_initial_pose_yaw', default_value='0.0'),
+        DeclareLaunchArgument(
             'log_level',
             default_value='info',
             description='ROS log level',
@@ -241,7 +253,15 @@ def generate_launch_description():
         executable='amcl',
         name='amcl',
         output='screen',
-        parameters=[configured_params],
+        parameters=[
+            configured_params,
+            {
+                'set_initial_pose': amcl_set_initial_pose,
+                'initial_pose.x': amcl_initial_pose_x,
+                'initial_pose.y': amcl_initial_pose_y,
+                'initial_pose.yaw': amcl_initial_pose_yaw,
+            },
+        ],
         arguments=['--ros-args', '--log-level', log_level],
         remappings=remappings,
     ))

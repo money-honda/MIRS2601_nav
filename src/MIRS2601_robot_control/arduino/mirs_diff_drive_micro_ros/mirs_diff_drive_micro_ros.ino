@@ -47,8 +47,8 @@ constexpr int MAX_PWM = 220;
 constexpr float STOP_TARGET_EPS_RAD_S = 0.02f;
 
 constexpr uint32_t CONTROL_PERIOD_MS = 100;
-constexpr uint32_t ODOM_PERIOD_MS = 250;
-constexpr uint32_t ENCODER_RAW_PERIOD_MS = 100;
+constexpr uint32_t ODOM_PERIOD_MS = 100;
+constexpr uint32_t ENCODER_RAW_PERIOD_MS = 250;
 constexpr uint32_t RAW_PWM_TIMEOUT_MS = 1000;
 constexpr float MIRS_TWO_PI = 6.28318530718f;
 
@@ -471,6 +471,7 @@ void setup()
 
   allocator = rcl_get_default_allocator();
   RCCHECK(rclc_support_init(&support, 0, NULL, &allocator));
+  RCCHECK(rmw_uros_sync_session(1000));
   RCCHECK(rclc_node_init_default(&node, "mirs_diff_drive_controller", "", &support));
 
   RCCHECK(rclc_subscription_init_default(
