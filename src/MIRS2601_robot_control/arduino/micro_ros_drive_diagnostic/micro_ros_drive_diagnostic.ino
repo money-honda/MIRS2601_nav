@@ -17,7 +17,7 @@ constexpr uint8_t RIGHT_PWM_CHANNEL = 1;
 constexpr uint32_t PWM_FREQUENCY_HZ = 5000;
 constexpr uint8_t PWM_RESOLUTION_BITS = 8;
 constexpr int MAX_PWM = 220;
-constexpr uint8_t LEFT_FORWARD_DIR_LEVEL = HIGH;
+constexpr uint8_t LEFT_FORWARD_DIR_LEVEL = LOW;
 constexpr uint8_t RIGHT_FORWARD_DIR_LEVEL = LOW;
 
 constexpr uint8_t LEFT_ENCODER_A_PIN = 18;
@@ -26,7 +26,7 @@ constexpr uint8_t RIGHT_ENCODER_A_PIN = 16;
 constexpr uint8_t RIGHT_ENCODER_B_PIN = 17;
 
 // The previous program proven on this chassis counted only A-channel edges.
-constexpr int8_t LEFT_ENCODER_DIRECTION = 1;
+constexpr int8_t LEFT_ENCODER_DIRECTION = -1;
 constexpr int8_t RIGHT_ENCODER_DIRECTION = 1;
 
 constexpr uint32_t COMMAND_TIMEOUT_MS = 500;

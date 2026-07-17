@@ -4,7 +4,7 @@ constexpr uint8_t LEFT_ENCODER_A_PIN = 18;
 constexpr uint8_t LEFT_ENCODER_B_PIN = 19;
 constexpr uint8_t RIGHT_ENCODER_A_PIN = 16;
 constexpr uint8_t RIGHT_ENCODER_B_PIN = 17;
-constexpr int8_t LEFT_ENCODER_DIRECTION = 1;
+constexpr int8_t LEFT_ENCODER_DIRECTION = -1;
 constexpr int8_t RIGHT_ENCODER_DIRECTION = 1;
 
 constexpr uint32_t SERIAL_BAUDRATE = 115200;
