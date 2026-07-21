@@ -31,7 +31,7 @@ constexpr int8_t RIGHT_ENCODER_DIRECTION = -1;
 
 // Values proven on this chassis in 6kam/mirs260x-esp.
 constexpr float WHEEL_RADIUS_M = 0.04f;
-constexpr float WHEEL_SEPARATION_M = 0.38f;
+constexpr float WHEEL_SEPARATION_M = 0.390f;
 constexpr int32_t ENCODER_TICKS_PER_REV = 4096;
 constexpr float MAX_WHEEL_SPEED_RAD_S = 15.0f;
 constexpr float CMD_VEL_TIMEOUT_MS = 1000.0f;
