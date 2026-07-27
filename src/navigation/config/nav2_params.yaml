@@ -128,7 +128,7 @@ controller_server:
       plugin: "nav2_controller::SimpleGoalChecker"
       stateful: false
       xy_goal_tolerance: 0.20
-      yaw_goal_tolerance: 0.03
+      yaw_goal_tolerance: 0.08
 
     FollowPath:
       plugin: "dwb_core::DWBLocalPlanner"
@@ -137,16 +137,16 @@ controller_server:
       min_vel_y: 0.0
       max_vel_x: 0.40
       max_vel_y: 0.0
-      max_vel_theta: 1.2
+      max_vel_theta: 0.8
       min_speed_xy: 0.0
       max_speed_xy: 0.40
       min_speed_theta: 0.0
       acc_lim_x: 0.8
       acc_lim_y: 0.0
-      acc_lim_theta: 1.5
+      acc_lim_theta: 2.5
       decel_lim_x: -0.8
       decel_lim_y: 0.0
-      decel_lim_theta: -1.5
+      decel_lim_theta: -2.5
       vx_samples: 12
       vy_samples: 1
       vtheta_samples: 12
@@ -206,8 +206,8 @@ local_costmap:
           obstacle_min_range: 0.0
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.55
+        cost_scaling_factor: 2.0
+        inflation_radius: 0.70
       always_send_full_costmap: true
 
 global_costmap:
@@ -241,8 +241,8 @@ global_costmap:
           obstacle_min_range: 0.0
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.55
+        cost_scaling_factor: 2.0
+        inflation_radius: 0.70
       always_send_full_costmap: true
 
 map_server:
@@ -311,10 +311,10 @@ velocity_smoother:
     smoothing_frequency: 20.0
     scale_velocities: false
     feedback: "OPEN_LOOP"
-    max_velocity: [0.40, 0.0, 1.2]
-    min_velocity: [-0.15, 0.0, -1.2]
-    max_accel: [0.8, 0.0, 1.5]
-    max_decel: [-0.8, 0.0, -1.5]
+    max_velocity: [0.40, 0.0, 0.8]
+    min_velocity: [-0.15, 0.0, -0.8]
+    max_accel: [0.8, 0.0, 2.5]
+    max_decel: [-0.8, 0.0, -2.5]
     odom_topic: "odom"
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]

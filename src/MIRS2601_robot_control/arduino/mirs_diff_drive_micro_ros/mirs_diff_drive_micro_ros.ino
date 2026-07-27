@@ -233,6 +233,8 @@ float yawToQuaternionW(float yaw)
 
 void updateTargetsFromCmdVel()
 {
+  const float previous_left_target_rad_s = left_wheel.target_rad_s;
+  const float previous_right_target_rad_s = right_wheel.target_rad_s;
   const float left_linear_m_s =
     target_linear_m_s - (target_angular_rad_s * WHEEL_SEPARATION_M * 0.5f);
   const float right_linear_m_s =
@@ -242,6 +244,24 @@ void updateTargetsFromCmdVel()
     clampFloat(left_linear_m_s / WHEEL_RADIUS_M, -MAX_WHEEL_SPEED_RAD_S, MAX_WHEEL_SPEED_RAD_S);
   right_wheel.target_rad_s =
     clampFloat(right_linear_m_s / WHEEL_RADIUS_M, -MAX_WHEEL_SPEED_RAD_S, MAX_WHEEL_SPEED_RAD_S);
+
+  const bool left_direction_changed =
+    (previous_left_target_rad_s > STOP_TARGET_EPS_RAD_S &&
+     left_wheel.target_rad_s < -STOP_TARGET_EPS_RAD_S) ||
+    (previous_left_target_rad_s < -STOP_TARGET_EPS_RAD_S &&
+     left_wheel.target_rad_s > STOP_TARGET_EPS_RAD_S);
+  const bool right_direction_changed =
+    (previous_right_target_rad_s > STOP_TARGET_EPS_RAD_S &&
+     right_wheel.target_rad_s < -STOP_TARGET_EPS_RAD_S) ||
+    (previous_right_target_rad_s < -STOP_TARGET_EPS_RAD_S &&
+     right_wheel.target_rad_s > STOP_TARGET_EPS_RAD_S);
+
+  if (left_direction_changed) {
+    resetWheelController(left_wheel);
+  }
+  if (right_direction_changed) {
+    resetWheelController(right_wheel);
+  }
 }
 
 int computePwm(WheelState &wheel, float dt_s, float kp)

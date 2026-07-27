@@ -28,6 +28,7 @@ def generate_launch_description():
     odom_topic = LaunchConfiguration('odom_topic')
     cmd_vel_output_topic = LaunchConfiguration('cmd_vel_output_topic')
     start_robot_state_publisher = LaunchConfiguration('start_robot_state_publisher')
+    start_localization = LaunchConfiguration('start_localization')
     laser_x = LaunchConfiguration('laser_x')
     laser_y = LaunchConfiguration('laser_y')
     laser_z = LaunchConfiguration('laser_z')
@@ -73,9 +74,12 @@ def generate_launch_description():
         ('/tf_static', 'tf_static'),
     ]
 
-    lifecycle_nodes = [
+    localization_nodes = [
         'map_server',
         'amcl',
+    ]
+
+    navigation_nodes = [
         'controller_server',
         'smoother_server',
         'planner_server',
@@ -115,6 +119,11 @@ def generate_launch_description():
             'start_robot_state_publisher',
             default_value='true',
             description='Start the built-in robot_state_publisher',
+        ),
+        DeclareLaunchArgument(
+            'start_localization',
+            default_value='true',
+            description='Start map_server and AMCL for saved-map localization',
         ),
         DeclareLaunchArgument(
             'laser_x',
@@ -239,6 +248,7 @@ def generate_launch_description():
     ))
 
     nodes.append(Node(
+        condition=IfCondition(start_localization),
         package='nav2_map_server',
         executable='map_server',
         name='map_server',
@@ -249,6 +259,7 @@ def generate_launch_description():
     ))
 
     nodes.append(Node(
+        condition=IfCondition(start_localization),
         package='nav2_amcl',
         executable='amcl',
         name='amcl',
@@ -351,11 +362,26 @@ def generate_launch_description():
                 parameters=[{
                     'use_sim_time': use_sim_time,
                     'autostart': autostart,
-                    'node_names': lifecycle_nodes,
+                    'node_names': navigation_nodes,
                 }],
                 remappings=remappings,
             ),
         ],
+    ))
+
+    nodes.append(Node(
+        condition=IfCondition(start_localization),
+        package='nav2_lifecycle_manager',
+        executable='lifecycle_manager',
+        name='lifecycle_manager_localization',
+        output='screen',
+        arguments=['--ros-args', '--log-level', log_level],
+        parameters=[{
+            'use_sim_time': use_sim_time,
+            'autostart': autostart,
+            'node_names': localization_nodes,
+        }],
+        remappings=remappings,
     ))
 
     return LaunchDescription(nodes)
