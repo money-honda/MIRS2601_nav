@@ -1,0 +1,15 @@
+{
+  "latest_trial": "result-20261113-190815.json",
+  "motion_started": true,
+  "start_distance_m": 2.8436125824068803,
+  "end_distance_m": 2.8406436720951023,
+  "controller_result": "8秒間接近が進まないため停止しました",
+  "obstacle_stop": "on",
+  "tracking_frames": 89,
+  "readonly_checks": {
+    "forward_unobserved": 40,
+    "left_turn_clear": 40,
+    "right_turn_clear": 40
+  },
+  "additional_motion_started": false
+}

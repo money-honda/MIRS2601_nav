@@ -1,0 +1,177 @@
+{
+  "time_local": "2026-10-30T22:34:53.672649",
+  "uptime_s": 1423.02,
+  "model": "Raspberry Pi 5 Model B Rev 1.1",
+  "kernel": "6.8.0-1065-raspi",
+  "boots": "IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY\n-39 614394bddbcd46efa7d32fdbcec6160c Fri 2026-10-02 15:46:45 JST Fri 2026-10-02 16:09:33 JST\n-38 87e657ba690749b5bf371f2b6170b65c Fri 2026-10-02 16:09:51 JST Fri 2026-10-02 21:54:00 JST\n-37 318bbfb11b0247e690ccf7d65056f84a Fri 2026-10-02 21:55:08 JST Mon 2026-10-05 11:50:38 JST\n-36 91fa1445afb94980ac8825b0e9576a2a Mon 2026-10-05 15:14:29 JST Mon 2026-10-05 19:23:40 JST\n-35 1c26cf5a722e469aadc323eabe0bbc74 Mon 2026-10-05 19:24:09 JST Wed 2026-10-07 20:13:49 JST\n-34 5128fb59fc2c4849a9f4673858ff9e0e Wed 2026-10-07 20:43:52 JST Wed 2026-10-07 20:56:04 JST\n-33 7b0d2c5946354c16898cf1d582595dd4 Wed 2026-10-07 21:11:34 JST Wed 2026-10-07 22:17:09 JST\n-32 40f4b656517844269b72c3d43d8f7abd Wed 2026-10-07 22:17:47 JST Thu 2026-10-08 22:20:41 JST\n-31 0f4a25c1a4de42b5be08491c12c4b84e Thu 2026-10-08 22:21:02 JST Fri 2026-10-09 15:14:10 JST\n-30 776ee23f302d416bb6c5f548b43080e9 Fri 2026-10-09 15:14:32 JST Fri 2026-10-09 17:52:28 JST\n-29 a8e873747044474aa084a09139d0cbd5 Fri 2026-10-09 17:52:57 JST Sat 2026-10-10 06:53:11 JST\n-28 a4d693e3098b47ce843f9c90aa110745 Sat 2026-10-10 06:53:30 JST Sun 2026-10-11 14:30:22 JST\n-27 b074a2818e73412cba6586b6c77ea56b Fri 2026-10-02 15:46:24 JST Sun 2026-10-11 18:23:41 JST\n-26 c66f8ac0986c4bfe9cfde49e56412f29 Fri 2026-10-02 15:46:25 JST Mon 2026-10-12 18:03:56 JST\n-25 91a3ca4f61a5454b87b115d2df2338f8 Fri 2026-10-02 15:46:26 JST Tue 2026-10-13 15:39:50 JST\n-24 9aa315721860454e82714c35e6325e78 Fri 2026-10-02 15:46:27 JST Wed 2026-10-14 19:45:24 JST\n-23 eabd7f460ffc46149bdf0120580e4427 Fri 2026-10-02 15:46:28 JST Thu 2026-10-15 14:28:28 JST\n-22 9942e4f15d5c49b3a100c2f61b331030 Fri 2026-10-02 15:46:29 JST Thu 2026-10-15 18:22:32 JST\n-21 390656efcec646d58d6adfb1b62a52f3 Thu 2026-10-15 18:30:22 JST Thu 2026-10-15 18:31:20 JST\n-20 2b89301803ac452db0a937644520a2c9 Thu 2026-10-15 18:30:23 JST Fri 2026-10-16 16:36:09 JST\n-19 830f993d6d8743539e7a892dbf31e99f Fri 2026-10-16 16:43:36 JST Fri 2026-10-16 18:05:56 JST\n-18 f11af7d846d34b6289e5be059a0d483d Fri 2026-10-16 18:07:10 JST Fri 2026-10-16 19:17:01 JST\n-17 3a8a0bdf7ac142ed85894e9cfa9320aa Fri 2026-10-16 18:07:11 JST Sun 2026-10-18 16:19:10 JST\n-16 7741c060f6af4ec589d3307e877aad5a Fri 2026-10-16 18:07:13 JST Sun 2026-10-18 18:24:24 JST\n-15 8f9f41ccd82c46d1a7858e814ed23d81 Fri 2026-10-16 18:07:14 JST Mon 2026-10-19 08:29:19 JST\n-14 1e8d7775ab994bbf878c3712a76d82d0 Fri 2026-10-16 18:07:15 JST Mon 2026-10-19 12:30:11 JST\n-13 722f5dd4156d4e5885af25a272d6e606 Fri 2026-10-16 18:07:16 JST Mon 2026-10-19 15:37:20 JST\n-12 eb37374c65b04c3b985355ca92759fa2 Mon 2026-10-19 16:21:11 JST Mon 2026-10-19 17:15:19 JST\n-11 dad17eb254e24392aad4824f978c31c8 Mon 2026-10-19 16:21:12 JST Mon 2026-10-19 21:45:28 JST\n-10 390a0ddfbbd147f89bac46fd3e7e29df Mon 2026-10-19 16:21:13 JST Mon 2026-10-19 22:37:42 JST\n -9 f24b47ed75d945be88d7dbc5ac832ad7 Mon 2026-10-19 16:21:14 JST Thu 2026-10-22 19:55:30 JST\n -8 b36e9505fd864f28a1d757caa9124736 Thu 2026-10-22 19:55:46 JST Thu 2026-10-22 20:49:17 JST\n -7 d0b9c37e90174233a419763ca72b93d8 Thu 2026-10-22 19:55:47 JST Thu 2026-10-22 23:54:13 JST\n -6 88c25674f31945099c9a822963be5be5 Thu 2026-10-22 19:55:48 JST Fri 2026-10-23 05:05:31 JST\n -5 226adbfc4e8e4129bc6868506ad467c7 Thu 2026-10-22 19:55:49 JST Fri 2026-10-23 14:34:57 JST\n -4 ab1408119ad34a1f92e4ca6899af1e22 Thu 2026-10-22 19:55:50 JST Tue 2026-10-27 21:10:27 JST\n -3 d673dff9af144b9d894169d89a118047 Thu 2026-10-22 19:55:51 JST Thu 2026-10-29 19:39:14 JST\n -2 5bd7fab8f6744b6a8bc13c58bfd8291f Thu 2026-10-22 19:55:52 JST Fri 2026-10-30 15:29:34 JST\n -1 1d5ddfd76c3a40e595691e14f7003c8e Thu 2026-10-22 19:55:54 JST Fri 2026-10-30 17:50:49 JST\n  0 5306c5f2b6cc4402be55eebd61280127 Thu 2026-10-22 19:55:55 JST Fri 2026-10-30 22:35:01 JST\n",
+  "kernel_usb": "Oct 30 22:22:23 mirs2601 kernel: usb 4-1: cp210x converter now attached to ttyUSB0\nOct 30 22:22:23 mirs2601 kernel: cp210x 4-1:1.0: cp210x converter detected\nOct 30 22:22:23 mirs2601 kernel: usb 4-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b\nOct 30 22:22:23 mirs2601 kernel: usb 4-1: Manufacturer: Silicon Labs\nOct 30 22:22:23 mirs2601 kernel: usb 4-1: Product: CP2102 USB to UART Bridge\nOct 30 22:22:23 mirs2601 kernel: usb 4-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3\nOct 30 22:22:23 mirs2601 kernel: usb 4-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00\nOct 30 22:22:22 mirs2601 kernel: usb 4-1: new full-speed USB device number 3 using xhci-hcd\nOct 30 22:22:17 mirs2601 kernel: usb 2-1: new full-speed USB device number 5 using xhci-hcd\nOct 30 22:22:16 mirs2601 kernel: cp210x 2-1:1.0: device disconnected\nOct 30 22:22:16 mirs2601 kernel: cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0\nOct 30 22:22:16 mirs2601 kernel: usb 2-1: USB disconnect, device number 4\nOct 30 22:21:56 mirs2601 kernel: usb 2-1: cp210x converter now attached to ttyUSB0\nOct 30 22:21:56 mirs2601 kernel: cp210x 2-1:1.0: cp210x converter detected\nOct 30 22:21:56 mirs2601 kernel: usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b\nOct 30 22:21:56 mirs2601 kernel: usb 2-1: Manufacturer: Silicon Labs\nOct 30 22:21:56 mirs2601 kernel: usb 2-1: Product: CP2102 USB to UART Bridge\nOct 30 22:21:56 mirs2601 kernel: usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3\nOct 30 22:21:56 mirs2601 kernel: usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00\nOct 30 22:21:56 mirs2601 kernel: usb 2-1: new full-speed USB device number 4 using xhci-hcd\nOct 30 22:17:06 mirs2601 kernel: cp210x 2-1:1.0: device disconnected\nOct 30 22:17:06 mirs2601 kernel: cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2\nOct 30 22:17:06 mirs2601 kernel: usb 2-1: USB disconnect, device number 3\nOct 30 22:17:05 mirs2601 kernel: usb 2-1: cp210x converter now attached to ttyUSB2\nOct 30 22:17:05 mirs2601 kernel: cp210x 2-1:1.0: cp210x converter detected\nOct 30 22:17:05 mirs2601 kernel: usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b\nOct 30 22:17:05 mirs2601 kernel: usb 2-1: Manufacturer: Silicon Labs\nOct 30 22:17:05 mirs2601 kernel: usb 2-1: Product: CP2102 USB to UART Bridge\nOct 30 22:17:05 mirs2601 kernel: usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3\nOct 30 22:17:05 mirs2601 kernel: usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00\nOct 30 22:17:05 mirs2601 kernel: usb 2-1: new full-speed USB device number 3 using xhci-hcd\nOct 30 22:17:05 mirs2601 kernel: cp210x 2-1:1.0: device disconnected\nOct 30 22:17:05 mirs2601 kernel: cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0\nOct 30 22:17:05 mirs2601 kernel: cp210x ttyUSB0: failed set request 0x0 status: -19\nOct 30 22:17:05 mirs2601 kernel: cp210x ttyUSB0: failed set request 0x12 status: -19\nOct 30 22:17:05 mirs2601 kernel: usb 2-1: USB disconnect, device number 2\nOct 22 19:55:57 mirs2601 kernel: usb 4-2: cp210x converter now attached to ttyUSB1\nOct 22 19:55:57 mirs2601 kernel: cp210x 4-2:1.0: cp210x converter detected\nOct 22 19:55:57 mirs2601 kernel: usb 2-1: cp210x converter now attached to ttyUSB0\nOct 22 19:55:57 mirs2601 kernel: cp210x 2-1:1.0: cp210x converter detected\nOct 22 19:55:57 mirs2601 kernel: usbserial: USB Serial support registered for cp210x\nOct 22 19:55:57 mirs2601 kernel: usbcore: registered new interface driver cp210x\nOct 22 19:55:55 mirs2601 kernel: usb 4-2: SerialNumber: 44dcbf303dfbeb1193273ca4c6d924ec\nOct 22 19:55:55 mirs2601 kernel: usb 4-2: Manufacturer: Silicon Labs\nOct 22 19:55:55 mirs2601 kernel: usb 4-2: Product: CP2102N USB to UART Bridge Controller\nOct 22 19:55:55 mirs2601 kernel: usb 4-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3\nOct 22 19:55:55 mirs2601 kernel: usb 4-2: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00\nOct 22 19:55:55 mirs2601 kernel: usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b\nOct 22 19:55:55 mirs2601 kernel: usb 2-1: Manufacturer: Silicon Labs\nOct 22 19:55:55 mirs2601 kernel: usb 2-1: Product: CP2102 USB to UART Bridge\nOct 22 19:55:55 mirs2601 kernel: usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3\nOct 22 19:55:55 mirs2601 kernel: usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00\nOct 22 19:55:55 mirs2601 kernel: usb 4-2: new full-speed USB device number 2 using xhci-hcd\nOct 22 19:55:55 mirs2601 kernel: usb 2-1: new full-speed USB device number 2 using xhci-hcd\nOct 22 19:55:55 mirs2601 kernel: usb usb5: SerialNumber: xhci-hcd.1\nOct 22 19:55:55 mirs2601 kernel: usb usb5: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd\nOct 22 19:55:55 mirs2601 kernel: usb usb5: Product: xHCI Host Controller\nOct 22 19:55:55 mirs2601 kernel: usb usb5: New USB device strings: Mfr=3, Product=2, SerialNumber=1\nOct 22 19:55:55 mirs2601 kernel: usb usb5: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.08\nOct 22 19:55:55 mirs2601 kernel: usb usb4: SerialNumber: xhci-hcd.1\nOct 22 19:55:55 mirs2601 kernel: usb usb4: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd\nOct 22 19:55:55 mirs2601 kernel: usb usb4: Product: xHCI Host Controller\nOct 22 19:55:55 mirs2601 kernel: usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1\nOct 22 19:55:55 mirs2601 kernel: usb usb4: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.1: Host supports USB 3.0 SuperSpeed\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.1: new USB bus registered, assigned bus number 5\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.1: xHCI Host Controller\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.1: irq 138, io mem 0x1f00300000\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.1: hcc params 0x0240fe6d hci version 0x110 quirks 0x0000008000000810\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.1: new USB bus registered, assigned bus number 4\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.1: xHCI Host Controller\nOct 22 19:55:55 mirs2601 kernel: mmc1: cannot verify signal voltage switch\nOct 22 19:55:55 mirs2601 kernel: usb usb3: SerialNumber: xhci-hcd.0\nOct 22 19:55:55 mirs2601 kernel: usb usb3: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd\nOct 22 19:55:55 mirs2601 kernel: usb usb3: Product: xHCI Host Controller\nOct 22 19:55:55 mirs2601 kernel: usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1\nOct 22 19:55:55 mirs2601 kernel: usb usb3: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.08\nOct 22 19:55:55 mirs2601 kernel: usb usb2: SerialNumber: xhci-hcd.0\nOct 22 19:55:55 mirs2601 kernel: usb usb2: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd\nOct 22 19:55:55 mirs2601 kernel: usb usb2: Product: xHCI Host Controller\nOct 22 19:55:55 mirs2601 kernel: usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1\nOct 22 19:55:55 mirs2601 kernel: usb usb2: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.0: Host supports USB 3.0 SuperSpeed\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.0: new USB bus registered, assigned bus number 3\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.0: xHCI Host Controller\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.0: irq 133, io mem 0x1f00200000\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.0: hcc params 0x0240fe6d hci version 0x110 quirks 0x0000008000000810\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.0: new USB bus registered, assigned bus number 2\nOct 22 19:55:55 mirs2601 kernel: xhci-hcd xhci-hcd.0: xHCI Host Controller\nOct 22 19:55:55 mirs2601 kernel: usb usb1: SerialNumber: 1000480000.usb\nOct 22 19:55:55 mirs2601 kernel: usb usb1: Manufacturer: Linux 6.8.0-1065-raspi dwc2_hsotg\nOct 22 19:55:55 mirs2601 kernel: usb usb1: Product: DWC OTG Controller\nOct 22 19:55:55 mirs2601 kernel: usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1\nOct 22 19:55:55 mirs2601 kernel: usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08\nOct 22 19:55:55 mirs2601 kernel: mmc0: cannot verify signal voltage switch\n",
+  "serial_links": {
+    "usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_467ff0fae9766644a3df8de4a4e8cc7b-if00-port0": "/dev/ttyUSB0",
+    "usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_44dcbf303dfbeb1193273ca4c6d924ec-if00-port0": "/dev/ttyUSB1"
+  },
+  "usb_devices": {
+    "usb5": {
+      "idVendor": "1d6b",
+      "idProduct": "0003",
+      "bcdDevice": "0608",
+      "product": "xHCI Host Controller",
+      "manufacturer": "Linux 6.8.0-1065-raspi xhci-hcd",
+      "serial": "xhci-hcd.1",
+      "speed": "5000",
+      "bMaxPower": "0mA",
+      "busnum": "5",
+      "devnum": "1",
+      "authorized": "1",
+      "power/control": "auto",
+      "power/runtime_status": "suspended",
+      "power/autosuspend_delay_ms": "0",
+      "power/runtime_active_time": "570",
+      "power/runtime_suspended_time": "1433101"
+    },
+    "4-2": {
+      "idVendor": "10c4",
+      "idProduct": "ea60",
+      "bcdDevice": "0100",
+      "product": "CP2102N USB to UART Bridge Controller",
+      "manufacturer": "Silicon Labs",
+      "serial": "44dcbf303dfbeb1193273ca4c6d924ec",
+      "speed": "12",
+      "bMaxPower": "100mA",
+      "busnum": "4",
+      "devnum": "2",
+      "authorized": "1",
+      "power/control": "on",
+      "power/runtime_status": "active",
+      "power/autosuspend_delay_ms": "2000",
+      "power/runtime_active_time": "1433303",
+      "power/runtime_suspended_time": "0"
+    },
+    "usb3": {
+      "idVendor": "1d6b",
+      "idProduct": "0003",
+      "bcdDevice": "0608",
+      "product": "xHCI Host Controller",
+      "manufacturer": "Linux 6.8.0-1065-raspi xhci-hcd",
+      "serial": "xhci-hcd.0",
+      "speed": "5000",
+      "bMaxPower": "0mA",
+      "busnum": "3",
+      "devnum": "1",
+      "authorized": "1",
+      "power/control": "auto",
+      "power/runtime_status": "suspended",
+      "power/autosuspend_delay_ms": "0",
+      "power/runtime_active_time": "571",
+      "power/runtime_suspended_time": "1433104"
+    },
+    "usb1": {
+      "idVendor": "1d6b",
+      "idProduct": "0002",
+      "bcdDevice": "0608",
+      "product": "DWC OTG Controller",
+      "manufacturer": "Linux 6.8.0-1065-raspi dwc2_hsotg",
+      "serial": "1000480000.usb",
+      "speed": "480",
+      "bMaxPower": "0mA",
+      "busnum": "1",
+      "devnum": "1",
+      "authorized": "1",
+      "power/control": "auto",
+      "power/runtime_status": "suspended",
+      "power/autosuspend_delay_ms": "0",
+      "power/runtime_active_time": "2",
+      "power/runtime_suspended_time": "1433758"
+    },
+    "usb4": {
+      "idVendor": "1d6b",
+      "idProduct": "0002",
+      "bcdDevice": "0608",
+      "product": "xHCI Host Controller",
+      "manufacturer": "Linux 6.8.0-1065-raspi xhci-hcd",
+      "serial": "xhci-hcd.1",
+      "speed": "480",
+      "bMaxPower": "0mA",
+      "busnum": "4",
+      "devnum": "1",
+      "authorized": "1",
+      "power/control": "auto",
+      "power/runtime_status": "active",
+      "power/autosuspend_delay_ms": "0",
+      "power/runtime_active_time": "1433677",
+      "power/runtime_suspended_time": "0"
+    },
+    "4-1": {
+      "idVendor": "10c4",
+      "idProduct": "ea60",
+      "bcdDevice": "0100",
+      "product": "CP2102 USB to UART Bridge",
+      "manufacturer": "Silicon Labs",
+      "serial": "467ff0fae9766644a3df8de4a4e8cc7b",
+      "speed": "12",
+      "bMaxPower": "100mA",
+      "busnum": "4",
+      "devnum": "3",
+      "authorized": "1",
+      "power/control": "on",
+      "power/runtime_status": "active",
+      "power/autosuspend_delay_ms": "2000",
+      "power/runtime_active_time": "762153",
+      "power/runtime_suspended_time": "0"
+    },
+    "usb2": {
+      "idVendor": "1d6b",
+      "idProduct": "0002",
+      "bcdDevice": "0608",
+      "product": "xHCI Host Controller",
+      "manufacturer": "Linux 6.8.0-1065-raspi xhci-hcd",
+      "serial": "xhci-hcd.0",
+      "speed": "480",
+      "bMaxPower": "0mA",
+      "busnum": "2",
+      "devnum": "1",
+      "authorized": "1",
+      "power/control": "auto",
+      "power/runtime_status": "suspended",
+      "power/autosuspend_delay_ms": "0",
+      "power/runtime_active_time": "376019",
+      "power/runtime_suspended_time": "1057663"
+    }
+  },
+  "hwmon": {
+    "hwmon2": {
+      "name": "pwmfan"
+    },
+    "hwmon0": {
+      "temp1_input": "59500",
+      "name": "cpu_thermal"
+    },
+    "hwmon3": {
+      "in0_lcrit_alarm": "0",
+      "name": "rpi_volt"
+    },
+    "hwmon1": {
+      "in3_input": "1462",
+      "in4_input": "1455",
+      "in1_input": "2020",
+      "temp1_input": "56634",
+      "in2_input": "2461",
+      "name": "rp1_adc"
+    }
+  },
+  "autosuspend_default": "2",
+  "modem_manager": "active",
+  "nav": {
+    "active": false,
+    "state": "arrived",
+    "message": "障害物停止OFF / 目的地に到着しました",
+    "requested_linear_mps": 0.0,
+    "guard_fresh": true
+  },
+  "lidar_logs": {
+    "lidar-make-20261030-222257-356603.log": "[INFO] [1793366577.774096238] [sllidar_node]: SLLidar running on ROS2 package SLLidar.ROS2 SDK Version:1.0.1, SLLIDAR SDK Version:2.1.0\n[INFO] [1793366577.783133366] [sllidar_node]: SLLidar S/N: 5FACEC8FC9EA93D4B1E19DF8D7754962\n[INFO] [1793366577.783208720] [sllidar_node]: Firmware Ver: 1.29\n[INFO] [1793366577.783232869] [sllidar_node]: Hardware Rev: 18\n[INFO] [1793366577.784051679] [sllidar_node]: SLLidar health status : 0\n[INFO] [1793366577.784075939] [sllidar_node]: SLLidar health status : OK.\n[INFO] [1793366578.034704859] [sllidar_node]: current scan mode: DenseBoost, sample rate: 9 Khz, max_distance: 40.0 m, scan frequency:10.0 Hz, \n",
+    "lidar-make-20261030-221456-036417.log": "[INFO] [1793366097.133956562] [sllidar_node]: SLLidar running on ROS2 package SLLidar.ROS2 SDK Version:1.0.1, SLLIDAR SDK Version:2.1.0\n[INFO] [1793366097.154814337] [sllidar_node]: SLLidar S/N: 5FACEC8FC9EA93D4B1E19DF8D7754962\n[INFO] [1793366097.154897508] [sllidar_node]: Firmware Ver: 1.29\n[INFO] [1793366097.154922565] [sllidar_node]: Hardware Rev: 18\n[INFO] [1793366097.155744126] [sllidar_node]: SLLidar health status : 0\n[INFO] [1793366097.155768257] [sllidar_node]: SLLidar health status : OK.\n[INFO] [1793366097.406892289] [sllidar_node]: current scan mode: DenseBoost, sample rate: 9 Khz, max_distance: 40.0 m, scan frequency:10.0 Hz, \n[INFO] [1793366279.148650424] [sllidar_node]: Stop motor\n",
+    "lidar-make-20261030-171421-556254.log": "[INFO] [1793348061.969109549] [sllidar_node]: SLLidar running on ROS2 package SLLidar.ROS2 SDK Version:1.0.1, SLLIDAR SDK Version:2.1.0\n[INFO] [1793348061.984767180] [sllidar_node]: SLLidar S/N: 5FACEC8FC9EA93D4B1E19DF8D7754962\n[INFO] [1793348061.984840420] [sllidar_node]: Firmware Ver: 1.29\n[INFO] [1793348061.984858587] [sllidar_node]: Hardware Rev: 18\n[INFO] [1793348061.985639955] [sllidar_node]: SLLidar health status : 0\n[INFO] [1793348061.985665955] [sllidar_node]: SLLidar health status : OK.\n[INFO] [1793348062.235425917] [sllidar_node]: current scan mode: DenseBoost, sample rate: 9 Khz, max_distance: 40.0 m, scan frequency:10.0 Hz, \n",
+    "lidar-make-20261030-164450-547874.log": "[INFO] [1793346290.969064882] [sllidar_node]: SLLidar running on ROS2 package SLLidar.ROS2 SDK Version:1.0.1, SLLIDAR SDK Version:2.1.0\n[INFO] [1793346290.988976473] [sllidar_node]: SLLidar S/N: 5FACEC8FC9EA93D4B1E19DF8D7754962\n[INFO] [1793346290.989056862] [sllidar_node]: Firmware Ver: 1.29\n[INFO] [1793346290.989072770] [sllidar_node]: Hardware Rev: 18\n[INFO] [1793346290.990006922] [sllidar_node]: SLLidar health status : 0\n[INFO] [1793346290.990063904] [sllidar_node]: SLLidar health status : OK.\n[INFO] [1793346291.243425727] [sllidar_node]: current scan mode: DenseBoost, sample rate: 9 Khz, max_distance: 40.0 m, scan frequency:10.0 Hz, \n[INFO] [1793348057.035335060] [sllidar_node]: Stop motor\n",
+    "lidar-make-20261030-164238-177901.log": "[INFO] [1793346158.587167765] [sllidar_node]: SLLidar running on ROS2 package SLLidar.ROS2 SDK Version:1.0.1, SLLIDAR SDK Version:2.1.0\n[ERROR] [1793346158.588950703] [sllidar_node]: Error, unexpected error, code: 80008004\n[ros2run]: Process exited with failure 255\n"
+  }
+}

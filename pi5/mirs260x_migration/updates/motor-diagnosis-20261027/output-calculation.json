@@ -1,0 +1,46 @@
+{
+  "wheel_base_m": 0.397,
+  "gains": {
+    "L": 300.0,
+    "R": 290.0
+  },
+  "examples": [
+    {
+      "linear": 0.0,
+      "angular": 0.25,
+      "wheel_requests": [
+        -0.049625,
+        0.049625
+      ],
+      "calculated_pwm": [
+        14.887500000000001,
+        14.391250000000001
+      ]
+    },
+    {
+      "linear": 0.1,
+      "angular": 0.0,
+      "wheel_requests": [
+        0.1,
+        0.1
+      ],
+      "calculated_pwm": [
+        30.0,
+        29.0
+      ]
+    },
+    {
+      "linear": 0.0,
+      "angular": 0.5,
+      "wheel_requests": [
+        -0.09925,
+        0.09925
+      ],
+      "calculated_pwm": [
+        29.775000000000002,
+        28.782500000000002
+      ]
+    }
+  ],
+  "meaning": "Source calculation only; not measured physical wheel movement."
+}

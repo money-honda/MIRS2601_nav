@@ -1,0 +1,17 @@
+{
+  "version": "camera-pose-trial-20261019-v2",
+  "image_recording": false,
+  "motion_enabled": false,
+  "sha256": {
+    "app.js": "07aa14d23b1f12b4e653197c38bf12b5625f8b5d4c36a8c1367a27dc37a7294e",
+    "detector.py": "ea474355a0dd9657cc2cc6f94502c44d79d16a3b47d5da9a07d6cf6bf008a45e",
+    "fetch_models.py": "efd58182880d6c95899ac9e27ef5fce304bb88dc72a8a97781d398dda951d19e",
+    "index.html": "967044d60f00a8f860fed0d4a09bae62f51310fe93964035a206584c36b5450f",
+    "person_detect.py": "1b9bb34ad6c1dd21e9aac7a553334e2dbb1e3aad90670bdcd4ddca0e9ac0c2e5",
+    "pipeline.py": "d6c252765cacfb8869fb631f71970dc8f851b5336be27a77b2e2c8c888090ef5",
+    "preview.py": "7553f4dedcfc2513037c9d10aa247ac70e772bdaabdb2a69bca4f5217bc394fa",
+    "README.md": "f616bccb0e9536b253895f3eac8939893ff1d7bab53a82d1cedb45325e8f4e82",
+    "state.py": "13948c98130981469b3293c507e23fede3856723115db9ea26a0bb8c107806c8",
+    "test_trial.py": "00907ba46d9371f347319be94a82598ec9dbf7ca903a0c994cb767926d947dbd"
+  }
+}

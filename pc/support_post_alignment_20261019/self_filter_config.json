@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "frame_id": "laser",
+  "laser_pose": [
+    0.005,
+    -0.005,
+    3.141592653589793
+  ],
+  "tolerance_m": 0.015,
+  "posts": [
+    {
+      "name": "front_left_webcam_post",
+      "x": 0.25,
+      "y": 0.14,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "box"
+    },
+    {
+      "name": "front_right_webcam_post",
+      "x": 0.25,
+      "y": -0.1464,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "box"
+    }
+  ],
+  "calibration_note": "2026-10-19 evening: user requested wider masks; retain 58.3mm square and 15mm allowance. Right mask centre y -0.152 -> -0.1464 from 51 paired stationary scans: inner-edge returns near -0.1202 were outside old upper edge -0.12286. The full mask remains within the registered footprint; physical post size stays 20mm. Do not mark removed returns or their shadows as free."
+}

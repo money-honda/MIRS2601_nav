@@ -1,0 +1,55 @@
+{
+  "applied": true,
+  "offline": true,
+  "changed_files": [
+    "tools/lidar_reference_frame.py",
+    "tools/pin_navigation.py",
+    "tools/dynamic_map.py",
+    "tools/mobile-mapping/mapping-y-forward.launch.py",
+    "tools/mobile-mapping/params-lidar-pose-20261013.yaml",
+    "tools/stopped_mapping_core.py",
+    "tools/stopped_mapping_settings.py"
+  ],
+  "backup": "/home/mirs2601/mirs260x_migration/backups/before-stopped-mapping-20261101-165711-141445.zip",
+  "motion_started": false,
+  "robot_services_started": false,
+  "real_robot_motion_tested": false,
+  "isolated_slam_test": true,
+  "isolated_navigation_test": true,
+  "processes_after": {
+    "lidar": [],
+    "filter": [],
+    "agent": [],
+    "map": [],
+    "guard": [],
+    "nav": [],
+    "lidar_reference_frame.py": [],
+    "odometry_publisher": [],
+    "static_transform_publisher": [],
+    "dynamic_map.py": [],
+    "camera_lidar_navigation.py": [],
+    "visual_navigation.py": [],
+    "person_navigation.py": []
+  },
+  "preserved_file_sha256": {
+    "tools/motion_settings.py": "79d4081bcddd973a164fa09e27bb456935ae522aed4db13c83d172787de06660",
+    "tools/turn_settings.py": "1157381e11f82a5bb2b1d917e5a2eae8100d2b29a993f3949cae8015edb70a94",
+    "tools/timed_rotation.py": "bda38e927e01ef5d034ef92287b3ed89bcf27e387bf15195722c8943fefb1d79",
+    "tools/distance_settings.py": "bd59214eddd2b80c55b9f7d9fc96dc57c2f99ea4705e15c49833321f0babbb71",
+    "tools/encoder_runtime.json": "1345826e8b42451702c10e8ec79790d8ba67080ade0739f8ee86dcc4b2a845d9",
+    "tools/encoder_runtime.py": "3a99877cc5c747465515a80a4b13c4c214968cf3696800f0b4e0fdf433851fe2",
+    "tools/self_filter_config.json": "e1ba311ef3f195e260b1b52c3f4e8e451899534bf0dab9276ca5415013ce47bb",
+    "tools/self_filter_model.py": "8e340464d205c36e065f777bc93cfe6063f96db1be8d1d3e5f9628521ba2f6b6",
+    "firmware/mirs_esp_pio/include/open_loop_control.hpp": "37b30cebc7d34305afe1aec21f039ac253de379854cbc2508f49e9a925ddf46e",
+    "firmware/mirs_esp_pio/src/main.cpp": "80a98a6d0b1e69541db48a0abbb5a2548ac53cc63eac2bffbaa0ed4aabf272ae"
+  },
+  "installed_file_sha256": {
+    "tools/lidar_reference_frame.py": "fd975422e4044aba3449d93dc354a0ee70d4b2f5a3ea1b36d2a1c1610be113f6",
+    "tools/pin_navigation.py": "529d4a54e76294923a596ef4a3d387bd23de497aae5992a2a8b38531eb24ffa4",
+    "tools/dynamic_map.py": "f9932a0de5674254fc01ae9f427385b80729febc9737640c43e147e10cf7112f",
+    "tools/mobile-mapping/mapping-y-forward.launch.py": "2df23397eaa3f10ed876b63793da97569fe66d5fedb019fa2f62cd64fd5b5f34",
+    "tools/mobile-mapping/params-lidar-pose-20261013.yaml": "a5c82cce1d48a7b1e95d3ee707e70d64c06d6362076e3a4f459b563bfb121b86",
+    "tools/stopped_mapping_core.py": "660d772471ac5d45b679486ab1adf8730bde89fcb0963b86817b126ad14c8a80",
+    "tools/stopped_mapping_settings.py": "09c6a390d606a6782c44b3e818211267fe5bd59cb8f1cba385557af3c193f390"
+  }
+}

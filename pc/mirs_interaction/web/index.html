@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIRS 対話フロー</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><main>
+<header><p class="eyebrow">MIRS2601</p><h1>移動から、対話へ。</h1><p>測定、アンケート、ゲームを順番につなぎます。</p></header>
+<p id="mode" class="notice"></p>
+<ol class="steps" aria-label="進行状況"><li>移動</li><li>測定</li><li>アンケート</li><li>ゲーム</li></ol>
+<section class="card"><h2 id="status" role="status" aria-live="polite">接続しています</h2>
+<p id="error" class="error" role="alert"></p>
+<form id="start-form"><fieldset><legend>目的地（地図の座標・m）</legend>
+<div class="coordinates"><label>X座標<input id="goal-x" type="number" step="any" required></label><label>Y座標<input id="goal-y" type="number" step="any" required></label></div>
+<button id="start" type="submit">開始する</button></fieldset></form>
+<div id="offer" hidden><p>遊んでみたいものを選んでください。</p><label>ゲーム<select id="game-select"></select></label><p id="game-description"></p>
+<div class="actions"><button id="play">やってみる</button><button id="decline" class="secondary">今回はしない</button></div></div>
+<iframe id="content" title="アンケート・ゲーム" hidden></iframe>
+<button id="cancel" class="secondary cancel" hidden>中止する</button>
+</section><footer>画面を開いたまま操作してください。結果はこの端末のセッション記録へ保存されます。</footer>
+</main></body></html>

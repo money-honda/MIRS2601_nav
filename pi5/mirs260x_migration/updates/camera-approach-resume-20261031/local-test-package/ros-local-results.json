@@ -1,0 +1,20 @@
+{
+  "domain": 119,
+  "physical_robot_used": false,
+  "map_or_odometry_published": false,
+  "checks": [
+    "distance_preview_without_map_pose_or_odom",
+    "preview_only_refuses_start_and_has_no_motion_publisher",
+    "approaches_and_stops_at_measured_lidar_standoff",
+    "forward_output_and_angular_caps",
+    "deeper_surface_cannot_replace_the_person_range",
+    "camera_loss_stops",
+    "camera_reappearance_does_not_restart",
+    "different_person_stops",
+    "lidar_loss_stops",
+    "missing_raw_scan_pair_stops",
+    "duration_limit_stops_even_without_encoder_motion"
+  ],
+  "success": true,
+  "final_zero": true
+}

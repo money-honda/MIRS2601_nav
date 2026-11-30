@@ -1,0 +1,51 @@
+{
+  "result": {
+    "finished": true,
+    "state": "rotation_complete",
+    "message": "障害物停止OFF / 一周分の指令時間が終了しました。実際の角度を確認してください",
+    "rotation": {
+      "requested_degrees": -360,
+      "angular_command_rad_s": -1.0,
+      "nominal_duration_s": 6.338500461671489,
+      "actual_angle_measured": false,
+      "timing_correction_applied": true,
+      "timing_calibration_provisional": true,
+      "reference_observed_degrees": [
+        374.0
+      ],
+      "elapsed_s": 6.338500461671489,
+      "done": true
+    },
+    "stopped_zero_verified": true,
+    "raw_publishers": 0,
+    "actual_angle_measured": false
+  },
+  "operator": {
+    "observed_right_rotation_degrees": 353,
+    "shortfall_degrees": 7,
+    "observation_source": "user_report",
+    "timing_seconds": 6.338500461671489,
+    "centre_shift": "not_reported",
+    "next_candidate_interpolated_seconds": 6.42066620839686,
+    "next_candidate_proportional_seconds": 6.464193105387355,
+    "next_candidate_applied": false,
+    "additional_trial_started": false
+  },
+  "safe_nonzero_samples": 128,
+  "safe_nonzero_first_to_last_s": 6.364496999999801,
+  "safe_nonzero_commands": [
+    [
+      0.0,
+      -1.0
+    ]
+  ],
+  "diag_nonzero_samples": 71,
+  "signed_pwm_pairs": [
+    [
+      60.0,
+      -60.0
+    ]
+  ],
+  "source_hashes_unchanged_since_timing_update": true,
+  "final_active": false
+}

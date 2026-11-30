@@ -1,0 +1,26 @@
+{
+  "pose_samples": 9,
+  "pose_delivery_delay_median_s": 2.824141502380371,
+  "pose_age_median_s": 4.113126158714294,
+  "pose_age_max_s": 8.800899028778076,
+  "pose_age_final_s": 1.9689915180206299,
+  "within_2_5_seconds_ratio": 0.15111940298507462,
+  "camera_cpu_percent_one_core": 40,
+  "camera": {
+    "native_width": 3840,
+    "native_height": 2160,
+    "processing_ms": 236,
+    "processing_fps": 1.7,
+    "max_analysis_fps": 2.0,
+    "face_detected": false,
+    "facing_robot": null
+  },
+  "nav": {
+    "active": false,
+    "pose_tf_age_s": 0.018814539,
+    "slam_pose_received_age_s": 0.9789478200000303,
+    "map_fresh": true,
+    "guard_fresh": true
+  },
+  "motion_started": false
+}

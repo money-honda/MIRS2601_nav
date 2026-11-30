@@ -1,0 +1,40 @@
+{
+  "baseline": {
+    "robot_geometry.py": "eb854b7ff8989c2978dc2a2bc0a5fc13a86b0a5afc1e28ada5101d95024eda6f",
+    "front_obstacle_logic.py": "b3f86e3a99a51dae2e0c39314e88e2270aefc6a45d71e1199f5bb6699011b6c8",
+    "front_obstacle_stop.py": "3079a5c7904252c317fbb92a3cd3220d06e0a50bf2cca653da9f14ff1e3637d0",
+    "live_scan_safety.py": "5fa800939722a4d21c75cd446f4e92a607726b06d723e847f884c6ad595dcea2",
+    "navigation_policy.py": "5df5e6f73cfd02ca54e4a9ecabd64430e18c577f0d85fb9b03140939e453f031",
+    "self_filter_model.py": "1452e66c01b803cd880eff666105efea0a66a564f66c87c6a6e6621a06479b2e",
+    "self_filter_config.json": "4fa34e74a8ebe773f7794119ad9637a804dc46b9c0ab2b9aff383f58cf8df0dc",
+    "pin_nav_core.py": "07c9eabb03da52bf1abc7087cab57c6dbdc3f0052a9c02c9ec5d5f37aceb9efe",
+    "pin_navigation.py": "452ca4e53732504d794b42477ba08e2afc25ee92314139c8bcd8429ebcf77027",
+    "navigation_trace.py": "3db2b26784760100cf8207af6aabc78bc3c08b055624e24b991c6be9b2fa10bf",
+    "mirs_command.py": "01833971e812ad31bc530ca6f0acf29955daf134cd68dd0c0d2c826bd3a8f479",
+    "scan_self_filter.py": "9dc717f5435ac0a4cbc4e3bc6debf9e1f31b8a4ba12a5aa09a5476267c676103",
+    "scan_projection.py": "a2414fc10b56f9909e9f51b2329f1aa280375cd4550886c8700b3f3dfba715a2"
+  },
+  "candidate": {
+    "baseline_pin_navigation.txt": "f12e35987267f81416c8af334046c54b4e431c18747d8081c30d8142cf9d790b",
+    "front_obstacle_logic.py": "b3f86e3a99a51dae2e0c39314e88e2270aefc6a45d71e1199f5bb6699011b6c8",
+    "front_obstacle_stop.py": "3079a5c7904252c317fbb92a3cd3220d06e0a50bf2cca653da9f14ff1e3637d0",
+    "live_scan_safety.py": "5fa800939722a4d21c75cd446f4e92a607726b06d723e847f884c6ad595dcea2",
+    "navigation_policy.py": "5df5e6f73cfd02ca54e4a9ecabd64430e18c577f0d85fb9b03140939e453f031",
+    "navigation_trace.py": "3db2b26784760100cf8207af6aabc78bc3c08b055624e24b991c6be9b2fa10bf",
+    "pillars_only_test_profile.json": "9177f7d7875d6695c2fcbc30b378311cdcd25ddd4e50511fabec01877de67586",
+    "pin_navigation.py": "452ca4e53732504d794b42477ba08e2afc25ee92314139c8bcd8429ebcf77027",
+    "pin_nav_core.py": "07c9eabb03da52bf1abc7087cab57c6dbdc3f0052a9c02c9ec5d5f37aceb9efe",
+    "robot_geometry.py": "eb854b7ff8989c2978dc2a2bc0a5fc13a86b0a5afc1e28ada5101d95024eda6f",
+    "scan_projection.py": "a2414fc10b56f9909e9f51b2329f1aa280375cd4550886c8700b3f3dfba715a2",
+    "scan_self_filter.py": "9dc717f5435ac0a4cbc4e3bc6debf9e1f31b8a4ba12a5aa09a5476267c676103",
+    "self_filter_config.json": "b339829d181587f0aaeb9afd22f2f58b5c84b2a0d02e1819f87bfadd00c99261",
+    "self_filter_disabled.json": "55e1f2af96a919c23f64203113fca361f12ff9f0e5fea172e305403fa4eb7d88",
+    "self_filter_model.py": "2b2e31ba40a969af9dce5f69adeff339c118c362a0960b252b8193d64f1d3fbd",
+    "test_circular_geometry.py": "814ed2d538d798c176b3c52f897630614fd8e47b5a8c5e52715c549169ce85e0",
+    "test_forward_only.py": "60d060b6f6f6f9b4c4bd621a33a6e5d37323e3728efa7821bf30d1b7eabce5b4",
+    "test_four_pillar_profile.py": "d8daeca0d3df4f70c20f0be5aeeb3f600c4a234e94a12a907baf9614ee139f7f",
+    "test_navigation_trace.py": "70937335dc468cc8a835f9bb693bdf7c9b6ea3c4084318804865fa30b7ad1d8c",
+    "test_pin_nav_core.py": "32d65ecdb3c168615bd2e29d0fc28b6a3098164144dc8d7032b7d2199fd05b1f",
+    "test_rear_cable.py": "dcc11a51abd05f1e5e315543ad611358f1647c138697a24feca306c19f9a6726"
+  }
+}

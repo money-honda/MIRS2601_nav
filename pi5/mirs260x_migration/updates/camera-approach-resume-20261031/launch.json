@@ -1,0 +1,13 @@
+{
+  "camera_pid": 59255,
+  "log": "/home/mirs2601/mirs260x_migration/logs/camera-person-fast-20261031-010823.log",
+  "motion_started": false,
+  "bridge_pid": 22684,
+  "bridge_log": "/home/mirs2601/mirs260x_migration/logs/bridge-person-20261031-004243.log",
+  "approach_pid": 127602,
+  "approach_log": "/home/mirs2601/mirs260x_migration/logs/camera-lidar-preview-20261031-015423.log",
+  "camera_fast_tracking": true,
+  "camera_backup": "/home/mirs2601/mirs260x_migration/backups/before-camera-tracking-20261031-010823.zip",
+  "approach_mode": "camera_lidar_local",
+  "motion_capable": false
+}

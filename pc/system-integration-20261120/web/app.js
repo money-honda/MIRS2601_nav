@@ -1,0 +1,127 @@
+'use strict';
+const title = document.getElementById('title');
+const message = document.getElementById('message');
+const error = document.getElementById('error');
+const actions = document.getElementById('actions');
+const content = document.getElementById('content');
+let state = {};
+let activeKey = '';
+let busy = false;
+const connectionError = 'セルフチェックのサーバーに再接続しています。';
+
+async function post(action, args) {
+  const response = await fetch('/api/' + action, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({id: state.id, ...args}),
+    signal: AbortSignal.timeout(8000)
+  });
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || '操作に失敗しました');
+  render(result);
+}
+
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  error.textContent = '';
+  for (const button of actions.querySelectorAll('button')) button.disabled = true;
+  try { await task(); }
+  catch (err) { error.textContent = err.message || '通信に失敗しました'; }
+  finally {
+    busy = false;
+    for (const button of actions.querySelectorAll('button')) button.disabled = false;
+  }
+}
+
+function button(label, task) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.textContent = label;
+  el.addEventListener('click', () => run(task));
+  actions.append(el);
+}
+
+function frame(url, label, game = false) {
+  const el = document.createElement('iframe');
+  el.src = url;
+  el.title = label;
+  el.allow = game ? 'gamepad *' : 'gamepad';
+  if (game) el.setAttribute('sandbox', 'allow-scripts');
+  el.addEventListener('load', () => el.focus());
+  content.append(el);
+}
+
+function render(next) {
+  state = next;
+  const key = String(state.id) + ':' + state.phase;
+  if (activeKey === key) return;
+  activeKey = key;
+  document.getElementById('mode').textContent = state.mode === 'demo' ? 'PCデモ・走行模擬' : '停止状態での統合試験';
+  actions.replaceChildren();
+  content.replaceChildren();
+  message.textContent = '';
+  error.textContent = '';
+  switch (state.phase) {
+    case 'idle':
+      title.textContent = 'セルフチェック';
+      message.textContent = state.mode === 'demo' ? '接近・停止を模擬し、コントローラー版の20問を試せます。' :
+        '設置試験用です。機体を停止させてから開始してください。';
+      button('チェックを開始', () => post('start', {}));
+      break;
+    case 'consent':
+      title.textContent = 'カメラによる状態推定';
+      message.textContent = '測定する場合は、カメラの画像をこのシステムのJetsonに送ります。';
+      button('同意して測定する', () => post('consent', {allow: true}));
+      button('セルフチェックだけ行う', () => post('consent', {allow: false}));
+      break;
+    case 'stress':
+      title.textContent = 'カメラで測定中';
+      message.textContent = '顔を映した状態でお待ちください。測定が終わるとセルフチェックへ進みます。';
+      button('測定を中止して次へ', () => post('skip', {}));
+      break;
+    case 'survey':
+      title.textContent = 'セルフチェック';
+      message.textContent = '画面を選択し、コントローラーで20問に回答して送信してください。';
+      if (['error', 'timeout', 'unavailable'].includes(state.stress)) {
+        message.textContent = 'カメラ測定を完了できませんでした。' + message.textContent;
+      }
+      frame('/ui3?id=' + encodeURIComponent(state.id), 'コントローラー版セルフチェック');
+      break;
+    case 'offer':
+      title.textContent = 'ゲームを遊びますか？';
+      message.textContent = state.survey_saved ? 'セルフチェックの回答を保存しました。' : 'セルフチェックが完了しました。';
+      button('遊ぶ', () => post('game-choice', {play: true}));
+      button('今回は終了', () => post('game-choice', {play: false}));
+      break;
+    case 'game':
+      title.textContent = 'ゲーム';
+      button('ゲームを終了', () => post('game-end', {}));
+      frame('/game', 'ミニゲーム', true);
+      break;
+    case 'finished':
+      title.textContent = state.survey_completed ? 'セルフチェックが完了しました' : 'チェックを終了しました';
+      if (state.survey_saved) message.textContent = '回答を保存しました。';
+      button('新しいチェックを開始', () => post('start', {}));
+      break;
+  }
+  if (!['idle', 'finished', 'game'].includes(state.phase)) button('チェックを中止', () => post('cancel', {}));
+}
+
+async function poll() {
+  try {
+    const response = await fetch('/api/status', {signal: AbortSignal.timeout(5000)});
+    if (!response.ok) throw Error();
+    if (!busy) render(await response.json());
+    if (error.textContent === connectionError) error.textContent = '';
+  } catch {
+    error.textContent = connectionError;
+  } finally {
+    setTimeout(poll, 800);
+  }
+}
+
+window.addEventListener('message', event => {
+  if (state.phase !== 'game' || event.origin !== 'null' || event.source !== content.querySelector('iframe')?.contentWindow) return;
+  if (event.data?.type === 'mirs-game-finished') run(() => post('game-end', {}));
+});
+poll();

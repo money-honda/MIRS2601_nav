@@ -1,0 +1,123 @@
+"""Measured on-robot posts only; removed returns remain unobserved, never free."""
+from dataclasses import dataclass
+from functools import lru_cache
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+from robot_geometry import GEOMETRY
+
+
+def finite(value):
+    if type(value) not in (int, float) or not math.isfinite(value):
+        raise ValueError('Self-filter geometry must be finite')
+    return float(value)
+
+
+@dataclass(frozen=True)
+class Post:
+    name: str
+    x: float
+    y: float
+    width: float
+    depth: float
+
+    def bounds(self, margin):
+        return (self.x-self.depth/2-margin, self.y-self.width/2-margin,
+                self.x+self.depth/2+margin, self.y+self.width/2+margin)
+
+    def contains(self, x, y, margin):
+        x0, y0, x1, y1 = self.bounds(margin)
+        return x0 <= x <= x1 and y0 <= y <= y1
+
+    def ray_entry(self, origin, direction, margin):
+        x0, y0, x1, y1 = self.bounds(margin)
+        low, high = 0., math.inf
+        for o, d, lo, hi in zip(origin, direction, (x0, y0), (x1, y1)):
+            if abs(d) < 1e-12:
+                if not lo <= o <= hi: return None
+                continue
+            a, b = sorted(((lo-o)/d, (hi-o)/d))
+            low, high = max(low, a), min(high, b)
+            if high < low: return None
+        return low if high >= low else None
+
+
+class SelfFilterModel:
+    def __init__(self, data):
+        if data.get('schema_version') != 1 or data.get('enabled') is not True:
+            raise ValueError('Expected an explicitly enabled self-filter profile')
+        self.frame_id = data['frame_id']
+        if not isinstance(self.frame_id, str) or not self.frame_id or self.frame_id.startswith('/'):
+            raise ValueError('Invalid self-filter laser frame')
+        self.laser = tuple(finite(v) for v in data['laser_pose'])
+        if len(self.laser) != 3 or math.hypot(*self.laser[:2]) > .15:
+            raise ValueError('Invalid self-filter laser pose')
+        self.margin = finite(data['tolerance_m'])
+        if not 0 <= self.margin <= .008: raise ValueError('Self-filter tolerance too broad')
+        columns = data['posts']
+        if not 1 <= len(columns) <= 4: raise ValueError('Invalid post count')
+        self.posts = []
+        for column in columns:
+            post = Post(str(column['name']), *(finite(column[k]) for k in ('x', 'y', 'width', 'depth')))
+            if not .005 <= post.width <= .08 or not .005 <= post.depth <= .08:
+                raise ValueError('Invalid physical post size')
+            box = post.bounds(self.margin)
+            if not all(GEOMETRY.inside_body(x, y, GEOMETRY.margin) for x in (box[0], box[2]) for y in (box[1], box[3])):
+                raise ValueError('A post exclusion must stay inside the registered robot footprint')
+            if post.contains(*self.laser[:2], self.margin): raise ValueError('Post overlaps laser origin')
+            self.posts.append(post)
+        if len({p.name for p in self.posts}) != len(self.posts): raise ValueError('Duplicate post name')
+        self.posts = tuple(self.posts)
+        self.digest = hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+    def matches_pose(self, pose):
+        try:
+            x, y, a = (finite(pose[k]) for k in ('x', 'y', 'a'))
+        except (KeyError, ValueError, TypeError): return False
+        return (math.hypot(x-self.laser[0], y-self.laser[1]) <= .002
+                and abs(math.atan2(math.sin(a-self.laser[2]), math.cos(a-self.laser[2]))) <= math.radians(.5))
+
+    def shadowed(self, x, y):
+        dx, dy = x-self.laser[0], y-self.laser[1]
+        distance = math.hypot(dx, dy)
+        if distance < 1e-9: return False
+        direction = (dx/distance, dy/distance)
+        return any((entry := p.ray_entry(self.laser[:2], direction, self.margin)) is not None
+                   and entry < distance for p in self.posts)
+
+    def filter(self, ranges, angle_min, increment, range_min, range_max):
+        if not 16 <= len(ranges) <= 20000: raise ValueError('Invalid scan length')
+        for v in (angle_min, increment, range_min, range_max): finite(v)
+        if not increment or abs(increment)*len(ranges) > 2*math.pi+.1 or not 0 < range_min < range_max:
+            raise ValueError('Invalid scan geometry')
+        output = list(ranges); indices = []; counts = {p.name: 0 for p in self.posts}
+        lx, ly, yaw = self.laser
+        for i, distance in enumerate(ranges):
+            if not math.isfinite(distance) or not range_min <= distance <= range_max: continue
+            angle = yaw+angle_min+i*increment
+            x, y = lx+distance*math.cos(angle), ly+distance*math.sin(angle)
+            for post in self.posts:
+                if post.contains(x, y, self.margin):
+                    output[i] = math.nan; indices.append(i); counts[post.name] += 1
+                    break
+        return output, indices, counts
+
+
+def load_model(path):
+    data = json.loads(Path(path).read_text(encoding='utf-8-sig'))
+    if data.get('enabled') is False: return None
+    return SelfFilterModel(data)
+
+
+@lru_cache(maxsize=4)
+def _load_active(path, explicit):
+    p = Path(path)
+    if not p.exists() and not explicit: return None
+    return load_model(p)
+
+
+def active_model():
+    explicit = os.environ.get('MIRS_SELF_FILTER_CONFIG')
+    return _load_active(explicit or str(Path(__file__).with_name('self_filter_config.json')), bool(explicit))

@@ -1,0 +1,38 @@
+{
+  "/proc/device-tree/chosen/power": {
+    "usb_max_current_enable": {
+      "hex": "00000000",
+      "integer_be": 0,
+      "text": ""
+    },
+    "power_reset": {
+      "hex": "00000000",
+      "integer_be": 0,
+      "text": ""
+    },
+    "max_current": {
+      "hex": "00000bb8",
+      "integer_be": 3000,
+      "text": "�"
+    },
+    "usbpd_power_data_objects": {
+      "hex": "2b01912c0002d12c0004b12c0006412cc1a4213c0000000000000000",
+      "integer_be": null,
+      "text": "+\u0001�,\u0000\u0002�,\u0000\u0004�,\u0000\u0006A,��!<"
+    },
+    "usb_over_current_detected": {
+      "hex": "00000000",
+      "integer_be": 0,
+      "text": ""
+    },
+    "name": {
+      "hex": "706f77657200",
+      "integer_be": 123624046817792,
+      "text": "power"
+    }
+  },
+  "/sys/class/power_supply": {},
+  "/boot/firmware/config.txt": [],
+  "/boot/firmware/cmdline.txt": [],
+  "device_users": "  4524                     USER        PID ACCESS COMMAND\n/dev/ttyUSB0:        mirs2601  F.... sllidar_node\n"
+}

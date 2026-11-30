@@ -1,0 +1,5 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ゲームの接続確認</title><link rel="stylesheet" href="/style.css"><script src="/interaction-sdk.js"></script></head>
+<body style="background:white"><section style="padding:8px"><h2>タッチゲーム</h2><p>ゲーム接続の確認用です。5回押すと終了します。</p><p id="count" role="status">0 / 5 回</p><button id="tap" style="min-height:96px;min-width:180px">タッチ</button><p id="error" class="error" role="alert"></p></section>
+<script>
+let count=0;const button=document.getElementById('tap');button.onclick=async()=>{if(count<5)count++;document.getElementById('count').textContent=count+' / 5 回';if(count>=5){button.disabled=true;try{await MIRSInteraction.finishGame({completed:true,taps:count});}catch(error){document.getElementById('error').textContent=error.message;button.textContent='結果を再送する';button.disabled=false;}}};
+</script></body></html>

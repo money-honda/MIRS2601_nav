@@ -1,0 +1,5 @@
+{
+  "max_yaw_deg": 45,
+  "max_pitch_deg": 50,
+  "max_capture_age_s": 1.2
+}

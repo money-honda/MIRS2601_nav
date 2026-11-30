@@ -1,0 +1,28 @@
+{
+  "case": "left",
+  "domain": 119,
+  "hardware_connected": false,
+  "real_robot_goal_started": false,
+  "checks": [
+    "turn_completes_then_forward_is_allowed",
+    "no_forward_before_post_stop_lidar_confirmation",
+    "coarse_stop_and_fine_phases_seen",
+    "final_heading_within_fine_tolerance",
+    "coarse_does_not_require_live_map_alignment",
+    "final_output_zero",
+    "publisher_destroyed_at_rest",
+    "speed_limits_preserved"
+  ],
+  "success": true,
+  "phases": [
+    "coarse",
+    "done",
+    "fine",
+    "idle",
+    "settling"
+  ],
+  "maximum_slam_age_during_coarse_s": 3.099109910446411,
+  "coarse_count": 0,
+  "fine_count": 0,
+  "final_zero": true
+}

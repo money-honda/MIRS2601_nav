@@ -1,0 +1,67 @@
+{
+  "backup": "/home/mirs2601/mirs260x_migration/backups/geometry-settings-20261116-164648",
+  "settings": {
+    "robot_radius_m": 0.375,
+    "human_clearance_m": 0.625,
+    "stop_center_distance_m": 1.0,
+    "distance_reference": "base_link_center_to_tracked_lidar_surface",
+    "settings_id": "07192c46b4e98705b32f181db6e8a40e1aacaa896b81096decd6589f895f11e7"
+  },
+  "nav_geometry_id": "481e72f1acd02bb6d3716c73692ccf20c3cf4d6fdbeb43d5693188ae664df183",
+  "nav_geometry_match": true,
+  "robot_radius_m": 0.375,
+  "final_zero_verified": true,
+  "motion_started": false,
+  "manifest": [
+    {
+      "path": "tools/front_obstacle_stop.py",
+      "before_sha256": "b6c1c85b7ea97a29e84554c1edc2d45c6d7f0356449259c6837823db89802fd8",
+      "after_sha256": "aecfd4d832b2e57857164f9df6e72c8164f74c8c28bc19f3a780d6fa2d5a241e"
+    },
+    {
+      "path": "tools/pin_navigation.py",
+      "before_sha256": "0d574d609b96656c04b2acdf75e210c6d7364a7485042cc652d47cbdb13d96b9",
+      "after_sha256": "de0a3338dc81d691b0b002498e59439fd5d63860c2dde729796422339e80057f"
+    },
+    {
+      "path": "tools/reload_motion.py",
+      "before_sha256": "5fd3dc198089ec783c4dba2f6e159ece7a3b016a768dd1090f6d8cf9f4ed12d7",
+      "after_sha256": "37f83f05507513d9b600cbb6487f1822de48e563a712c529e2b42afaf8494ecb"
+    },
+    {
+      "path": "tools/robot_geometry.py",
+      "before_sha256": "eb854b7ff8989c2978dc2a2bc0a5fc13a86b0a5afc1e28ada5101d95024eda6f",
+      "after_sha256": "ac31a90a9f12e891df824d8c2333ca4c68f5a7d9e11f8dbe5cca065f28bf756c"
+    },
+    {
+      "path": "tools/robot_shape_settings.json",
+      "before_sha256": null,
+      "after_sha256": "6e194e6049a7e2778daaaabeb654791facfc436fcdc43a069e0d12eaca1f379b"
+    },
+    {
+      "path": "tools/robot_shape_settings.py",
+      "before_sha256": null,
+      "after_sha256": "3b5243b72c83221df27749c7e707c44ae11c22d3e1403883c57c32efa5bc97fc"
+    },
+    {
+      "path": "updates/gaze-approach-test-20261113/controller.py",
+      "before_sha256": "d30c1afccd91eb877cf1de1256b33c8d08702c5ceaa726ca5a310970b277afe5",
+      "after_sha256": "a335ab176b781ffd3840e6dfba181f9e18d0273f5943d5a1a36e68aef4519846"
+    },
+    {
+      "path": "updates/gaze-approach-test-20261113/run_test.py",
+      "before_sha256": "1d056e31b980a282a9d79452a2b5c45d195237063cb876fa88d536b3614cff58",
+      "after_sha256": "1def8a689b6c5a7c1f194c4121c2f36ec9232c4aa7dbe0fb21c3fa0cc2a6ef89"
+    },
+    {
+      "path": "updates/gaze-approach-test-20261113/shape_approach_settings.py",
+      "before_sha256": null,
+      "after_sha256": "d49f3ac05f942ee07a4ea34ed295a36b578e0db5c35360f470aa63ac2633ecf5"
+    },
+    {
+      "path": "tools/camera_approach/camera_lidar_navigation.py",
+      "before_sha256": "bfa518f99a2ff8f042f77140790b39fe6c84dd62ef73599ec7a7684137609110",
+      "after_sha256": "6196131df0c1fafec9dea456700e66eaa5abb03452df5b42934a285825617112"
+    }
+  ]
+}

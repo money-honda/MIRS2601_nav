@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "frame_id": "laser",
+  "laser_pose": [
+    0.005,
+    -0.005,
+    3.141592653589793
+  ],
+  "tolerance_m": 0.015,
+  "posts": [
+    {
+      "name": "front_left_frame_post",
+      "x": 0.255,
+      "y": 0.245,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "circle",
+      "mask_radius_m": 0.04
+    },
+    {
+      "name": "front_right_frame_post",
+      "x": 0.255,
+      "y": -0.255,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "circle",
+      "mask_radius_m": 0.04
+    },
+    {
+      "name": "rear_left_frame_post",
+      "x": -0.245,
+      "y": 0.245,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "circle",
+      "mask_radius_m": 0.04
+    },
+    {
+      "name": "rear_right_frame_post",
+      "x": -0.245,
+      "y": -0.255,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "circle",
+      "mask_radius_m": 0.04
+    }
+  ],
+  "calibration_note": "2026-10-31 user requested exclusion within 40 mm of all four post centres after intermittent self-detection. Explicit circular radius 0.04 m; physical 20 mm square posts, 15 mm tolerance, registered centres and laser TF unchanged. Rear cable exclusion and 500 mm stopping radius unchanged. Pi was powered off during local preparation; live application and scan validation are pending.",
+  "rear_cable_exclusion": {
+    "enabled": true,
+    "rear_start_m": 0.2,
+    "rear_end_m": 0.6,
+    "half_width_m": 0.25,
+    "note": "2026-11-13 user requested rear 20-60 cm, half-width 25 cm unchanged. Hits outside rectangle retained; forward-only requirement unchanged."
+  }
+}

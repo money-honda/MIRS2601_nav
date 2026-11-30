@@ -1,0 +1,24 @@
+{
+  "pwm_output_seconds": 2.612098141999013,
+  "segments": [
+    {
+      "start_at": 1793399998.5840344,
+      "direction": "right"
+    }
+  ],
+  "direction_count": 1,
+  "left_pwm_min_max": [
+    60.0,
+    60.0
+  ],
+  "right_pwm_min_max": [
+    60.0,
+    60.0
+  ],
+  "telemetry_gaps_during_turn_seconds": [],
+  "external_angle_deg": 135.0,
+  "rate_calibrated": false,
+  "note": "Time derives from received ESP PWM telemetry; includes sampling uncertainty.",
+  "measured_average_deg_s": 51.682591028791066,
+  "suitable_single_direction_trial": true
+}

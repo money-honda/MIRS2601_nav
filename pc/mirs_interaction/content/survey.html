@@ -1,0 +1,8 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>アンケートの例</title><link rel="stylesheet" href="/style.css"><script src="/interaction-sdk.js"></script></head>
+<body style="background:white"><section style="padding:8px"><h2>今の気分を教えてください</h2><p>動作確認用のアンケートです。正式な質問紙ではありません。</p>
+<form id="survey"><label>今感じるストレス（0：感じない〜10：強く感じる）<input id="score" type="number" min="0" max="10" step="1" required></label>
+<label>今の気分に近いもの<select id="preference"><option value="calm">ゆっくり過ごしたい</option><option value="active">少し遊んでみたい</option><option value="none">今日はここまでにしたい</option></select></label>
+<button type="submit">回答を送る</button><p id="error" role="alert" class="error"></p></form></section>
+<script>
+document.getElementById('survey').onsubmit=async event=>{event.preventDefault();const button=event.target.querySelector('button');button.disabled=true;try{await MIRSInteraction.submitSurvey({self_report_stress:Number(document.getElementById('score').value),activity_preference:document.getElementById('preference').value});}catch(error){document.getElementById('error').textContent=error.message;button.disabled=false;}};
+</script></body></html>

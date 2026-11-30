@@ -1,0 +1,15 @@
+{
+  "_note": "仮のカメラ値です。実カメラの内部パラメータ、機体に対する位置・角度、正面顔の角度を測ってからcalibratedをtrueにしてください。",
+  "calibrated": false,
+  "image_width": 640,
+  "image_height": 480,
+  "fx_px": 554.26,
+  "cx_px": 320.0,
+  "camera_x_m": 0.0,
+  "camera_y_m": 0.0,
+  "camera_yaw_deg": 0.0,
+  "neutral_head_yaw_deg": 0.0,
+  "neutral_head_pitch_deg": 0.0,
+  "stand_off_m": 1.0,
+  "max_approach_speed_mps": 0.10
+}

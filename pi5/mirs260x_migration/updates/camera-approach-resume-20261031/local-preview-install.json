@@ -1,0 +1,13 @@
+{
+  "backup": "/home/mirs2601/mirs260x_migration/backups/before-local-camera-preview-20261031-015423.zip",
+  "motion_started": false,
+  "motion_capable": false,
+  "success": true,
+  "pid": 127602,
+  "log": "/home/mirs2601/mirs260x_migration/logs/camera-lidar-preview-20261031-015423.log",
+  "files": {
+    "camera_lidar_navigation.py": "de0ed72f9ac1b803e127389584c080cbc90a3f7a7728998b3544eff60a3855ef",
+    "local_approach_settings.py": "f61f8fb9dc33456ad2ad92455fbfa381ddf3f520721ffede789bc68122bd3660"
+  },
+  "zero_output_verified": true
+}

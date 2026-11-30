@@ -1,0 +1,88 @@
+{
+  "date": "2026-10-31",
+  "status": "prepared_offline_pi_powered_off",
+  "files": {
+    "self_filter_model.py": {
+      "before": "2b2e31ba40a969af9dce5f69adeff339c118c362a0960b252b8193d64f1d3fbd",
+      "accepted_before": [
+        "2b2e31ba40a969af9dce5f69adeff339c118c362a0960b252b8193d64f1d3fbd",
+        "8e340464d205c36e065f777bc93cfe6063f96db1be8d1d3e5f9628521ba2f6b6"
+      ],
+      "after": "8e340464d205c36e065f777bc93cfe6063f96db1be8d1d3e5f9628521ba2f6b6"
+    },
+    "self_filter_config.json": {
+      "before": "b339829d181587f0aaeb9afd22f2f58b5c84b2a0d02e1819f87bfadd00c99261",
+      "accepted_before": [
+        "b339829d181587f0aaeb9afd22f2f58b5c84b2a0d02e1819f87bfadd00c99261",
+        "e1ba311ef3f195e260b1b52c3f4e8e451899534bf0dab9276ca5415013ce47bb"
+      ],
+      "after": "e1ba311ef3f195e260b1b52c3f4e8e451899534bf0dab9276ca5415013ce47bb"
+    },
+    "motion_settings.py": {
+      "before": "e6a9ba7fcbf6b615d19dbb6306fc8e6b1bef85bf5d609e96a70f81e2eed03674",
+      "accepted_before": [
+        "e6a9ba7fcbf6b615d19dbb6306fc8e6b1bef85bf5d609e96a70f81e2eed03674"
+      ],
+      "after": "39c39c156d998fe4cb49276d84643c2a6b03c7fe60b02be704cda2c93766ac62"
+    },
+    "turn_settings.py": {
+      "before": "3c0764a442d7525bdbf9cd6635455920416ad62b3e9e559b933708b42aa0ffb4",
+      "accepted_before": [
+        "3c0764a442d7525bdbf9cd6635455920416ad62b3e9e559b933708b42aa0ffb4"
+      ],
+      "after": "1157381e11f82a5bb2b1d917e5a2eae8100d2b29a993f3949cae8015edb70a94"
+    },
+    "camera_approach/local_approach_settings.py": {
+      "before": "f61f8fb9dc33456ad2ad92455fbfa381ddf3f520721ffede789bc68122bd3660",
+      "accepted_before": [
+        "2f3483f74eb6f567fe0906f32ffe329705974dc6c10ce44f22ac0f1da430082b",
+        "f61f8fb9dc33456ad2ad92455fbfa381ddf3f520721ffede789bc68122bd3660"
+      ],
+      "after": "bacb72ccf5e0df5f7df0fa43470e51bcaf02931c73f196cbf7771ecb21aa8bea"
+    },
+    "camera_approach/visual_range.py": {
+      "before": "bdcb7a939d4ca14a1b5acee18ed37cb6a86d88920dda78e6e07bbac548a18a58",
+      "accepted_before": [
+        "40f7b8bd010245f4af88e1595baa73a07757ba4cce30c16c076e76178b321b00",
+        "bdcb7a939d4ca14a1b5acee18ed37cb6a86d88920dda78e6e07bbac548a18a58"
+      ],
+      "after": "40f7b8bd010245f4af88e1595baa73a07757ba4cce30c16c076e76178b321b00"
+    }
+  },
+  "dependencies": {
+    "robot_geometry.py": "eb854b7ff8989c2978dc2a2bc0a5fc13a86b0a5afc1e28ada5101d95024eda6f",
+    "navigation_policy.py": "6373f4fd964bc0663a5f11bca1727e080c8cade4acb5c4f081eec92b8d9f9875",
+    "live_scan_safety.py": "c93a0700df3e276e0cb453db2ce22c9616278c40ddf55dceb429e9b1743ab491",
+    "scan_pairing.py": "b68d6fe50b2d626f1a5f95c20a71bb0a215f165e0ebfa5b12478e39d934fa04a",
+    "front_obstacle_stop.py": "b6c1c85b7ea97a29e84554c1edc2d45c6d7f0356449259c6837823db89802fd8",
+    "pin_navigation.py": "e26a2d9e54f10c161e3b0e20425d578921add0de4a5f6c0274f839d7261afda9",
+    "staged_turn.py": "a576376625452cab1a7d4bd1198d17cfd88d4627f2d9f51ac50575984a78a8c9",
+    "camera_approach/camera_lidar_navigation.py": "de0ed72f9ac1b803e127389584c080cbc90a3f7a7728998b3544eff60a3855ef"
+  },
+  "protected_files": [
+    "distance_settings.py",
+    "encoder_runtime.json",
+    "encoder_runtime.py",
+    "front_obstacle_logic.py",
+    "front_obstacle_stop.py",
+    "live_scan_safety.py",
+    "navigation_policy.py",
+    "navigation_trace.py",
+    "pin_navigation.py",
+    "pin_nav_core.py",
+    "reload_motion.py",
+    "robot_geometry.py",
+    "scan_pairing.py",
+    "scan_projection.py",
+    "staged_turn.py",
+    "camera_approach/camera_lidar_navigation.py"
+  ],
+  "expected": {
+    "motion_settings_id": "23141967e1147173f7875077599e4dbf20430503f16743594af24686d3a63c21",
+    "turn_settings_id": "3956da0b3e26a27e88e8c693968afd1a6f339f615b140cc366999dc1bf86bed1",
+    "max_angular_speed_rad_s": 1.0,
+    "min_turn_angular_speed_rad_s": 1.0,
+    "coarse_estimated_turn_deg_s": 57.29577951308232,
+    "turn_rate_calibrated": false
+  }
+}

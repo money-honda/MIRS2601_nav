@@ -1,0 +1,23 @@
+{
+  "case": "stale_pose",
+  "domain": 119,
+  "hardware_connected": false,
+  "real_robot_goal_started": false,
+  "checks": [
+    "fault_stops_instead_of_forward_motion",
+    "specific_fault_reported",
+    "final_output_zero",
+    "publisher_destroyed_at_rest",
+    "speed_limits_preserved"
+  ],
+  "success": true,
+  "phases": [
+    "coarse",
+    "idle",
+    "settling"
+  ],
+  "maximum_slam_age_during_coarse_s": 2.600539556203003,
+  "coarse_count": 0,
+  "fine_count": 0,
+  "final_zero": true
+}

@@ -1,0 +1,11 @@
+{
+  "motion_started": false,
+  "esp_communication_recovered": true,
+  "firmware_mode": 0,
+  "expected_firmware_mode": 0,
+  "diagnostic_publishers": 1,
+  "safe_output_zero": true,
+  "raw_command_publishers": 0,
+  "distance_preview_ready": false,
+  "stage": "waiting_for_motor_power_on_and_person_position"
+}

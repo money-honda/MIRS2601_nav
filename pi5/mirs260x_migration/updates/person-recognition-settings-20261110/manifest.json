@@ -1,0 +1,16 @@
+{
+  "before": {
+    "tools/camera_identity_approach/identity.py": "ecf9ecea893c4a43e39982b6176fce79decdb5754f3f538e4e2f1120adfb9c4c",
+    "tools/camera_identity_approach/face_identity.py": "c1cfc153f340ffddea01edc7af300a76525924c8945f23a9ab5620fe7e0198ca",
+    "tools/camera_identity_approach/detector.py": "89c896e83ef13a48e78b3b277f9323c8bf18c123f3d42276b6bae64059e67928",
+    "tools/camera_approach/visual_range.py": "40f7b8bd010245f4af88e1595baa73a07757ba4cce30c16c076e76178b321b00"
+  },
+  "candidate": {
+    "tools/camera_approach/visual_range.py": "5be42c4c77a4827f10e0d769fc5683cb8008fa9a2cfbd0eff47db886fd46d2b4",
+    "tools/camera_identity_approach/detector.py": "4ff11a5ec99f954b7baf6e0c0a3a8b8f0553a937a063d20f11600768242ecac0",
+    "tools/camera_identity_approach/face_identity.py": "71c97df8d2b01299de574140bd2039f67591009844e550bf0ba600401dcda6ef",
+    "tools/camera_identity_approach/identity.py": "a87cd2323e25d1815510873766ac6016ff9183a0425953a62a62ca59defaf336",
+    "tools/camera_identity_approach/recognition_settings.json": "806bfe5d5334b3bda90ca29990ca964e5a34a2b969ea9c02ca99ed93b29cc447",
+    "tools/camera_identity_approach/recognition_settings.py": "026fc6de8487d4d3c2219c4539efc9385d34bae52c9da3f914611c3e600bf902"
+  }
+}

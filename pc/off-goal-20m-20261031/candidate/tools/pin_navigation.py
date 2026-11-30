@@ -1,0 +1,431 @@
+"""Local-only goal gateway and bounded map-feedback navigation through front stop."""
+import copy,json,math,queue,secrets,threading,time
+from collections import deque
+from pathlib import Path
+from navigation_trace import NavigationTrace
+from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import QoSProfile,DurabilityPolicy,ReliabilityPolicy,qos_profile_sensor_data
+from rclpy.executors import ExternalShutdownException
+from geometry_msgs.msg import Twist,PoseWithCovarianceStamped
+from std_msgs.msg import String,Float64MultiArray
+from nav_msgs.msg import OccupancyGrid
+from sensor_msgs.msg import LaserScan
+from tf2_ros import Buffer,TransformListener,TransformException
+from rosidl_runtime_py.convert import message_to_ordereddict
+from pin_nav_core import Grid,follow,wrap,avoidance_path,choose_direction,planning_bounds
+from live_scan_safety import LiveScan
+from scan_pairing import RawScanCache,RawScanPending
+from self_filter_model import active_model
+from robot_geometry import GEOMETRY
+from encoder_runtime import USE_ENCODERS,MOTOR_CONTROL
+from scan_projection import planar_pose
+from navigation_policy import (POLICY_VERSION,MAX_LINEAR_SPEED,MAX_ANGULAR_SPEED,AVOID_DISTANCE,
+                               MIN_TURN_ANGULAR_SPEED,TURN_IN_PLACE_THRESHOLD_RAD,HEADING_TOLERANCE_RAD,
+                               route_obstacle,speed_limit,ramp_speed,REVERSE_SPEED,REVERSE_DISTANCE,
+                               MIN_LINEAR_SPEED,MAX_GOAL_DISTANCE,MAX_PATH_LENGTH,STALL_TIMEOUT,MAX_GOAL_TIME,REVERSE_ENABLED,OBSTACLE_STOP_ENABLED,MOTION_SETTINGS_ID)
+
+
+class TransformPending(Exception):
+    """A fresh scan is waiting for its matching transform; do not end the goal."""
+
+class PinNavigation(Node):
+    def __init__(self):
+        super().__init__('pin_navigation')
+        self.buffer=Buffer();self.listener=TransformListener(self.buffer,self)
+        self.map=None;self.map_at=0.;self.dirty=True;self.grid=None;self.grid_at=0.
+        self.guard=None;self.guard_at=0.;self.diag_at=0.;self.scan=None;self.scan_at=0.
+        self.live=None;self.live_stamp=None;self.live_pose=None
+        self.scan_queue=deque(maxlen=12);self.transform_wait_at=None
+        self.raw_scans=RawScanCache()
+        self.slam_pose_at=0.;self.slam_pose_stamp=None;self.pose_tf_age=None
+        self.localized_pose=None
+        self.firmware_encoder_mode=None
+        self.pose=None;self.previous_pose=None;self.previous_at=0.
+        self.publisher=None;self.finish_at=None;self.started=0.;self.heartbeat_at=0.
+        self.run_id=None;self.lease=None;self.seq=-1;self.index=1;self.path=[];self.goal=None;self.plan=None
+        self.wait_at=None;self.progress_at=0.;self.progress_pose=None
+        self.state='idle';self.message='地図上で目的地を選んでください';self.distance=None
+        self.commands=queue.Queue(maxsize=12);self.stop_event=threading.Event();self.cancel_epoch=0;self.lock=threading.Lock();self.snapshot={}
+        latched=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE)
+        self.create_subscription(OccupancyGrid,'/map_dynamic',self.on_map,latched)
+        self.create_subscription(String,'/front_stop/status',self.on_guard,10)
+        self.create_subscription(Float64MultiArray,'/rc_debug',self.on_diag,10)
+        self.create_subscription(LaserScan,'/scan',self.on_scan,qos_profile_sensor_data)
+        self.create_subscription(LaserScan,'/scan_raw',self.raw_scans.add,qos_profile_sensor_data)
+        self.create_subscription(PoseWithCovarianceStamped,'/pose',self.on_slam_pose,10)
+        self.trace=NavigationTrace(Path(__file__).resolve().parents[1]/'logs')
+        self.create_timer(.1,self.tick)
+    def on_map(self,msg): self.map=msg;self.map_at=time.monotonic();self.dirty=True
+    def on_guard(self,msg):
+        try:self.guard=json.loads(msg.data);self.guard_at=time.monotonic()
+        except ValueError:pass
+    def on_diag(self,msg):
+        if len(msg.data)>=12:self.diag_at=time.monotonic()
+        self.firmware_encoder_mode=msg.data[12] if len(msg.data)>=13 else None
+    def on_scan(self,msg):
+        self.scan=msg;self.scan_at=time.monotonic();self.scan_queue.append((msg,self.scan_at))
+    def on_slam_pose(self,msg):
+        p=msg.pose.pose
+        values=(p.position.x,p.position.y,p.orientation.x,p.orientation.y,p.orientation.z,p.orientation.w)
+        if msg.header.frame_id=='map' and all(math.isfinite(v) for v in values):
+            self.slam_pose_at=time.monotonic();self.slam_pose_stamp=msg.header.stamp
+            q=p.orientation
+            self.localized_pose={'x':p.position.x,'y':p.position.y,
+                                 'a':math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))}
+    def localization_ready(self):
+        if self.slam_pose_stamp is None or time.monotonic()-self.slam_pose_at>2.5:
+            raise TransformPending('地図との位置合わせの更新を待っています')
+        stamp=self.slam_pose_stamp
+        age=(self.get_clock().now().nanoseconds-stamp.sec*10**9-stamp.nanosec)*1e-9
+        if age<-.1:raise ValueError('地図との位置合わせの時刻が現在より進んでいます')
+        if age>2.5:raise TransformPending('地図との位置合わせの更新を待っています')
+    def pose_now(self):
+        try:tf=self.buffer.lookup_transform('map','base_link',rclpy.time.Time())
+        except TransformException as error:
+            raise TransformPending('機体の位置情報の到着を待っています') from error
+        age=(self.get_clock().now().nanoseconds-tf.header.stamp.sec*1000000000-tf.header.stamp.nanosec)*1e-9
+        self.pose_tf_age=age
+        if age<-.1:raise ValueError('機体の位置情報の時刻が現在より進んでいるため停止します')
+        if age>.5:raise TransformPending('機体の位置情報の更新を待っています')
+        return planar_pose(tf.transform)
+
+    def synchronized_scan(self):
+        """Newest fresh scan whose transforms have arrived, all at one timestamp.
+
+        Do not block this executor waiting for TF callbacks, and do not substitute
+        a different transform time for the scan's actual acquisition time.
+        """
+        now=time.monotonic();clock=self.get_clock().now().nanoseconds
+        for scan,received in reversed(self.scan_queue):
+            stamp=(scan.header.stamp.sec,scan.header.stamp.nanosec)
+            age=(clock-stamp[0]*1000000000-stamp[1])*1e-9
+            if now-received>.5 or not -.1<=age<=.5:continue
+            scan_time=rclpy.time.Time.from_msg(scan.header.stamp)
+            try:
+                laser=self.buffer.lookup_transform('base_link',scan.header.frame_id,scan_time)
+                body=self.buffer.lookup_transform('map','base_link',scan_time)
+            except TransformException:continue
+            if active_model() is not None:
+                if self.count_publishers('/scan_raw')!=1:
+                    raise ValueError('LiDARの元データ配信が重複または停止しています')
+                try:self.raw_scans.ranges_for(scan)
+                except RawScanPending:continue
+            return scan,stamp,planar_pose(laser.transform),planar_pose(body.transform)
+        raise TransformPending('スキャンと同じ時刻の位置情報の到着を待っています')
+    def ready(self):
+        now=time.monotonic()
+        if self.map is None or now-self.map_at>5:raise ValueError('最新の地図を待っています。make upを確認してください')
+        if not self.guard or now-self.guard_at>.5:raise ValueError('障害物停止処理の応答がありません')
+        if self.guard.get('policy_version')!=POLICY_VERSION:raise ValueError('停止処理と目的地移動の設定を一緒に更新してください')
+        if self.guard.get('motion_settings_id')!=MOTION_SETTINGS_ID:raise ValueError('速度・障害物停止の設定が一致しません。reload-motionを実行してください')
+        if self.guard['latched']:raise ValueError('異常停止が保持されています。原因確認後にmake releaseを実行してください')
+        if self.guard['scan_age_s']>.5 or self.guard['scan_reason'] not in ('clear','front_obstacle'):
+            raise ValueError('LiDARのスキャンが正常に取得できません')
+        if self.firmware_encoder_mode!=(1. if USE_ENCODERS else 0.):raise ValueError('ESP32とPiのエンコーダー設定が一致していません')
+        if now-self.diag_at>.5:raise ValueError('ESP32の通信を確認できません')
+        if now-self.scan_at>.5:raise ValueError('最新スキャンがありません')
+        if self.count_publishers('/cmd_vel_safe')!=1 or self.count_subscribers('/cmd_vel_safe')<1:
+            raise ValueError('停止処理からESP32への接続を確認できません')
+        self.localization_ready()
+        pose=self.pose_now();self.pose=pose
+        newest=self.scan.header.stamp
+        scan_age=(self.get_clock().now().nanoseconds-newest.sec*1000000000-newest.nanosec)*1e-9
+        if not -.1<=scan_age<=.5:raise ValueError('最新スキャンの時刻を確認できません')
+        scan,stamp,laser,body=self.synchronized_scan()
+        if stamp!=self.live_stamp:
+            source_ranges=self.raw_scans.ranges_for(scan) if active_model() is not None else None
+            self.live=LiveScan(scan.ranges,scan.angle_min,scan.angle_increment,scan.range_min,scan.range_max,laser,
+                               source_ranges=source_ranges)
+            self.live_pose=body;self.live_stamp=stamp;self.dirty=True
+        if not self.live.healthy:raise ValueError('LiDARの全周データが不足しています')
+        if self.dirty and (self.grid is None or now-self.grid_at>=.25):
+            self.grid=self.make_grid(pose,self.goal if self.active() else None)
+            self.grid_at=now;self.dirty=False
+        return pose
+    def make_grid(self,pose,goal=None):
+        start=(pose['x'],pose['y'])
+        return Grid(message_to_ordereddict(self.map.info),self.map.data,
+                    allow_unknown=True,obstacles=self.live.world_points(self.live_pose),
+                    planning_bounds=planning_bounds(start,goal,margin=5.),ignore_obstacles=not OBSTACLE_STOP_ENABLED)
+    def zero(self):
+        self.command_speed=0.;self.speed_at=time.monotonic()
+        if self.publisher is not None:self.publisher.publish(Twist())
+    def finish(self,state,message):
+        self.zero();self.state=state;self.message=message
+        self.finish_at=time.monotonic()+.7;self.run_id=None;self.lease=None;self.plan=None
+    def active(self):return self.publisher is not None and self.finish_at is None
+    def dispatch(self,op,body):
+        now=time.monotonic()
+        if op=='stop':
+            if self.publisher is not None:self.finish('cancelled','移動を中止しました')
+            else:self.state='cancelled';self.message='移動を中止しました';self.plan=None
+            return {'ok':True}
+        if op=='heartbeat':
+            if not self.active() or body.get('run_id')!=self.run_id or body.get('lease')!=self.lease:raise ValueError('この移動は終了しています')
+            seq=body.get('seq')
+            if type(seq) is not int or seq<=self.seq:raise ValueError('古い接続確認です')
+            self.seq=seq;self.heartbeat_at=now;return {'ok':True}
+        if self.publisher is not None:raise ValueError('移動中です。先に停止してください')
+        pose=self.ready()
+        if op=='preview':
+            x=body.get('x');y=body.get('y')
+            if type(x) not in (int,float) or type(y) not in (int,float) or not math.isfinite(x) or not math.isfinite(y):raise ValueError('有効な目的地を指定してください')
+            if math.dist((pose['x'],pose['y']),(x,y))>MAX_GOAL_DISTANCE:
+                raise ValueError(f'現在位置から{MAX_GOAL_DISTANCE:g}m以内の目的地を指定してください')
+            self.grid=self.make_grid(pose,(x,y));self.grid_at=now;self.dirty=False
+            path=self.grid.plan((pose['x'],pose['y']),(x,y))
+            self.plan={'id':secrets.token_urlsafe(18),'goal':[x,y],'path':path,'pose':pose,'created':now}
+            self.path=path;self.goal=[x,y];self.state='planned';self.message='経路を確認して「移動開始」を押してください'
+            return {'ok':True,'plan_id':self.plan['id'],'goal':[x,y],'path':path,
+                    'travel_direction':'reverse' if choose_direction(pose,path)<0 else 'forward'}
+        if op!='start':raise ValueError('対応していない操作です')
+        if not self.plan or body.get('plan_id')!=self.plan['id'] or now-self.plan['created']>30:
+            raise ValueError('目的地を選び直してください（経路の有効時間30秒）')
+        old=self.plan['pose']
+        if math.hypot(pose['x']-old['x'],pose['y']-old['y'])>.15 or abs(wrap(pose['a']-old['a']))>.2:
+            raise ValueError('機体の位置・向きが変わりました。目的地を選び直してください')
+        if self.count_publishers('/cmd_vel')!=0:raise ValueError('別の走行コマンドが動いています')
+        self.grid=self.make_grid(pose,self.plan['goal']);self.grid_at=now;self.dirty=False
+        self.path=self.grid.plan((pose['x'],pose['y']),self.plan['goal']);self.goal=self.plan['goal'];self.index=1
+        self.travel_direction=choose_direction(pose,self.path);self.reverse_travelled=0.
+        self.arrival_tolerance=.05 if math.dist((pose['x'],pose['y']),self.goal)<=1. else .12
+        self.publisher=self.create_publisher(Twist,'/cmd_vel',10)
+        self.started=now;self.heartbeat_at=now;self.seq=-1;self.run_id=secrets.token_urlsafe(18);self.lease=secrets.token_urlsafe(24)
+        confirmed=self.localized_pose or pose
+        self.previous_pose=pose;self.previous_at=now;self.progress_at=now;self.progress_pose=confirmed
+        self.previous_confirmed_pose=confirmed
+        self.wait_at=None;self.path_wait_at=None;self.finish_at=None;self.state='starting';self.message='接続を確認しています';self.zero()
+        self.transform_wait_at=None
+        return {'ok':True,'run_id':self.run_id,'lease':self.lease,'path':self.path}
+    def rotation_clear(self):
+        return self.motion_allowed(0,MAX_ANGULAR_SPEED,self.pose)[0]
+
+    def motion_allowed(self,linear,angular,pose):
+        if not OBSTACLE_STOP_ENABLED:
+            return (True,'obstacle_stop_disabled') if self.live and self.live.healthy else (False,'insufficient_scan')
+        # Map evidence can support a local hole, never an unobserved map cell.
+        # ready() has already checked fresh scan, map, pose and guard data.
+        c,s=math.cos(pose['a']),math.sin(pose['a'])
+        def known_free(x,y):
+            return self.grid.observed_free((pose['x']+c*x-s*y,pose['y']+s*x+c*y))
+        return self.live.allows(linear,angular,known_free=known_free)
+
+    def wait_obstacle(self,now,message):
+        if self.wait_at is None:self.wait_at=now
+        self.state='waiting_obstacle';self.message=message
+        self.zero()
+    def control(self):
+        if not self.active():return
+        now=time.monotonic()
+        if now-self.heartbeat_at>(10 if self.seq<0 else 2):raise ValueError('画面との接続が途切れたため停止しました')
+        if now-self.started>MAX_GOAL_TIME:raise ValueError(f'移動時間の上限（{MAX_GOAL_TIME:g}秒）に達しました')
+        try:pose=self.ready()
+        except TransformPending:
+            if getattr(self,'transform_wait_at',None) is None:self.transform_wait_at=now
+            self.zero();self.state='waiting_transform';self.message='位置情報の時刻を合わせています。確認できると再開します'
+            if now-self.transform_wait_at>.5:raise ValueError('スキャンに対応する位置情報が届かないため停止しました')
+            return
+        self.transform_wait_at=None
+        if self.seq<0:
+            self.zero();self.message='画面からの接続確認を待っています';return
+        if self.count_publishers('/cmd_vel')!=1:raise ValueError('別の速度指令を検知したため停止しました')
+        if now-self.started<.7:
+            self.zero();return
+        if self.publisher.get_subscription_count()!=1:raise ValueError('速度指令の接続先を確認できません')
+        prev=self.previous_pose
+        if math.hypot(pose['x']-prev['x'],pose['y']-prev['y'])>.3 or abs(wrap(pose['a']-prev['a']))>.3:
+            raise ValueError('位置・向きが大きく変化したため停止しました。地図との一致を確認してください')
+        direction=getattr(self,'travel_direction',1)
+        if not REVERSE_ENABLED:
+            direction=1;self.travel_direction=1
+        confirmed=getattr(self,'localized_pose',None) or pose
+        previous_confirmed=getattr(self,'previous_confirmed_pose',prev)
+        if direction<0:
+            self.reverse_travelled=getattr(self,'reverse_travelled',0.)+math.hypot(confirmed['x']-previous_confirmed['x'],confirmed['y']-previous_confirmed['y'])
+            if self.reverse_travelled>REVERSE_DISTANCE+.01:
+                raise ValueError('後退の移動上限50cmに達したため停止しました。目的地を確認してください')
+        self.previous_pose=pose;self.previous_at=now
+        self.previous_confirmed_pose=confirmed
+        self.distance=math.dist((pose['x'],pose['y']),self.goal)
+        tolerance=getattr(self,'arrival_tolerance',.12)
+        if self.distance<=tolerance:self.finish('arrived','目的地に到着しました');return
+        if math.hypot(confirmed['x']-self.progress_pose['x'],confirmed['y']-self.progress_pose['y'])>.04 or abs(wrap(confirmed['a']-self.progress_pose['a']))>.08:
+            self.progress_at=now;self.progress_pose=confirmed
+        if now-self.progress_at>=STALL_TIMEOUT:
+            self.finish('error',f'{STALL_TIMEOUT:g}秒間移動できないため停止しました。目的地を指定し直してください');return
+        self.state='moving';self.message='目的地へ移動中'
+        pos=(pose['x'],pose['y'])
+        if direction<0 and not self.grid.segment(pos,self.goal):
+            self.wait_obstacle(now,'後退経路が塞がれています。空きを確認できると再開します');return
+        # A cleared obstacle must not leave the robot committed to an obsolete
+        # detour. Rejoin the exact direct line once both map and live hits allow.
+        goal_heading=wrap(math.atan2(self.goal[1]-pos[1],self.goal[0]-pos[0])-pose['a'])
+        if (len(self.path)>2 and self.grid.segment(pos,self.goal) and
+                not route_obstacle(self.live.points,goal_heading,min(AVOID_DISTANCE,self.distance))):
+            self.path=[list(pos),list(self.goal)];self.index=1
+        target=self.path[self.index]
+        target_heading=wrap(math.atan2(target[1]-pos[1],target[0]-pos[0])-pose['a'])
+        # Early avoidance uses the route corridor, so nearby parallel walls do
+        # not cause needless detours. Never avoid a return beyond the target.
+        ahead=route_obstacle(self.live.points,target_heading,min(AVOID_DISTANCE,math.dist(pos,target)))
+        corner_blocked=(self.index<len(self.path)-1 and math.dist(pos,target)<.04 and
+                        not self.grid.segment(pos,self.path[self.index+1]))
+        if direction>0 and (ahead or corner_blocked or not self.grid.segment(pos,target)):
+            if now-getattr(self,'replan_at',0)<1:
+                self.wait_obstacle(now,'前方2mの迂回経路を確認中');return
+            self.replan_at=now
+            self.zero()
+            try:
+                path=self.grid.plan(pos,self.goal,max_distance=MAX_PATH_LENGTH)
+                next_target=path[1]
+                angle=wrap(math.atan2(next_target[1]-pos[1],next_target[0]-pos[0])-pose['a'])
+                if route_obstacle(self.live.points,angle,min(AVOID_DISTANCE,math.dist(pos,next_target))):
+                    path=avoidance_path(pose,self.goal,self.grid,self.live.points,
+                                        lookahead=min(AVOID_DISTANCE,self.distance))
+                self.path=path;self.index=1
+                self.message='前方の障害物を避ける経路へ向かっています'
+            except ValueError:
+                self.wait_obstacle(now,'前方の障害物を避ける空間を確認できないため停止中');return
+        try:linear,angular,self.index,arrived=follow(pose,self.path,self.index,self.grid,MAX_LINEAR_SPEED,direction,tolerance)
+        except ValueError:
+            if not hasattr(self,'path_wait_at') or self.path_wait_at is None:self.path_wait_at=now
+            self.state='waiting_path';self.message='通れる経路を確認中';self.zero()
+            if now-getattr(self,'replan_at',0)>2:
+                self.replan_at=now
+                try:self.path=self.grid.plan((pose['x'],pose['y']),self.goal,max_distance=MAX_PATH_LENGTH);self.index=1
+                except ValueError:pass
+            return
+        self.path_wait_at=None
+        # Find a departure to either side instead of waiting indefinitely in
+        # front of an obstacle. Pure rotation can be safe inside the front zone.
+        forward_ok,_=self.motion_allowed(max(linear,MIN_LINEAR_SPEED),0,pose)
+        if linear>0 and not forward_ok:
+            if now-getattr(self,'avoid_at',0)<1:
+                self.wait_obstacle(now,'障害物を避ける経路を確認中');return
+            self.avoid_at=now
+            self.zero()
+            try:
+                self.path=avoidance_path(pose,self.goal,self.grid,self.live.points);self.index=1
+                linear,angular,self.index,arrived=follow(pose,self.path,self.index,self.grid,MAX_LINEAR_SPEED,direction,tolerance)
+            except ValueError:
+                self.wait_obstacle(now,'障害物のため停止中。左右の迂回路が空くと再開します');return
+        target=self.path[self.index]
+        error=wrap(math.atan2(target[1]-pos[1],target[0]-pos[0])-pose['a']+(math.pi if direction<0 else 0.))
+        limit=speed_limit(self.live,error,angular,math.dist(pos,target),self.distance)
+        if direction<0:limit=min(limit,REVERSE_SPEED)
+        linear=ramp_speed(math.copysign(min(abs(linear),limit),linear),getattr(self,'command_speed',0.),
+                          now-getattr(self,'speed_at',now-.1))
+        allowed,why=self.motion_allowed(linear,angular,pose)
+        if not allowed:
+            self.wait_obstacle(now,'接触を避けるため停止中：'+why);return
+        # Planning can consume the scan/pose freshness budget. Leave the
+        # publisher at zero until the next tick obtains current observations.
+        if (abs(linear)>1e-6 or abs(angular)>1e-6) and time.monotonic()-now>.2:
+            self.zero();self.state='waiting_observation'
+            self.message='経路計算後の最新スキャンと位置情報を確認しています';return
+        self.wait_at=None
+        if abs(angular)>.05:self.message='障害物と周囲を確認しながら向きを合わせています'
+        elif linear<0:self.message='後方50cmの空きを確認して後退中'
+        elif linear>MIN_LINEAR_SPEED:self.message='周囲の空間を確認して直進中'
+        self.command_speed=linear;self.speed_at=now
+        cmd=Twist();cmd.linear.x=linear;cmd.angular.z=angular;self.publisher.publish(cmd)
+    def tick(self):
+        if self.stop_event.is_set():
+            self.stop_event.clear();self.dispatch('stop',{})
+        for _ in range(4):
+            try:op,body,created,epoch,reply,event=self.commands.get_nowait()
+            except queue.Empty:break
+            try:
+                if epoch!=self.cancel_epoch:raise ValueError('停止操作により取り消されました')
+                if time.monotonic()-created>1.5 and op!='stop':raise ValueError('操作が遅延しました。もう一度操作してください')
+                reply.update(self.dispatch(op,body))
+            except (ValueError,TransformException,TransformPending) as error:reply.update(ok=False,error=str(error))
+            except Exception as error:
+                if self.publisher is not None:self.finish('error','処理エラーのため停止しました')
+                self.get_logger().error(str(error));reply.update(ok=False,error='移動処理を確認してください')
+            event.set()
+        if self.stop_event.is_set():
+            self.stop_event.clear();self.dispatch('stop',{})
+        if self.active():
+            try:self.control()
+            except Exception as error:self.finish('error',str(error))
+        elif self.publisher is not None:
+            self.zero()
+            if time.monotonic()>=self.finish_at:
+                self.destroy_publisher(self.publisher);self.publisher=None;self.finish_at=None
+        else:
+            try:self.pose=self.pose_now()
+            except (TransformException,TransformPending):self.pose=None
+            except ValueError:self.pose=None
+        with self.lock:
+            self.snapshot={'state':self.state,'message':self.message if OBSTACLE_STOP_ENABLED else '障害物停止OFF / '+self.message,'active':self.active(),
+                           'goal':self.goal,'path':self.path,'pose':self.pose,'distance_m':self.distance,
+                           'run_id':self.run_id,'updated_at':time.time(),'map_fresh':time.monotonic()-self.map_at<5,
+                           'guard_fresh':time.monotonic()-self.guard_at<.5}
+            self.snapshot.update(policy_version=POLICY_VERSION,obstacle_stop_enabled=OBSTACLE_STOP_ENABLED,motion_settings_id=MOTION_SETTINGS_ID,
+                                 motion_settings_match=bool(self.guard and self.guard.get('motion_settings_id')==MOTION_SETTINGS_ID),
+                                 encoder_enabled=USE_ENCODERS,motor_control=MOTOR_CONTROL,front_limit_m=GEOMETRY.front_limit,other_limit_m=GEOMETRY.other_limit,
+                                 turn_radius_m=GEOMETRY.turn_radius,allow_unknown=True,geometry=GEOMETRY.shape,
+                                 max_angular_speed_rad_s=MAX_ANGULAR_SPEED,
+                                 scan_health_source=getattr(self.live,'health_source',None),
+                                 filtered_scan_healthy=getattr(self.live,'filtered_healthy',False),
+                                 masked_return_count=getattr(self.live,'masked_return_count',0),
+                                 min_turn_angular_speed_rad_s=MIN_TURN_ANGULAR_SPEED,
+                                 turn_in_place_threshold_rad=TURN_IN_PLACE_THRESHOLD_RAD,heading_tolerance_rad=HEADING_TOLERANCE_RAD,
+                                 max_linear_speed_mps=MAX_LINEAR_SPEED,avoid_distance_m=AVOID_DISTANCE,
+                                 min_linear_speed_mps=MIN_LINEAR_SPEED,max_goal_distance_m=MAX_GOAL_DISTANCE,
+                                 max_path_length_m=MAX_PATH_LENGTH,max_goal_time_s=MAX_GOAL_TIME,
+                                 stall_timeout_s=STALL_TIMEOUT,no_progress_s=max(0.,time.monotonic()-self.progress_at) if self.active() else 0.,
+                                 requested_linear_mps=getattr(self,'command_speed',0.),
+                                 rear_limit_m=GEOMETRY.rear_limit,reverse_limit_m=REVERSE_DISTANCE if REVERSE_ENABLED else 0.,
+                                 reverse_enabled=REVERSE_ENABLED,
+                                 travel_direction='reverse' if getattr(self,'travel_direction',1)<0 else 'forward',
+                                 pose_tf_age_s=self.pose_tf_age,slam_pose_received_age_s=time.monotonic()-self.slam_pose_at)
+        self.trace.record(self.snapshot,self.guard,self.live,self.live_stamp)
+
+
+def serve(node,port):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version='HTTP/1.1'
+        def response(self,obj,status=200):
+            data=json.dumps(obj,allow_nan=False).encode();self.send_response(status)
+            self.send_header('Content-Type','application/json');self.send_header('Cache-Control','no-store')
+            self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
+        def do_GET(self):
+            if self.path!='/status':self.response({'error':'not found'},404);return
+            with node.lock:state=copy.deepcopy(node.snapshot)
+            self.response(state)
+        def do_POST(self):
+            op=self.path.lstrip('/')
+            if op not in ('preview','start','stop','heartbeat'):self.response({'error':'not found'},404);return
+            try:
+                if self.headers.get('Origin') or self.headers.get('Content-Type','').split(';')[0]!='application/json':raise ValueError('Unsupported request')
+                size=int(self.headers.get('Content-Length','0'))
+                if not 0<size<8192:raise ValueError('Invalid body')
+                body=json.loads(self.rfile.read(size))
+                if not isinstance(body,dict):raise ValueError('Invalid body')
+                if op=='stop':node.cancel_epoch+=1;node.stop_event.set();self.response({'ok':True});return
+                reply={};event=threading.Event();node.commands.put_nowait((op,body,time.monotonic(),node.cancel_epoch,reply,event))
+                if not event.wait(2):self.response({'ok':False,'error':'処理の応答がありません'},503);return
+                self.response(reply,200 if reply.get('ok') else 409)
+            except (ValueError,queue.Full):self.response({'ok':False,'error':'操作を受け付けられません'},400)
+        def log_message(self,*args):pass
+    server=ThreadingHTTPServer(('127.0.0.1',port),Handler);server.daemon_threads=True
+    return server
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8767);args=parser.parse_args()
+    rclpy.init();node=PinNavigation();server=serve(node,args.port)
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    try:rclpy.spin(node)
+    except (KeyboardInterrupt,ExternalShutdownException):pass
+    except Exception:
+        if rclpy.ok():raise
+    finally:
+        if rclpy.ok():node.zero()
+        node.destroy_node();server.shutdown()
+        if rclpy.ok():rclpy.shutdown()
+if __name__=='__main__':main()

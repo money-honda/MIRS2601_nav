@@ -1,0 +1,18 @@
+{
+  "before": {
+    "updates/one-look-approach-20261110/run_once.py": "4604ef81fcbe299710b700e5b81dd9d7b924c398bcf0919d1351f606fa6b6360",
+    "updates/person-approach-trial-20261110/launch_approach.py": "eb4dc3cdfa67bbdbf8f57a5dcd66fa80413abc9b1ee1b8d77703e5e6b4d68486",
+    "tools/camera_approach/camera_lidar_navigation.py": "6ea5b88268e54e77f415145b2b210e6145a4b75f33a0ad4bdf2d557ef6923bc6",
+    "tools/camera_approach/local_approach_settings.py": "bacb72ccf5e0df5f7df0fa43470e51bcaf02931c73f196cbf7771ecb21aa8bea",
+    "tools/camera_approach/one_look_track.py": "1cf1c2620d1f59fcdc4f5c32c43fb14feb6fbbb958c1e5e0a512a66afe7ea030",
+    "updates/one-look-approach-20261110/trial-source-hashes.json": "02fd9b28b7e9606611c3779a87f39a33bc31c704aa316413d3bc7980ca4bcc59"
+  },
+  "candidate": {
+    "updates/one-look-approach-20261110/run_once.py": "5d1196734bb96a3e4000b0ed24190235e75af07e09c543b131bd320a3c27f308",
+    "updates/person-approach-trial-20261110/launch_approach.py": "c5d59e884da6a6d011b485fac46b3efd0cf9ba5af4e05cac4f6036f176ef52d8",
+    "tools/camera_approach/camera_lidar_navigation.py": "bfa518f99a2ff8f042f77140790b39fe6c84dd62ef73599ec7a7684137609110",
+    "tools/camera_approach/local_approach_settings.py": "8e8cbdc1da7f13f102261eaae2eedc2d8501ef4995a5e20093877f9ef37b5cae",
+    "tools/camera_approach/one_look_track.py": "7d96cbd1dce4d84d0e640e59ae7043287414cab51d1eff73d0ed37384c47481c",
+    "updates/one-look-approach-20261110/trial-source-hashes.json": "c12b7e91ab5e4ed190c71520c35177a55443d94bafd0cbfe4d8c4e279019ccee"
+  }
+}

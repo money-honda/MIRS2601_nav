@@ -1,0 +1,31 @@
+{
+  "camera_on": {
+    "samples": 2,
+    "pose_delivery_delay_s": [
+      3.342,
+      4.767
+    ],
+    "latest_pose_age_s": 6.367
+  },
+  "camera_off": {
+    "samples": 15,
+    "pose_delivery_delay_s": [
+      5.868,
+      3.525,
+      0.866,
+      0.894,
+      0.82,
+      2.231,
+      0.876,
+      0.899,
+      0.831,
+      0.751,
+      0.796,
+      2.094,
+      0.841,
+      0.777,
+      0.805
+    ],
+    "latest_pose_age_s": 0.908
+  }
+}

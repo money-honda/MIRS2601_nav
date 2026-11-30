@@ -1,0 +1,19 @@
+{
+  "applied": [
+    "controller.py",
+    "run_test.py",
+    "body_target.py",
+    "test_ros_body.py"
+  ],
+  "backup": "/home/mirs2601/mirs260x_migration/backups/body-test-before-start-refresh-20261112-170330.zip",
+  "simulation": {
+    "body_without_face_and_without_continuing_body_confirmation": true,
+    "arrived_at_1m": true,
+    "start_refreshes_cached_range_without_relaxing_freshness": true,
+    "lidar_target_loss_stopped": true,
+    "supervisor_loss_stopped": true,
+    "passed": true
+  },
+  "final_zero_output_verified": true,
+  "motion_started": false
+}

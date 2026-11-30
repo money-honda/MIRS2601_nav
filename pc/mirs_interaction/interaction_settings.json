@@ -1,0 +1,14 @@
+{
+  "mode": "demo",
+  "navigation_url": "http://127.0.0.1:8767",
+  "navigation_timeout_s": 120,
+  "analysis_timeout_s": 120,
+  "heartbeat_timeout_s": 4,
+  "content_dir": "content",
+  "data_dir": "data",
+  "analysis_command": [],
+  "survey_html": "survey.html",
+  "games": [
+    {"id": "tap_demo", "title": "タッチゲーム（動作確認用）", "html": "tap_game.html", "description": "ボタンを5回押す、接続確認用のサンプルです。"}
+  ]
+}

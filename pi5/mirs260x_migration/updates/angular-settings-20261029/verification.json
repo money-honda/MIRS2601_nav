@@ -1,0 +1,514 @@
+{
+  "status": {
+    "state": "idle",
+    "message": "障害物停止OFF / 地図上で目的地を選んでください",
+    "active": false,
+    "goal": null,
+    "path": [],
+    "pose": {
+      "x": 0.0027908658868881064,
+      "y": -0.09171712188888259,
+      "a": 2.0384563267948974
+    },
+    "distance_m": null,
+    "run_id": null,
+    "updated_at": 1793267955.6639416,
+    "map_fresh": true,
+    "guard_fresh": true,
+    "policy_version": 11,
+    "obstacle_stop_enabled": false,
+    "motion_settings_id": "c397757b7c545e2d02eba7636f0db74fed61a8f7dde2dad917f7f2b0c86ff0e5",
+    "motion_settings_match": true,
+    "encoder_enabled": false,
+    "motor_control": "open_loop",
+    "front_limit_m": 0.5,
+    "other_limit_m": 0.5,
+    "turn_radius_m": 0.5,
+    "allow_unknown": true,
+    "geometry": "cylinder",
+    "max_angular_speed_rad_s": 0.5,
+    "max_linear_speed_mps": 0.3,
+    "avoid_distance_m": 2.0,
+    "min_linear_speed_mps": 0.3,
+    "max_goal_distance_m": 1.0,
+    "stall_timeout_s": 8.0,
+    "no_progress_s": 0.0,
+    "requested_linear_mps": 0.0,
+    "rear_limit_m": 0.5,
+    "reverse_limit_m": 0.0,
+    "reverse_enabled": false,
+    "travel_direction": "forward",
+    "pose_tf_age_s": 0.039976418,
+    "slam_pose_received_age_s": 1.8170191970002634
+  },
+  "settings": {
+    "obstacle_stop_enabled": false,
+    "min_linear_speed_mps": 0.3,
+    "max_linear_speed_mps": 0.3,
+    "max_angular_speed_rad_s": 0.5
+  },
+  "hashes": {
+    "tools/pin_navigation.py": "13d292204e6662459e0b3e701a4269b7c10d48447cec6124d9a53980f5111115",
+    "tools/navigation_policy.py": "ab19fc31bcd42c626d2188ff038b48175ddf9d5cec8f21ce65865b4b12f4efa9",
+    "tools/front_obstacle_stop.py": "1abd9ac93ec02db69c6f763686807b3ca3c7275c81ac262c2b613f887fb5fc3e",
+    "tools/pin_nav_core.py": "3b3c98b6772408b2561ad33b5c3e74e07828ec3fb2ae70eb5997afcf0b949e16",
+    "tools/motion_settings.py": "2ca6acdc055766479a06f6cfd55caa5d9e0df2dcdd9ec416ec229ec7e68c2091"
+  },
+  "unchanged_files": {
+    "tools/encoder_runtime.json": "1345826e8b42451702c10e8ec79790d8ba67080ade0739f8ee86dcc4b2a845d9",
+    "firmware/mirs_esp_pio/src/main.cpp": "7e531288d318f9f6cc74f3fae2368644aec92c9208f89e879df2bf0da3e09056",
+    "firmware/mirs_esp_pio/include/open_loop_control.hpp": "e92eae133807ba38bfc072e9a3f1cd38fc3eda8cd9f9bc48ce107661657a4def",
+    "firmware/mirs_esp_pio/include/hardware_config.hpp": "0040752a36be694be01b9ccbff3254789d570f3f5961344f10d2c5cd9b84dcf1"
+  },
+  "verified_at": 1793267865.3634605,
+  "zero_output_verified": true,
+  "driving_test": false,
+  "guard_status": {
+    "allowed": false,
+    "latched": false,
+    "reason": "command_stale",
+    "scan_reason": "clear",
+    "motion_reason": "obstacle_stop_disabled",
+    "nearest_front_x_m": null,
+    "scan_age_s": 0.0856370159999642,
+    "output_linear": 0.0,
+    "output_angular": 0.0,
+    "front_limit_m": 0.5,
+    "rear_limit_m": 0.5,
+    "other_limit_m": 0.5,
+    "turn_radius_m": 0.5,
+    "geometry": "cylinder",
+    "policy_version": 11,
+    "obstacle_stop_enabled": false,
+    "motion_settings_id": "c397757b7c545e2d02eba7636f0db74fed61a8f7dde2dad917f7f2b0c86ff0e5",
+    "encoder_enabled": false,
+    "motor_control": "open_loop",
+    "reverse_enabled": false,
+    "reverse_limit_m": 0.0,
+    "min_linear_speed_mps": 0.3,
+    "max_linear_speed_mps": 0.3,
+    "max_angular_speed_rad_s": 0.5,
+    "avoid_distance_m": 2.0
+  },
+  "safe_samples": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ]
+  ],
+  "diagnostic_samples": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ]
+  ],
+  "publisher_counts": {
+    "/cmd_vel": 0,
+    "/cmd_vel_safe": 1
+  }
+}

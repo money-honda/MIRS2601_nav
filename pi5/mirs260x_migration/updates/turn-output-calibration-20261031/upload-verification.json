@@ -1,0 +1,155 @@
+{
+  "uploaded": true,
+  "motor_battery_disconnected_by_operator": true,
+  "motion_requested": false,
+  "build": {
+    "uploaded": false,
+    "motor_motion_requested": false,
+    "backup": "/home/mirs2601/mirs260x_migration/backups/before-turn-pwm60-20261031-072202-883842.zip",
+    "build_success": true,
+    "source_sha256": {
+      "include/open_loop_control.hpp": "90b6257e6c9593e8df7f24462739f9f03fbb75a8cca7f2f1c8f562c1336557e5",
+      "src/main.cpp": "80a98a6d0b1e69541db48a0abbb5a2548ac53cc63eac2bffbaa0ed4aabf272ae"
+    },
+    "firmware_sha256": "e24d8f08ba561c04d17630b7c5944b77642253221391fc2aea0c61307c12d110",
+    "pwm_limit": 100,
+    "turn_min_pwm_left": 60,
+    "turn_min_pwm_right": 60
+  },
+  "guard_before": {
+    "last": {
+      "allowed": false,
+      "latched": false,
+      "reason": "command_stale",
+      "scan_reason": "front_obstacle",
+      "motion_reason": "obstacle_stop_disabled",
+      "nearest_front_x_m": -0.21430754132730953,
+      "scan_age_s": 0.0040394379993813345,
+      "scan_health_source": "verified_raw",
+      "filtered_scan_healthy": true,
+      "masked_return_count": 71,
+      "output_linear": 0.0,
+      "output_angular": 0.0,
+      "front_limit_m": 0.5,
+      "rear_limit_m": 0.5,
+      "other_limit_m": 0.5,
+      "turn_radius_m": 0.5,
+      "geometry": "cylinder",
+      "policy_version": 16,
+      "obstacle_stop_enabled": false,
+      "motion_settings_id": "775bc5d9824e458affa18669e6ba38c13597602ac6c1402bd1246aaf5d61594c",
+      "encoder_enabled": false,
+      "motor_control": "open_loop",
+      "reverse_enabled": false,
+      "reverse_limit_m": 0.0,
+      "min_linear_speed_mps": 0.2,
+      "max_linear_speed_mps": 0.3,
+      "max_angular_speed_rad_s": 0.5,
+      "min_turn_angular_speed_rad_s": 0.5,
+      "turn_in_place_threshold_rad": 0.25,
+      "heading_tolerance_rad": 0.02,
+      "avoid_distance_m": 2.0
+    },
+    "samples": 10,
+    "raw_command_publishers": 0,
+    "nonzero_outputs": 0
+  },
+  "processes_before": {
+    "lidar": [
+      3109
+    ],
+    "filter": [
+      3128
+    ],
+    "agent": [
+      3213
+    ],
+    "map": [
+      15267
+    ],
+    "guard": [
+      18779
+    ],
+    "nav": [
+      18802
+    ]
+  },
+  "zero_output": true,
+  "diag_samples": 20,
+  "safe_samples": 35,
+  "last_diag": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+  ],
+  "raw_publishers": 0,
+  "guard_after": {
+    "last": {
+      "allowed": false,
+      "latched": false,
+      "reason": "command_stale",
+      "scan_reason": "front_obstacle",
+      "motion_reason": "obstacle_stop_disabled",
+      "nearest_front_x_m": -0.4737543540679222,
+      "scan_age_s": 0.08930114500071795,
+      "scan_health_source": "verified_raw",
+      "filtered_scan_healthy": true,
+      "masked_return_count": 65,
+      "output_linear": 0.0,
+      "output_angular": 0.0,
+      "front_limit_m": 0.5,
+      "rear_limit_m": 0.5,
+      "other_limit_m": 0.5,
+      "turn_radius_m": 0.5,
+      "geometry": "cylinder",
+      "policy_version": 16,
+      "obstacle_stop_enabled": false,
+      "motion_settings_id": "775bc5d9824e458affa18669e6ba38c13597602ac6c1402bd1246aaf5d61594c",
+      "encoder_enabled": false,
+      "motor_control": "open_loop",
+      "reverse_enabled": false,
+      "reverse_limit_m": 0.0,
+      "min_linear_speed_mps": 0.2,
+      "max_linear_speed_mps": 0.3,
+      "max_angular_speed_rad_s": 0.5,
+      "min_turn_angular_speed_rad_s": 0.5,
+      "turn_in_place_threshold_rad": 0.25,
+      "heading_tolerance_rad": 0.02,
+      "avoid_distance_m": 2.0
+    },
+    "samples": 10,
+    "raw_command_publishers": 0,
+    "nonzero_outputs": 0
+  },
+  "processes_after": {
+    "lidar": [
+      3109
+    ],
+    "filter": [
+      3128
+    ],
+    "agent": [
+      22862
+    ],
+    "map": [
+      15267
+    ],
+    "guard": [
+      18779
+    ],
+    "nav": [
+      22899
+    ]
+  },
+  "success": true
+}

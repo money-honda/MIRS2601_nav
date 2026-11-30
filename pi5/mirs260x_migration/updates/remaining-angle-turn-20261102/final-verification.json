@@ -1,0 +1,14 @@
+{
+  "applied": true,
+  "active": false,
+  "fast_threshold_deg": 90.0,
+  "fast_speed_rad_s": 1.0,
+  "slow_speed_rad_s": 0.4,
+  "turn_settings_id": "819f91cd70f333fbf2750db6bb21b78229f6ec0302fee3d27ccf4b84d3bc37d2",
+  "zero_output": true,
+  "other_processes_unchanged": true,
+  "backup": "/home/mirs2601/mirs260x_migration/backups/before-remaining-turn-20261102-182029.zip",
+  "firmware_sha256": "41b366316bd9687a1e93ec9887bca57b24e1388a8e2a7df6988051e1d3382b56",
+  "real_rotation_tested": false,
+  "web_service": "active"
+}

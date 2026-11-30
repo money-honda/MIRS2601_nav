@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "diag": 3329,
+    "voltage_unverified": 3329,
+    "guard": 5966,
+    "safe": 5967
+  },
+  "seconds": 300.00062411900217,
+  "raw_velocity_subscribed": false,
+  "motion_published": false,
+  "nonzero_diag_rows": 0
+}

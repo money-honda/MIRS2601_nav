@@ -1,0 +1,29 @@
+{
+  "motion_started": false,
+  "person_selected": "P01",
+  "lidar_recovered": true,
+  "blocker": "Intermittent stale/unavailable confirmed-person packets; no stable distance preview",
+  "reports": [
+    {
+      "file": "real-person-trial-20261110-160931.json",
+      "motion_started": false,
+      "error": "",
+      "zero": true,
+      "restored_preview_pid": null
+    },
+    {
+      "file": "real-person-trial-20261110-161000.json",
+      "motion_started": false,
+      "error": "RuntimeError('Preview refused: \u30b9\u30ad\u30e3\u30f3\u306e\u914d\u4fe1\u5143\u3092\u78ba\u8a8d\u3067\u304d\u307e\u305b\u3093')",
+      "zero": true,
+      "restored_preview_pid": 73810
+    },
+    {
+      "file": "real-person-trial-20261110-161117.json",
+      "motion_started": false,
+      "error": "RuntimeError('Fresh confirmed person / clear scan conditions not met')",
+      "zero": true,
+      "restored_preview_pid": 75986
+    }
+  ]
+}

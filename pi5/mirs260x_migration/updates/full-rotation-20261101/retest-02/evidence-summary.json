@@ -1,0 +1,52 @@
+{
+  "trial": 2,
+  "same_nominal_conditions_as_trial_1": true,
+  "angular_command_rad_s": -1.0,
+  "nominal_duration_s": 6.283185307179586,
+  "safe_samples": 280,
+  "nonzero_safe_samples": 126,
+  "nonzero_safe_commands": [
+    [
+      0.0,
+      -1.0
+    ]
+  ],
+  "safe_first_to_last_nonzero_s": 6.267830093000157,
+  "safe_first_nonzero_to_first_zero_s": 6.297243013000298,
+  "signed_pwm_pairs": [
+    [
+      [
+        0.0,
+        0.0
+      ],
+      76
+    ],
+    [
+      [
+        60.0,
+        -60.0
+      ],
+      70
+    ]
+  ],
+  "last_safe": [
+    0.0,
+    0.0
+  ],
+  "last_diag": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+  ],
+  "actual_angle_measured": false
+}

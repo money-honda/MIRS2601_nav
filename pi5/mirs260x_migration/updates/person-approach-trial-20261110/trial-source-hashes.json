@@ -1,0 +1,11 @@
+{
+  "tools/camera_approach/camera_lidar_navigation.py": "de0ed72f9ac1b803e127389584c080cbc90a3f7a7728998b3544eff60a3855ef",
+  "tools/camera_approach/visual_range.py": "5be42c4c77a4827f10e0d769fc5683cb8008fa9a2cfbd0eff47db886fd46d2b4",
+  "tools/camera_approach/local_approach_settings.py": "bacb72ccf5e0df5f7df0fa43470e51bcaf02931c73f196cbf7771ecb21aa8bea",
+  "updates/person-approach-trial-20261110/launch_approach.py": "eb4dc3cdfa67bbdbf8f57a5dcd66fa80413abc9b1ee1b8d77703e5e6b4d68486",
+  "tools/camera_identity_approach/detector.py": "4ff11a5ec99f954b7baf6e0c0a3a8b8f0553a937a063d20f11600768242ecac0",
+  "tools/camera_identity_approach/face_identity.py": "71c97df8d2b01299de574140bd2039f67591009844e550bf0ba600401dcda6ef",
+  "tools/camera_identity_approach/identity.py": "a87cd2323e25d1815510873766ac6016ff9183a0425953a62a62ca59defaf336",
+  "tools/camera_identity_approach/recognition_settings.json": "806bfe5d5334b3bda90ca29990ca964e5a34a2b969ea9c02ca99ed93b29cc447",
+  "tools/camera_identity_approach/recognition_settings.py": "026fc6de8487d4d3c2219c4539efc9385d34bae52c9da3f914611c3e600bf902"
+}

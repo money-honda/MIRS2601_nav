@@ -1,0 +1,53 @@
+{
+  "state": "error",
+  "message": "障害物停止OFF / 2分間移動できないため強制停止しました。目的地を指定し直してください",
+  "active": false,
+  "goal": [
+    0.33,
+    0.75
+  ],
+  "path": [
+    [
+      0.34838998434367985,
+      0.5974884879010436
+    ],
+    [
+      0.33,
+      0.75
+    ]
+  ],
+  "pose": {
+    "x": 0.35868865620954904,
+    "y": 0.6068114361291026,
+    "a": 1.253206326794869
+  },
+  "distance_m": 0.15361625189696232,
+  "run_id": null,
+  "updated_at": 1793100399.7314258,
+  "map_fresh": true,
+  "guard_fresh": true,
+  "policy_version": 11,
+  "obstacle_stop_enabled": false,
+  "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+  "motion_settings_match": true,
+  "encoder_enabled": false,
+  "motor_control": "open_loop",
+  "front_limit_m": 0.5,
+  "other_limit_m": 0.5,
+  "turn_radius_m": 0.5,
+  "allow_unknown": true,
+  "geometry": "cylinder",
+  "max_linear_speed_mps": 0.1,
+  "avoid_distance_m": 2.0,
+  "min_linear_speed_mps": 0.1,
+  "max_goal_distance_m": 1.0,
+  "stall_timeout_s": 8.0,
+  "no_progress_s": 0.0,
+  "requested_linear_mps": 0.0,
+  "rear_limit_m": 0.5,
+  "reverse_limit_m": 0.0,
+  "reverse_enabled": false,
+  "travel_direction": "forward",
+  "pose_tf_age_s": 0.037885474,
+  "slam_pose_received_age_s": 1.9857374750026793
+}

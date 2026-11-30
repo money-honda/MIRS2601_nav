@@ -1,0 +1,14 @@
+{
+  "version": "camera-preview-20261019-v2",
+  "motion_enabled": false,
+  "image_recording": false,
+  "sha256": {
+    "pipeline.py": "d6c252765cacfb8869fb631f71970dc8f851b5336be27a77b2e2c8c888090ef5",
+    "preview.py": "868d953e037609e2a0684bf55b90b4b26f02cb27c013695477fbe73f1f26a70a",
+    "state.py": "aaa131c1e13f69803b18a99f5159ae1f10dabb8dfefd69085d46640b724369a7",
+    "app.js": "a18bbd019e725d446ceecedf546e18f7ad501c4305a36436fb2ec4c2c25876ef",
+    "index.html": "29f8b206692325a048cb87fd2327edaa0af8914e9b966bcbc8fee91f0084a10a",
+    "test_preview.py": "b8bb04ef26f6ac6415a5e99bfd8ff350592a06aaefab130bf21f1802099ec3b5",
+    "README.md": "8eef42a31a7b1a60ffbf86a29b0a59f225341b080a499bc153ea01ef143529c0"
+  }
+}

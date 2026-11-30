@@ -1,0 +1,18 @@
+{
+  "after": {
+    "robot_geometry.py": "eb854b7ff8989c2978dc2a2bc0a5fc13a86b0a5afc1e28ada5101d95024eda6f",
+    "front_obstacle_logic.py": "b3f86e3a99a51dae2e0c39314e88e2270aefc6a45d71e1199f5bb6699011b6c8",
+    "front_obstacle_stop.py": "1eb9884648e394b76d608d31dac75b87b9056e4f6d5ab8528362576eab1d44dd",
+    "live_scan_safety.py": "5fa800939722a4d21c75cd446f4e92a607726b06d723e847f884c6ad595dcea2",
+    "navigation_policy.py": "8508b5d9ea04a5242e0fbe2f9018e96f8637391c634ce01992bc796b2f4a8a87",
+    "self_filter_model.py": "295874a2980f19dd1490779474b087a11e55066cba9a00105b1d39d16c727da8",
+    "self_filter_config.json": "9177f7d7875d6695c2fcbc30b378311cdcd25ddd4e50511fabec01877de67586",
+    "pin_nav_core.py": "1b288189975229cffc790847ed78d47553d0f4a1379ef259bfc40f1babc0e296",
+    "pin_navigation.py": "f12e35987267f81416c8af334046c54b4e431c18747d8081c30d8142cf9d790b",
+    "navigation_trace.py": "3db2b26784760100cf8207af6aabc78bc3c08b055624e24b991c6be9b2fa10bf",
+    "mirs_command.py": "01833971e812ad31bc530ca6f0acf29955daf134cd68dd0c0d2c826bd3a8f479",
+    "scan_self_filter.py": "84a1a8d7c2480f096b52efafa5614a4e173c0d4338aceae86a362b84dc29cdd8",
+    "scan_projection.py": "a2414fc10b56f9909e9f51b2329f1aa280375cd4550886c8700b3f3dfba715a2"
+  },
+  "protected_unchanged": true
+}

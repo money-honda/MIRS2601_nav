@@ -1,0 +1,225 @@
+{
+  "backup": "/home/mirs2601/mirs260x_migration/backups/map-motion-display-20261102-172357",
+  "files": [
+    "tools/live_map_http.py",
+    "tools/scan_display_projection.py"
+  ],
+  "before": {
+    "active": false,
+    "state": "planned",
+    "encoder_enabled": false,
+    "obstacle_stop_enabled": false,
+    "mapping_settings_id": "fac354481ee80a0216e258eb8e3fba9c0ce108a442d87d09654323a4c937e7f3",
+    "drive_settings_id": "df88d6ccbe5d67b960aa6ec49c9424fc2136af8a5a124d49748973293f3e66af",
+    "motion_settings_id": "9f89f03508f8ad2887441202b5b1145b9868380fd8c8ad3bf50fc3037e30850b"
+  },
+  "protected_processes_before": {
+    "3256": {
+      "start_ticks": "17897",
+      "programs": [
+        "sllidar_node"
+      ]
+    },
+    "3260": {
+      "start_ticks": "17985",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/install/sllidar_ros2/lib/sllidar_ros2/sllidar_node"
+      ]
+    },
+    "3279": {
+      "start_ticks": "18199",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/scan_self_filter.py"
+      ]
+    },
+    "3330": {
+      "start_ticks": "19950",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/front_obstacle_stop.py"
+      ]
+    },
+    "16400": {
+      "start_ticks": "579097",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/pin_navigation.py"
+      ]
+    },
+    "17820": {
+      "start_ticks": "618462",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/map_web/pi_map_web.py"
+      ]
+    },
+    "29848": {
+      "start_ticks": "921786",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/dynamic_map.py"
+      ]
+    },
+    "29849": {
+      "start_ticks": "921786",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/lidar_reference_frame.py"
+      ]
+    },
+    "29851": {
+      "start_ticks": "921786",
+      "programs": [
+        "/opt/ros/jazzy/lib/slam_toolbox/async_slam_toolbox_node"
+      ]
+    }
+  },
+  "old_exporter_pid": 37487,
+  "first_projection_wait_s": 2.091907910998998,
+  "passed": true,
+  "new_exporter_pid": 38330,
+  "after": {
+    "active": false,
+    "state": "planned",
+    "encoder_enabled": false,
+    "obstacle_stop_enabled": false,
+    "mapping_settings_id": "fac354481ee80a0216e258eb8e3fba9c0ce108a442d87d09654323a4c937e7f3",
+    "drive_settings_id": "df88d6ccbe5d67b960aa6ec49c9424fc2136af8a5a124d49748973293f3e66af",
+    "motion_settings_id": "9f89f03508f8ad2887441202b5b1145b9868380fd8c8ad3bf50fc3037e30850b"
+  },
+  "samples": [
+    {
+      "method": "tf_motion_compensated",
+      "points": 437,
+      "age_s": 0.17343140607324214,
+      "duration_s": 0.093777833,
+      "pose": {
+        "x": 0.010000000000064136,
+        "y": -0.023333333333305794,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 432,
+      "age_s": 0.23816640531542968,
+      "duration_s": 0.098561379,
+      "pose": {
+        "x": 0.010000000000064136,
+        "y": -0.023333333333305794,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 440,
+      "age_s": 0.19973454412731934,
+      "duration_s": 0.096592495,
+      "pose": {
+        "x": 0.010000000000064157,
+        "y": -0.02333333333330577,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 430,
+      "age_s": 0.16562687005261223,
+      "duration_s": 0.093422657,
+      "pose": {
+        "x": 0.010000000000064171,
+        "y": -0.02333333333330576,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 436,
+      "age_s": 0.22763054470507804,
+      "duration_s": 0.098530031,
+      "pose": {
+        "x": 0.010000000000064185,
+        "y": -0.023333333333305756,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 437,
+      "age_s": 0.18652124891052246,
+      "duration_s": 0.097463121,
+      "pose": {
+        "x": 0.010000000000064185,
+        "y": -0.023333333333305756,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 439,
+      "age_s": 0.2483774116582031,
+      "duration_s": 0.098398994,
+      "pose": {
+        "x": 0.010000000000064185,
+        "y": -0.023333333333305756,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 436,
+      "age_s": 0.21075281597937012,
+      "duration_s": 0.09908066,
+      "pose": {
+        "x": 0.010000000000064185,
+        "y": -0.023333333333305756,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 435,
+      "age_s": 0.16764100728344722,
+      "duration_s": 0.098395744,
+      "pose": {
+        "x": 0.010000000000064185,
+        "y": -0.023333333333305756,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 437,
+      "age_s": 0.22647245243359374,
+      "duration_s": 0.099083808,
+      "pose": {
+        "x": 0.010000000000064187,
+        "y": -0.023333333333305752,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 434,
+      "age_s": 0.1879809074185791,
+      "duration_s": 0.097293403,
+      "pose": {
+        "x": 0.010000000000064204,
+        "y": -0.02333333333330574,
+        "a": 1.5707963267948963
+      }
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 436,
+      "age_s": 0.25116495414465323,
+      "duration_s": 0.098162396,
+      "pose": {
+        "x": 0.01000000000006422,
+        "y": -0.02333333333330573,
+        "a": 1.5707963267948963
+      }
+    }
+  ],
+  "protected_processes_unchanged": true,
+  "protected_sources_unchanged": true,
+  "deployed_hashes": {
+    "tools/live_map_http.py": "a06f316c9b91667d5af1108ceb3cdb740297f33663dbce5e0ea538df619ed073",
+    "tools/scan_display_projection.py": "42cb671f7e992b7f222a60c677e745b8391a30387de8c711a84ac571f13065aa"
+  }
+}

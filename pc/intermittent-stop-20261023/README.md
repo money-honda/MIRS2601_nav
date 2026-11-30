@@ -1,0 +1,21 @@
+# 目的地走行中の一時停止（2026-10-23）
+
+ユーザー報告：前方の柱を取り外した状態でも地図で指定した場所へ移動できるが、周囲に何もないように見える場面で何度か止まる。移動中止・停止ボタン押下・モーターバッテリー取り外し・静止をユーザーが確認。停止時メッセージと自動再開の有無は質問中。
+
+照会時navはcancelled/active=false、map/guard/TF/scanは新鮮。現在のmain coreは10/22適用済みSHA1b288189...、従来の二重膨張修正は残っている。self_filter_configは前方2本・一辺12cm除外のenabled=trueのまま。生スキャンの実測点がその箱内にある時だけ除外するため、柱取り外しだけで全方位を除外する実装ではない。ただし支柱の影のモデルもロードされるので、欠測があるときの影響は別途区別が必要。現段階で本番設定・制御は変更していない。
+
+Pi updates/diagnose_empty_space_20261023.pyは従来の読み取り専用probeから派生。直進・曲線・その場旋回・後退の12通りを30スキャンで計算し、速度Publisherは作らない。結果はPi logs/empty-space-passive-20261023.json。直進許可14/30、曲線・旋回9/30、後退3/30。拒否理由はbody_obstacle/near_obstacle/rotation_obstacle/rear_obstacleで、この有効30スキャンでは欠測確認の理由による拒否はなかった。最初の有効スキャンは1792731458.179、最後1475.154。途中は中心約5〜10cmを含む近接点が多数あり、その後後方約29cm→36cm→46cmへ離れ、直進判定がclearに変わった。点群の形だけで物体の正体や過去の走行時の停止原因を断定しない。
+
+probe開始時は地図等のDDS初期受信待ちがあり、途中にもスキャン健康性や地図位置合わせ待ちを記録。waitsの値は高速ループの反復数であり、独立した障害回数や停止回数として数えない。ユーザーへ調査中の手/体の接近とLiDAR高さの部材有無を質問中。静止中に再度raw/filtered/guardを40秒記録する読み取り専用updates/capture_without_posts_20261023.pyを開始。新規ログはlogs/close-return-without-posts-20261023.json。原本・前日ログは保持。
+
+40秒記録はraw/filteredとも0件。guardのmotion_reason=clearだけでスキャン正常とは判断せず、guardの実際のreason=scan_stale、scan_age約48秒を確認。Pi HTTPのスキャンも約77秒古く、driver processは終了。ログにStop motor、その後kernelにUSB抜き差しの記録があり、ユーザーは「抜き差し・停止操作をした」と回答。したがって調査中のこの点群停止・USB切断は操作によるものとして扱い、走行中の自然停止の原因と同一視しない。手/体の接近、配線・部材の有無、元の停止時メッセージ/自動再開有無は未回答で、元症状の原因は未確定。
+
+再現時の根拠を残すためnavigation_trace.pyを追加し、pin_navigation.pyには初期化1文とtick末尾の記録呼び出し1文、importだけを追加。全ての既存制御メソッド18個のAST一致、__init__/tickの既存文も維持を確認。速度Publisherや追加のcmd_vel購読は作らない。動作中の状態遷移・guard理由・点群時刻・位置情報鮮度・近傍点を記録し、停止/エラー時には有限/欠測を保ったフィルター済み点群も保存。ログは当日navigation-events-YYYY-MM-DD.jsonl、約2MBでpreviousへ交代。停止後のidleでは記録せず、同一状態は毎秒まで、書込失敗は制御側へ伝播させない。ログの認証トークン等は保存しない。
+
+記録機能の7試験（idle抑止、周期制限、停止理由/点群/NaN保持、終了の1回記録、guard理由変更、保存失敗隔離、ログ交代）がPCとPiで全通過。PC側試験の初回はsandboxのTEMP権限制約で失敗し、作業ディレクトリ内の一時領域へ変更後に成功。
+
+Pi tools/nav_trace_update_20261023へ候補を配置。apply_trace.pyでnav inactive・指令0・元ソースSHA・単一nav processを確認してバックアップし、navだけ再起動（旧3392→launcher7463）。バックアップbackups/before-navigation-trace-20261023.zip。元の目的地は再開しない。本番nav SHA f12e35987267f81416c8af334046c54b4e431c18747d8081c30d8142cf9d790b、helper SHA 3db2b26784760100cf8207af6aabc78bc3c08b055624e24b991c6be9b2fa10bf、PC候補と一致。pin_nav_core/front_obstacle_stop/live_scan_safety/navigation_policy/self_filter_configは全て変更前SHAと一致し、地図は維持した。記録logs/navigation-trace-install-20261023.json。
+
+今後の静止確認用にLiDAR USB・補助電源を戻して回転させ、モーター電源は外し、機体から離れて待てるか質問中。追加の走行は指示・実施していない。今回の変更は診断の追加であり、一時停止の原因修正完了とは扱わない。
+
+ユーザーは「今は接続できない・作業を続けられない」と回答したため、ここで実機調査を終了。最後の確認はnav idle/active=false、raw cmd publisher0、safe106サンプルとESP診断58サンプル全て出力0、LiDAR USB不在。モーター用バッテリーは取り外し済みとの確認を維持。次回はセンサー再接続後、静止時の近接反応・健康性を確認し、実走行で記録される一時停止理由を解析する。元の走行時停止原因は未確定。旧目的地の自動再開はしない。
