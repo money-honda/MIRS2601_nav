@@ -21,3 +21,7 @@ web-stop:
 	@systemctl --user stop mirs-map-web.service
 web-status:
 	@systemctl --user status mirs-map-web.service --no-pager
+
+.PHONY: approach
+approach: up
+	@bash ../attention-look-around-20261121/search-only-trial.sh --approach

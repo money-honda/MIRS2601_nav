@@ -1,10 +1,13 @@
-"""Five seconds of fresh, continuous observations of one person."""
+"""Accumulate gaze time separately for each confirmed person in a camera session."""
 from dataclasses import dataclass
 import math
 
 
 MAX_AGE = 0.5
 MAX_GAP = 0.65
+ACQUISITION_GAP = 1.5
+WAITING_IMAGE = '新しいカメラ画像を待っています'
+STALE_IMAGE = 'カメラの判定が古くなりました'
 HOLD_SECONDS = 5.0
 
 
@@ -41,13 +44,13 @@ class EmptyView:
 def observation(status, now, yaw_limit=45., pitch_limit=50.):
     """Use the timestamp of inference input. Repeated HTTP polls do not count."""
     if not isinstance(status, dict) or status.get('fresh') is not True or status.get('detection_fresh') is not True:
-        return None, '新しいカメラ画像を待っています'
+        return None, WAITING_IMAGE
     session = status.get('session_id')
     stamp = status.get('detection_stamp')
     if not isinstance(session, str) or not 1 <= len(session) <= 40 or not number(stamp):
         return None, 'カメラの撮影時刻を確認できません'
     if not -.1 <= now - stamp <= MAX_AGE:
-        return None, 'カメラの判定が古くなりました'
+        return None, STALE_IMAGE
     people = status.get('people')
     if not isinstance(people, list):
         return None, '人物検出の結果を確認できません'
@@ -76,15 +79,16 @@ def observation(status, now, yaw_limit=45., pitch_limit=50.):
 class Attention:
     def __init__(self):
         self.current = None
-        self.since = None
+        self.totals = {}
         self.locked = None
         self.ended = False
         self.reason = '人を探しています'
         self.high_water = None
+        self.waiting_image = False
 
     @property
     def seconds(self):
-        return 0. if self.current is None else self.current.stamp - self.since
+        return self.totals.get(self.current.person, 0.) if self.current else 0.
 
     def stop(self, reason):
         self.ended = True
@@ -95,11 +99,12 @@ class Attention:
         if self.locked is not None:
             self.stop(reason)
         else:
-            self.current = self.since = None
+            self.current = None
             self.reason = reason
 
     def expire(self, now):
-        if self.current is not None and not -.1 <= now - self.current.stamp <= MAX_AGE:
+        limit = MAX_AGE if self.locked is not None else ACQUISITION_GAP
+        if self.current is not None and not -.1 <= now - self.current.stamp <= limit:
             self.reset('新しいカメラ判定が途切れました')
 
     def feed(self, seen, reason, now):
@@ -109,29 +114,43 @@ class Attention:
         if self.ended:
             return
         if not isinstance(seen, Observation):
+            if self.locked is None and seen is None and reason in (WAITING_IMAGE, STALE_IMAGE):
+                self.waiting_image = True
+                return
             self.reset(reason)
             return
         if self.high_water and seen.session == self.high_water.session and seen.stamp <= self.high_water.stamp:
             if seen.stamp < self.high_water.stamp or seen.identity != self.high_water.identity:
                 self.reset('カメラ判定の順序が不正です')
             return
+        if self.high_water and seen.session != self.high_water.session:
+            self.totals.clear()
         self.high_water = seen
         if self.locked is not None and seen.identity != self.locked:
             self.stop('対象が変わりました')
             return
         previous = self.current
-        interrupted = previous is None or previous.identity != seen.identity or seen.stamp - previous.stamp > MAX_GAP
+        gap = MAX_GAP if self.locked is not None else ACQUISITION_GAP
+        interrupted = previous is None or previous.identity != seen.identity or seen.stamp - previous.stamp > gap
         if interrupted and self.locked is not None:
             self.stop('顔向きの連続確認が途切れました')
             return
-        if interrupted:
-            self.since = seen.stamp
+        if not interrupted:
+            elapsed = seen.stamp - previous.stamp
+            if self.waiting_image:
+                elapsed = min(elapsed, MAX_AGE)
+            self.totals[seen.person] = self.totals.get(seen.person, 0.) + elapsed
+        self.waiting_image = False
         self.current = seen
         self.reason = reason
 
+    def ready(self, now):
+        return (not self.ended and not self.waiting_image and self.current is not None
+                and -.1 <= now - self.current.stamp <= MAX_AGE and self.seconds >= HOLD_SECONDS)
+
     def lock(self, now):
         self.expire(now)
-        if self.ended or self.current is None or self.seconds < HOLD_SECONDS:
+        if not self.ready(now):
             return False
         self.locked = self.current.identity
         return True

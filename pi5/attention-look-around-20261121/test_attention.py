@@ -57,12 +57,15 @@ class GateTests(unittest.TestCase):
         row['people'] += metadata(105.25, 'P02')['people']
         self.gate.feed(*observation(row, 105.25), 105.25)
         self.feed(105.50)
-        self.assertEqual(self.gate.seconds, 0.)
+        self.assertEqual(self.gate.seconds, 4.75)
+        self.assertFalse(self.gate.lock(105.50))
+        self.feed(105.75)
+        self.assertTrue(self.gate.lock(105.75))
 
     def test_gap_replay_and_reconnect(self):
         self.sequence(frames=20)
-        self.feed(105.75)
-        self.assertEqual(self.gate.seconds, 0.)
+        self.feed(106.5)
+        self.assertEqual(self.gate.seconds, 4.75)
         self.feed(105.50)
         self.assertIsNone(self.gate.current)
         self.sequence(start=106)
@@ -70,6 +73,15 @@ class GateTests(unittest.TestCase):
         self.assertEqual(self.gate.seconds, 0.)
 
     def test_after_lock_loss_ends_trial(self):
+        self.sequence()
+        self.gate.feed(None, '新しいカメラ画像を待っています', 105.6)
+        self.assertFalse(self.gate.lock(105.6))
+        self.feed(106.2)
+        self.assertTrue(self.gate.lock(106.2))
+        self.gate.expire(106.8)
+        self.assertTrue(self.gate.ended)
+
+    def test_after_lock_stale_frame_ends_trial(self):
         self.sequence()
         self.assertTrue(self.gate.lock(105.))
         self.gate.expire(105.6)
@@ -94,6 +106,7 @@ class SimulatedLegacy:
         return self.now
 
     def preview(self, request, response):
+        assert self.body_box == self.target.body_box
         response.success = self.allow_range
         response.message = 'distance unavailable'
         if response.success:

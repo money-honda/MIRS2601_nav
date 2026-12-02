@@ -176,7 +176,7 @@ def controller_class(legacy, trigger, *, search_only=False):
             elif self.attention.locked:
                 line = self.message
             elif self.attention.current and self.attention.seconds < HOLD_SECONDS:
-                line = f'顔向きを確認中 {self.attention.seconds:.1f} / 5.0秒'
+                line = f'顔向きの合計 {self.attention.seconds:.1f} / 5.0秒'
             elif handled_search:
                 line = self.message
             else:
@@ -192,7 +192,7 @@ def controller_class(legacy, trigger, *, search_only=False):
                     if not result.success:
                         self.finish('error', result.message)
                 return
-            if self.attention.seconds < HOLD_SECONDS or now - self.last_preview < .25:
+            if not self.attention.ready(now) or now - self.last_preview < .25:
                 return
             self.last_preview = now
             current = self.attention.current
@@ -200,6 +200,7 @@ def controller_class(legacy, trigger, *, search_only=False):
             self.target = SimpleNamespace(source='attention:' + current.session, person_id=current.person,
                                           stamp=current.stamp, bbox=(x, y, width, height),
                                           body_box=[x, y, x + width, y + height])
+            self.body_box = self.target.body_box
             result = super().preview(trigger.Request(), trigger.Response())
             if not result.success:
                 self.attention.reason = '5秒確認済み・距離確認待ち: ' + result.message

@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 set -eo pipefail
+case "${1-}" in
+    '') trial_args=(--search-only) ;;
+    --approach) trial_args=() ;;
+    *) exit 2 ;;
+esac
 
 root=/home/mirs2601/mirs260x_migration
 trial=/home/mirs2601/attention-look-around-20261121/run.py
@@ -119,4 +124,4 @@ if [[ -f "$enabled" ]]; then
     bash tools/mirs-command.sh reload-motion
 fi
 
-python3 "$trial" --drive --search-only
+python3 "$trial" --drive "${trial_args[@]}"

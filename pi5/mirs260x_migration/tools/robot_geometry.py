@@ -11,6 +11,9 @@ from robot_shape_settings import SETTINGS as SHAPE_SETTINGS,load_settings
 
 @dataclass(frozen=True)
 class RobotGeometry:
+    EDGE_STOP_CLEARANCE_M = .30
+    UNCERTAIN_OBJECT_MIN_RADIUS_M = .60
+
     shape: str = 'cylinder'
     width: float = .75
     length: float = .75
@@ -46,13 +49,9 @@ class RobotGeometry:
         return distance <= self.other_limit or math.isclose(distance, self.other_limit, rel_tol=0., abs_tol=1e-12)
 
 
-EDGE_STOP_CLEARANCE_M = .30
-UNCERTAIN_OBJECT_MIN_RADIUS_M = .60
-
-
 def obstacle_stop_radius(body_radius):
     # All returns may represent moving objects. Use the stricter of the two limits.
-    return max(body_radius + EDGE_STOP_CLEARANCE_M, UNCERTAIN_OBJECT_MIN_RADIUS_M)
+    return max(body_radius + RobotGeometry.EDGE_STOP_CLEARANCE_M, RobotGeometry.UNCERTAIN_OBJECT_MIN_RADIUS_M)
 
 
 body_radius = SHAPE_SETTINGS.robot_radius_m
