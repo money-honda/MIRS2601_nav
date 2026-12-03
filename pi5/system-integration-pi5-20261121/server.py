@@ -141,7 +141,8 @@ class SessionStore:
 
 ASSETS = {
     **{f'/games/{name}': (f'content/{name}_mirs_ver1.html', 'text/html; charset=utf-8')
-       for name in ('Reversi', 'Morio', 'Tetrinu')},
+       for name in ('Reversi', 'Tetrinu')},
+    '/games/Morio': ('content/Morio_mirs_ver1.1.html', 'text/html; charset=utf-8'),
     '/': ('web/index.html', 'text/html; charset=utf-8'),
     '/app.js': ('web/app.js', 'text/javascript; charset=utf-8'),
     '/app.css': ('web/app.css', 'text/css; charset=utf-8'),
