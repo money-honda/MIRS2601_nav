@@ -140,6 +140,8 @@ class SessionStore:
 
 
 ASSETS = {
+    **{f'/games/{name}': (f'content/{name}_mirs_ver1.html', 'text/html; charset=utf-8')
+       for name in ('Reversi', 'Morio', 'Tetrinu')},
     '/': ('web/index.html', 'text/html; charset=utf-8'),
     '/app.js': ('web/app.js', 'text/javascript; charset=utf-8'),
     '/app.css': ('web/app.css', 'text/css; charset=utf-8'),
@@ -201,13 +203,13 @@ class Handler(BaseHTTPRequestHandler):
         except FileNotFoundError:
             return self.reply(404, {'error': '未登録'})
         csp = None
-        if path in ('/ui3', '/game'):
+        if path in ('/ui3', '/game') or path.startswith('/games/'):
             connect = "'self' data: blob:" if path == '/ui3' else "data: blob:"
             csp = ("default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; "
                    f"connect-src {connect}; img-src 'self' data: blob:; style-src 'unsafe-inline'; "
                    "media-src 'self' data: blob:; font-src 'self' data: blob:; worker-src blob:; "
                    "frame-ancestors 'self'; form-action 'none'; base-uri 'none'")
-            if path == '/game':
+            if path != '/ui3':
                 # The parent embeds the game with an opaque origin and Gamepad permission.
                 csp = csp.replace("script-src 'self' ", "script-src ").replace("img-src 'self' ", "img-src ")
                 csp = csp.replace("media-src 'self' ", "media-src ").replace("font-src 'self' ", "font-src ")
