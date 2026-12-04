@@ -12,6 +12,7 @@ import time
 from urllib.request import ProxyHandler, build_opener
 
 from attention import Attention, LookAround, observation
+from stress_node import check_url, opener
 
 
 DEFAULT_ROOT = Path('/home/mirs2601/mirs260x_migration')
@@ -85,6 +86,8 @@ def stress_node(args):
         return
     params = dict(url=args.stress_url, camera_port=args.camera_port,
                   window_sec=args.stress_seconds, threshold=args.stress_threshold)
+    if args.stress_ca:
+        params['ca_file'] = args.stress_ca.resolve()
     command = [sys.executable, str(Path(__file__).with_name('stress_node.py')), '--ros-args']
     for name, value in params.items():
         command += ['-p', f'{name}:={value}']
@@ -169,7 +172,14 @@ def main():
     cli.add_argument('--stress-url', help='ストレス評価サーバーのURL。指定すると高ストレス判定後にだけ接近する')
     cli.add_argument('--stress-seconds', type=float, default=20., help='1回の判定で平均する秒数')
     cli.add_argument('--stress-threshold', type=float, default=66., help='接近する平均ストレス値(0～100)')
+    cli.add_argument('--stress-ca', type=Path, help='自己署名のサーバー証明書(cert.pem)')
     args = cli.parse_args()
+    if args.stress_url:
+        try:
+            check_url(args.stress_url)
+            opener(args.stress_ca or '')
+        except (OSError, ValueError) as exc:
+            cli.error(str(exc))
     if not (5 <= args.stress_seconds <= 600 and 0 <= args.stress_threshold <= 100):
         cli.error('--stress-seconds は5～600、--stress-threshold は0～100を指定してください')
     if not 1024 <= args.camera_port <= 65535:

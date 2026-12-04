@@ -8,7 +8,7 @@ from unittest.mock import patch
 from attention import Attention, LookAround, observation
 from ros_trial import controller_class
 from camera_entry import face_jpeg
-from stress_node import StressWindow
+from stress_node import StressWindow, check_url
 import cv2
 import numpy
 
@@ -320,6 +320,13 @@ class StressTests(unittest.TestCase):
         self.assertIsNone(window.feed(('cam', 'b'), 130., 90))  # person change restarts
         low = [window.feed(('cam', 'b'), 131. + i, 10) for i in range(10)][-1]
         self.assertFalse(low['high'])
+
+    def test_clear_text_url_is_refused(self):
+        for url in ('https://192.168.1.5:8000/', 'http://127.0.0.1:8800/'):
+            self.assertEqual(check_url(url), url)
+        for url in ('http://192.168.1.5:8000/', 'ftp://x/', 'auto'):
+            with self.assertRaises(ValueError):
+                check_url(url)
 
     def test_face_crop_is_fixed_size_and_under_limit(self):
         noise = numpy.random.randint(0, 256, (720, 1280, 3), numpy.uint8)

@@ -44,23 +44,39 @@ python3 /home/mirs2601/attention-look-around-20261121/run.py --drive
 
 流れは、人探しの旋回 → 人物を確認して停止 → 顔の周辺画像を評価サーバーへ送り続ける → 一定時間の平均がしきい値以上なら接近(5秒の顔向き確認とLiDARの条件も必要)。しきい値未満なら停止したまま次の区間を測る。サーバーと通信できない場合は接近しない。
 
-送る画像は元の撮影フレームから顔を中心に切り出した720×720のJPEGで、1MB以下。画像は評価サーバーへ送られるため、対象者の同意を得てから使う。
+送る画像は元の撮影フレームから顔を中心に切り出した720×720のJPEG(品質95、1MB以下)。画像とトークンはHTTPSで暗号化して送る。画像は評価サーバーに渡るため、対象者の同意を得てから使う。
 
-評価サーバー(PCやJetson)は [MIRS2601_mental-detect](https://github.com/maki235719/MIRS2601_mental-detect) を取得して起動する。
+### 証明書の準備(評価サーバー側で1回)
+
+`<サーバーIP>` はPi 5から接続するアドレスに置き換える。アドレスが変わった場合は作り直す。
 
 ```bash
-STRESS_TOKEN=<共有トークン> PORT=8000 python stress_server.py
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout key.pem -out cert.pem \
+  -subj "/CN=mirs-stress" -addext "subjectAltName=IP:<サーバーIP>"
+```
+
+`cert.pem` だけをPi 5へコピーする。`key.pem` はサーバーに置いたままにし、Gitに追加しない。
+
+### 起動
+
+評価サーバー(PCやJetson)は [MIRS2601_mental-detect](https://github.com/maki235719/MIRS2601_mental-detect) を取得し、このフォルダーの `stress_server_tls.py` から起動する。
+
+```bash
+STRESS_CERT=cert.pem STRESS_KEY=key.pem STRESS_TOKEN=<共有トークン> PORT=8000 \
+  python stress_server_tls.py <MIRS2601_mental-detectのフォルダー>
 ```
 
 Pi 5では上記のROS 2環境を読み込み、同じトークンを設定する。`--drive` を外すと走行せずに判定だけを確認できる。
 
 ```bash
 export STRESS_TOKEN=<共有トークン>
-python3 run.py --stress-url http://<サーバーIP>:8000/                # 判定の確認
-python3 run.py --drive --stress-url http://<サーバーIP>:8000/        # 実走行
+python3 run.py --stress-url https://<サーバーIP>:8000/ --stress-ca cert.pem          # 判定の確認
+python3 run.py --drive --stress-url https://<サーバーIP>:8000/ --stress-ca cert.pem  # 実走行
 ros2 topic echo /stress/result
 ```
 
+SSHのポート転送で暗号化する場合は、通常の `stress_server.py` を使い、`--stress-url http://127.0.0.1:<転送ポート>/` を指定する。それ以外の `http://` は受け付けない。
+
 `--stress-seconds`(既定20秒)と `--stress-threshold`(既定66)で調整する。サーバーは新しい人の平常値を60サンプル学習してからスコアを返すため、最初の判定には学習時間が加わる。スコアはその人の平常値からの変化を表すので、しきい値は実測して決める。
 
-ノードだけを起動する場合は `python3 stress_node.py --ros-args -p url:=http://<サーバーIP>:8000/`(顔画像の配信にはこのフォルダーの `camera_entry.py` で起動したカメラが必要)。
+ノードだけを起動する場合は `python3 stress_node.py --ros-args -p url:=https://<サーバーIP>:8000/ -p ca_file:=cert.pem`(顔画像の配信にはこのフォルダーの `camera_entry.py` で起動したカメラが必要)。

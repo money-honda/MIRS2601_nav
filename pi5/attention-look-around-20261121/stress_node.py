@@ -2,14 +2,17 @@
 
 Server: https://github.com/maki235719/MIRS2601_mental-detect (stress_server.py)
 publish: /stress/result  std_msgs/String  JSON {session, person, stamp, mean, samples, high}
-parameters: url, camera_port, window_sec, threshold, min_samples   env: STRESS_TOKEN
+parameters: url, ca_file, camera_port, window_sec, threshold, min_samples   env: STRESS_TOKEN
+url must be https:// (see stress_server_tls.py), or http://127.0.0.1 through an SSH tunnel.
 """
 import json
 import math
 import os
+import ssl
 import threading
 import uuid
-from urllib.request import ProxyHandler, Request, build_opener
+from urllib.parse import urlsplit
+from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener
 
 HTTP = build_opener(ProxyHandler({}))
 MAX_GAP = 3.0  # seconds without a sent frame restarts the window
@@ -46,7 +49,23 @@ class StressWindow:
                     mean=round(mean, 1), samples=count, high=mean >= self.threshold)
 
 
-def send(camera_port, url, token, run_id, last_stamp):
+def check_url(url):
+    """Face images and the token must not cross the network in clear text."""
+    parts = urlsplit(url)
+    if parts.scheme == 'https' and parts.hostname:
+        return url
+    if parts.scheme == 'http' and parts.hostname in ('127.0.0.1', 'localhost'):
+        return url
+    raise ValueError('評価サーバーのURLは https:// (SSH転送を使う場合は http://127.0.0.1) にしてください')
+
+
+def opener(ca_file=''):
+    """Verifies the server certificate; ca_file trusts a self-signed one."""
+    context = ssl.create_default_context(cafile=ca_file or None)
+    return build_opener(ProxyHandler({}), HTTPSHandler(context=context))
+
+
+def send(camera_port, url, token, run_id, last_stamp, server=HTTP):
     """Fetch a new face crop and post it. Returns (identity, stamp, score) or None."""
     with HTTP.open(f'http://127.0.0.1:{camera_port}/face.jpg', timeout=1) as response:
         stamp = float(response.headers['X-Stamp'])
@@ -57,7 +76,7 @@ def send(camera_port, url, token, run_id, last_stamp):
     headers = {'Content-Type': 'image/jpeg', 'X-Timestamp': repr(stamp), 'X-Session-ID': run_id}
     if token:
         headers['X-Token'] = token
-    with HTTP.open(Request(url, jpeg, headers), timeout=15) as response:
+    with server.open(Request(url, jpeg, headers), timeout=15) as response:
         result = json.loads(response.read(8192))
     return (session, person), stamp, result.get('score')
 
@@ -70,7 +89,8 @@ def main():
     rclpy.init()
     node = Node('stress_eval')
     get = lambda name, default: node.declare_parameter(name, default).value
-    url = get('url', 'http://127.0.0.1:8000/')
+    url = check_url(get('url', 'http://127.0.0.1:8000/'))
+    server = opener(get('ca_file', ''))
     port = get('camera_port', 8786)
     window = StressWindow(get('window_sec', 20.0), get('threshold', 66.0), get('min_samples', 8))
     publisher = node.create_publisher(String, '/stress/result', 10)
@@ -80,7 +100,7 @@ def main():
         run_id, token, last = uuid.uuid4().hex, os.environ.get('STRESS_TOKEN'), None
         while not stop.is_set():
             try:
-                sent = send(port, url, token, run_id, last)
+                sent = send(port, url, token, run_id, last, server)
                 if sent is not None:
                     identity, last, score = sent
                     node.get_logger().info(f'score={score} 採取済み={len(window.scores)}', throttle_duration_sec=2.0)
