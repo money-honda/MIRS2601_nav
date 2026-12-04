@@ -1,0 +1,74 @@
+# Pi 5 の音声を Pi 4 から鳴らすセットアップ
+
+音が出るのは Pi 4 だけなので、Pi 5 の音声を LAN ケーブル経由で Pi 4 へ送る。
+
+```text
+Pi 5(192.168.50.5) ── LAN ケーブル(直結) ──> Pi 4(192.168.50.4) ──> スピーカー
+```
+
+| 実機 | 使うディレクトリ |
+| --- | --- |
+| Pi 4(鳴らす側) | `pi4/audio-forward/` |
+| Pi 5(送る側) | `pi5/audio-forward/` |
+
+音関係の操作は `make sound <コマンド>` の形で実行する。使えるコマンドは `deps` `net` `install` `test`(Pi 5 のみ) `status` `uninstall`。
+
+`make` は各 Pi で、音を使うユーザーのまま実行する(`sudo make` にしない。管理者権限が必要な箇所はパスワードを聞かれる)。
+
+## 1. ファイルとパッケージの準備
+
+Pi がインターネットにつながる状態で行う。
+
+1. 上の表のディレクトリを、それぞれの Pi に USB メモリや `scp -r` でコピーする。自動起動はコピー先のファイルを参照するので、設定後は移動しない。
+2. 両方の Pi で、コピーしたディレクトリに移動して実行する。
+
+```bash
+sudo apt install -y make
+make sound deps
+```
+
+## 2. LAN ケーブルでつないで IP を設定する
+
+Pi 4 と Pi 5 の LAN ポートをケーブルで直接つなぐ。すでに有線 LAN で IP が設定されている場合はこの手順を飛ばし、手順 3 以降の `make sound` のコマンドに `PI4_IP=Pi4の実際のIP` を付ける。
+
+インターフェース名は `ip link` で確認する。`eth0` でない場合は `make sound net IFACE=名前`。
+
+```bash
+make sound net            # Pi 4 と Pi 5 の両方で実行
+ping 192.168.50.4   # Pi 5 で実行し、応答があることを確認
+```
+
+`make sound net` は有線 LAN を固定 IP にする。そのポートを SSH やインターネット接続に使っている場合は切れるので、Pi の画面とキーボードで操作する。`nmcli` がない環境では netplan で同じ IP を設定する。
+
+## 3. 音声の転送を設定する
+
+```bash
+# Pi 4(先に実行)
+make sound install
+
+# Pi 5
+make sound install
+make sound test           # 数秒待ってから。Pi 4 から "Front Center" と聞こえれば成功
+```
+
+以後は起動すると自動でつながる。ケーブルを抜き差ししても数秒で復帰する。
+
+## うまくいかないとき
+
+| 症状 | 確認すること |
+| --- | --- |
+| `mirs_pi4 がありません` | Pi 5 から `ping 192.168.50.4` が通るか。Pi 4 で `make sound status` が動作中か。`ufw` が有効なら 4713/tcp を許可する |
+| テストは成功扱いなのに無音 | Pi 4 で `paplay /usr/share/sounds/alsa/Front_Center.wav` が鳴るか。鳴らなければ `pactl list short sinks` でスピーカー名を調べ、`pactl set-default-sink 名前` |
+| ブラウザーだけ無音 | Pi 5 の Chromium を再起動する |
+
+## 解除
+
+両方の Pi で実行する。固定 IP も消す場合は続けて `sudo nmcli con delete mirs-lan`。
+
+```bash
+make sound uninstall
+```
+
+## 注意
+
+Pi 4 は指定した LAN 側の IP で、認証なしに音声を受け付ける。直結ケーブルでの使用を前提とし、共有 LAN につなぐ場合は認証を追加する。
