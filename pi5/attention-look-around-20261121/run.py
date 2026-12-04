@@ -77,6 +77,29 @@ def camera(args):
                 child.wait(timeout=5)
 
 
+@contextmanager
+def stress_node(args):
+    """Run the stress evaluation ROS 2 node alongside the camera when requested."""
+    if not args.stress_url or args.search_only:
+        yield
+        return
+    params = dict(url=args.stress_url, camera_port=args.camera_port,
+                  window_sec=args.stress_seconds, threshold=args.stress_threshold)
+    command = [sys.executable, str(Path(__file__).with_name('stress_node.py')), '--ros-args']
+    for name, value in params.items():
+        command += ['-p', f'{name}:={value}']
+    child = subprocess.Popen(command, stdin=subprocess.DEVNULL, start_new_session=True)
+    try:
+        yield
+    finally:
+        if child.poll() is None:
+            child.send_signal(signal.SIGINT)
+            try:
+                child.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                child.kill()
+
+
 def observe(args, child, angles):
     gate = Attention()
     last = None
@@ -143,7 +166,12 @@ def main():
     cli.add_argument('--search-only', action='store_true', help='--demo または --drive で探索旋回だけを試す')
     cli.add_argument('--root', type=Path, default=DEFAULT_ROOT, help='既存のROS2作業フォルダー')
     cli.add_argument('--camera-port', type=int, default=8786)
+    cli.add_argument('--stress-url', help='ストレス評価サーバーのURL。指定すると高ストレス判定後にだけ接近する')
+    cli.add_argument('--stress-seconds', type=float, default=20., help='1回の判定で平均する秒数')
+    cli.add_argument('--stress-threshold', type=float, default=66., help='接近する平均ストレス値(0～100)')
     args = cli.parse_args()
+    if not (5 <= args.stress_seconds <= 600 and 0 <= args.stress_threshold <= 100):
+        cli.error('--stress-seconds は5～600、--stress-threshold は0～100を指定してください')
     if not 1024 <= args.camera_port <= 65535:
         cli.error('カメラ用ポートは1024～65535を指定してください')
     if args.search_only and not (args.demo or args.drive):
@@ -156,8 +184,12 @@ def main():
         from ros_trial import drive
         return drive(args, camera, angles)
     print('確認モード。カメラで人を探します。', flush=True)
-    with camera(args) as child:
-        observe(args, child, angles)
+    with camera(args) as child, stress_node(args):
+        if args.stress_url:
+            print('確認モード。走行せずにストレス判定を続けます。Ctrl+Cで終了します。', flush=True)
+            child.wait()
+        else:
+            observe(args, child, angles)
 
 
 if __name__ == '__main__':

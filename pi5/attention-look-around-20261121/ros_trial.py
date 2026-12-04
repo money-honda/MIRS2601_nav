@@ -1,4 +1,5 @@
 """Use the existing LiDAR controller and stop guard after attention qualifies."""
+import json
 import math
 from queue import Empty, Full, Queue
 import sys
@@ -9,7 +10,11 @@ from types import SimpleNamespace
 from attention import Attention, HOLD_SECONDS, MAX_AGE, LookAround, Observation
 
 
-def controller_class(legacy, trigger, *, search_only=False):
+VERDICT_AGE = 10.
+PERSON_HOLD = 3.
+
+
+def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
     class Controller(legacy.GazeApproach):
         def __init__(self, config, settings, packets, overflow):
             self.attention = Attention()
@@ -19,7 +24,26 @@ def controller_class(legacy, trigger, *, search_only=False):
             self.overflow = overflow
             self.last_preview = 0.
             self.last_line = ''
+            self.verdict = None
+            self.person_seen = -math.inf
             super().__init__(config, settings, enable_motion=True, obstacle_stop=True)
+            if stress_type is not None:
+                self.create_subscription(stress_type, '/stress/result', self.on_stress, 10)
+
+        def on_stress(self, message):
+            try:
+                value = json.loads(message.data)
+                self.verdict = ((value['session'], value['person']), float(value['stamp']), value['high'] is True)
+            except (ValueError, TypeError, KeyError):
+                self.verdict = None
+
+        def stress_passed(self, now):
+            if stress_type is None:
+                return True
+            if self.verdict is None:
+                return False
+            identity, stamp, high = self.verdict
+            return high and identity == self.attention.current.identity and -.1 <= now - stamp <= VERDICT_AGE
 
         def on_target(self, _message):
             # The local camera reader is the sole source for this trial.
@@ -93,7 +117,9 @@ def controller_class(legacy, trigger, *, search_only=False):
                 super().control()
                 self.searching = self.publisher is not None
                 return True
-            if (self.attention.ended or self.attention.locked or self.armed
+            # During evaluation a short detection dropout must not turn the robot away.
+            holding = stress_type is not None and self.clock() - self.person_seen < PERSON_HOLD
+            if (self.attention.ended or self.attention.locked or self.armed or holding
                     or not self.look.ready(self.clock())):
                 if not self.searching:
                     return False
@@ -154,6 +180,8 @@ def controller_class(legacy, trigger, *, search_only=False):
                 except Empty:
                     break
                 self.look.feed(seen)
+                if isinstance(seen, Observation):
+                    self.person_seen = seen.stamp
                 if search_only and isinstance(seen, Observation) and -.1 <= now - seen.stamp <= MAX_AGE:
                     self.finish('search_complete', '人物を確認したため探索を終了しました')
                     break
@@ -194,6 +222,9 @@ def controller_class(legacy, trigger, *, search_only=False):
                 return
             if not self.attention.ready(now) or now - self.last_preview < .25:
                 return
+            if not self.stress_passed(now):
+                self.attention.reason = '5秒確認済み・ストレス評価がしきい値以上になるのを待っています'
+                return
             self.last_preview = now
             current = self.attention.current
             x, y, width, height = current.scaled_box(self.config.image_width, self.config.image_height)
@@ -215,7 +246,7 @@ def controller_class(legacy, trigger, *, search_only=False):
 
 def drive(args, camera, angles):
     import fcntl
-    from run import read_status
+    from run import read_status, stress_node
 
     root = args.root
     sys.path[:0] = [str(root/'updates/gaze-approach-test-20261113'), str(root/'tools')]
@@ -241,12 +272,16 @@ def drive(args, camera, angles):
             print('実機試験: 人物探索の旋回', flush=True)
         else:
             print(f'走行を許可した試験・外縁からの停止判定 {center_distance - shape.robot_radius_m:.2f}m', flush=True)
-        with camera(args) as child:
+        stress_type = None
+        if args.stress_url and not args.search_only:
+            from std_msgs.msg import String as stress_type
+        with camera(args) as child, stress_node(args):
             run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,
-                     search_only=args.search_only)
+                     search_only=args.search_only, stress_type=stress_type)
 
 
-def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False):
+def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False,
+             stress_type=None):
     packets = Queue(maxsize=32)
     stop = threading.Event()
     overflow = threading.Event()
@@ -274,7 +309,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
     node = None
     worker = threading.Thread(target=poll_camera, daemon=True)
     try:
-        controller = controller_class(legacy, trigger, search_only=search_only)
+        controller = controller_class(legacy, trigger, search_only=search_only, stress_type=stress_type)
         node = controller(config, settings, packets, overflow)
         worker.start()
         while base.rclpy.ok():

@@ -1,3 +1,4 @@
+import json
 import unittest
 from queue import Queue
 from threading import Event
@@ -6,6 +7,10 @@ from unittest.mock import patch
 
 from attention import Attention, LookAround, observation
 from ros_trial import controller_class
+from camera_entry import face_jpeg
+from stress_node import StressWindow
+import cv2
+import numpy
 
 
 def metadata(stamp, person='P01', session='camera'):
@@ -301,6 +306,53 @@ class SearchTests(unittest.TestCase):
             self.assertTrue(node.attention.ended)
             advance.assert_not_called()
         self.assertNotIn('forward', node.moves)
+
+
+class StressTests(unittest.TestCase):
+    def test_window_mean_restart_and_baseline(self):
+        window = StressWindow(10., 66., 8)
+        self.assertIsNone(window.feed(('cam', 'a'), 100., None))
+        results = [window.feed(('cam', 'a'), 101. + i, 80) for i in range(11)]
+        self.assertEqual(results[:10], [None] * 10)
+        self.assertEqual((results[10]['mean'], results[10]['high']), (80, True))
+        for i in range(10):
+            window.feed(('cam', 'a'), 120. + i, 90)
+        self.assertIsNone(window.feed(('cam', 'b'), 130., 90))  # person change restarts
+        low = [window.feed(('cam', 'b'), 131. + i, 10) for i in range(10)][-1]
+        self.assertFalse(low['high'])
+
+    def test_face_crop_is_fixed_size_and_under_limit(self):
+        noise = numpy.random.randint(0, 256, (720, 1280, 3), numpy.uint8)
+        for box in ((0, 0, 80, 90), (1200, 640, 80, 80), (300, 0, 700, 700)):
+            data = face_jpeg(noise, box)
+            self.assertLessEqual(len(data), 1_000_000)
+            self.assertEqual(cv2.imdecode(numpy.frombuffer(data, numpy.uint8), 1).shape, (720, 720, 3))
+
+    def test_approach_waits_for_high_stress_of_same_person(self):
+        class Legacy(SimulatedLegacy):
+            def create_subscription(self, *_args):
+                pass
+        factory = controller_class(NS(GazeApproach=Legacy), NS(Request=NS, Response=NS), stress_type=object)
+        node = factory(NS(image_width=1280, image_height=720), None, Queue(), Event())
+        node.allow_range = True
+
+        def run(first, count):
+            for i in range(count):
+                node.now = first + i * .25
+                node.packets.put(observation(metadata(node.now), node.now))
+                node.control()
+
+        def verdict(person, high):
+            node.on_stress(NS(data=json.dumps(dict(session='camera', person=person, stamp=node.now, high=high))))
+
+        run(100., 25)
+        for person, high in (('P01', False), ('P02', True)):
+            verdict(person, high)
+            run(node.now + .25, 2)
+            self.assertEqual(node.moves, [])
+        verdict('P01', True)
+        run(node.now + .25, 2)
+        self.assertEqual(node.moves, ['forward'])
 
 
 if __name__ == '__main__':

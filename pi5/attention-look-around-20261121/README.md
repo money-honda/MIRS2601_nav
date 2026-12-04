@@ -39,3 +39,28 @@ python3 /home/mirs2601/attention-look-around-20261121/run.py --drive
 接近中に顔をそらす・映像が途切れる・人物または反射を見失う・障害物判定になると、その試行を停止する。到着・中止後に再度試す場合はプログラムを起動し直す。`Ctrl+C` でも終了できる。
 
 模擬試験では5秒判定、古い画像の排除、対象切替と中断、LiDAR条件が成立するまでの待機、中断後の再発進防止を確認した。実機のUSBカメラ、LiDAR、ESP32を用いた走行は別途検証する。
+
+## ストレス評価をしてから接近する
+
+流れは、人探しの旋回 → 人物を確認して停止 → 顔の周辺画像を評価サーバーへ送り続ける → 一定時間の平均がしきい値以上なら接近(5秒の顔向き確認とLiDARの条件も必要)。しきい値未満なら停止したまま次の区間を測る。サーバーと通信できない場合は接近しない。
+
+送る画像は元の撮影フレームから顔を中心に切り出した720×720のJPEGで、1MB以下。画像は評価サーバーへ送られるため、対象者の同意を得てから使う。
+
+評価サーバー(PCやJetson)は [MIRS2601_mental-detect](https://github.com/maki235719/MIRS2601_mental-detect) を取得して起動する。
+
+```bash
+STRESS_TOKEN=<共有トークン> PORT=8000 python stress_server.py
+```
+
+Pi 5では上記のROS 2環境を読み込み、同じトークンを設定する。`--drive` を外すと走行せずに判定だけを確認できる。
+
+```bash
+export STRESS_TOKEN=<共有トークン>
+python3 run.py --stress-url http://<サーバーIP>:8000/                # 判定の確認
+python3 run.py --drive --stress-url http://<サーバーIP>:8000/        # 実走行
+ros2 topic echo /stress/result
+```
+
+`--stress-seconds`(既定20秒)と `--stress-threshold`(既定66)で調整する。サーバーは新しい人の平常値を60サンプル学習してからスコアを返すため、最初の判定には学習時間が加わる。スコアはその人の平常値からの変化を表すので、しきい値は実測して決める。
+
+ノードだけを起動する場合は `python3 stress_node.py --ros-args -p url:=http://<サーバーIP>:8000/`(顔画像の配信にはこのフォルダーの `camera_entry.py` で起動したカメラが必要)。
