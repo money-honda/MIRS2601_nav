@@ -50,7 +50,7 @@ make sound install
 
 # Pi 5
 make sound install
-make sound test           # 数秒待ってから。Pi 4 から "Front Center" と聞こえれば成功
+make sound test           # 数秒待ってから。Pi 4 から完了音(チャイム)が鳴れば成功
 ```
 
 以後は起動すると自動でつながる。ケーブルを抜き差ししても数秒で復帰する。
@@ -60,7 +60,7 @@ make sound test           # 数秒待ってから。Pi 4 から "Front Center" �
 | 症状 | 確認すること |
 | --- | --- |
 | `mirs_pi4 がありません` | Pi 5 から `ping 192.168.50.4` が通るか。Pi 4 で `make sound status` が動作中か。`ufw` が有効なら 4713/tcp を許可する |
-| テストは成功扱いなのに無音 | Pi 4 で `paplay /usr/share/sounds/alsa/Front_Center.wav` が鳴るか。鳴らなければ `pactl list short sinks` でスピーカー名を調べ、`pactl set-default-sink 名前` |
+| テストは成功扱いなのに無音 | Pi 4 で `paplay /usr/share/sounds/freedesktop/stereo/complete.oga` が鳴るか。鳴らなければ `pactl list short sinks` でスピーカー名を調べ、`pactl set-default-sink 名前` |
 | ブラウザーだけ無音 | Pi 5 の Chromium を再起動する |
 
 ## 解除

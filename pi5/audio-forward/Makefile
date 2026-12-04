@@ -16,7 +16,7 @@ else
 endif
 
 deps:
-	sudo apt install -y pipewire-pulse pulseaudio-utils alsa-utils
+	sudo apt install -y pipewire-pulse pulseaudio-utils alsa-utils sound-theme-freedesktop
 
 net:
 	-sudo nmcli con delete mirs-lan

@@ -2,7 +2,7 @@
 # Pi 5 側: Pi 5 の音声を LAN ケーブル経由で Pi 4 へ送る。先に Pi 4 側を設定する。
 #
 # 音を出すユーザー(sudo なし)で実行:  bash pi5_audio.sh install
-#                                      bash pi5_audio.sh test    # Pi 4 から声が出れば成功
+#                                      bash pi5_audio.sh test    # Pi 4 から音が出れば成功
 # Pi 4 の IP が違う場合:              PI4_IP=x.x.x.x bash pi5_audio.sh install
 # 解除:  systemctl --user disable --now mirs-audio  (その後再起動)
 
@@ -52,7 +52,7 @@ EOF
     ;;
 test)
     pactl list short sinks | grep -w "$SINK" || { echo "$SINK がありません。LAN と Pi 4 側を確認: ping $PI4_IP"; exit 1; }
-    paplay -d "$SINK" /usr/share/sounds/alsa/Front_Center.wav
+    paplay -d "$SINK" /usr/share/sounds/freedesktop/stereo/complete.oga
     ;;
 *)
     echo "使い方: bash pi5_audio.sh install または test"

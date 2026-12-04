@@ -22,7 +22,7 @@ HTTP = build_opener(ProxyHandler({}))
 def startup_sound():
     """Play on the Pi 4 speaker through the LAN sink (SETUP.README.md). Never blocks the trial."""
     try:
-        subprocess.Popen(['paplay', '-d', 'mirs_pi4', '/usr/share/sounds/alsa/Front_Center.wav'],
+        subprocess.Popen(['paplay', '-d', 'mirs_pi4', '/usr/share/sounds/freedesktop/stereo/complete.oga'],
                          stdin=subprocess.DEVNULL)
     except OSError as exc:
         print(f'起動音を鳴らせません: {exc}', flush=True)
