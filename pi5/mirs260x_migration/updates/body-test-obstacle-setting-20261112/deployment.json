@@ -1,0 +1,23 @@
+{
+  "applied": [
+    "controller.py",
+    "run_test.py",
+    "test_policy.py",
+    "test_obstacle_setting.py",
+    "test_ros_body.py",
+    "README.md"
+  ],
+  "backup": "/home/mirs2601/mirs260x_migration/backups/body-test-before-obstacle-switch-20261112-173543.zip",
+  "simulation": {
+    "obstacle_on_stops_off_continues": true,
+    "body_without_face_and_without_continuing_body_confirmation": true,
+    "arrived_at_1m": true,
+    "start_refreshes_cached_range_without_relaxing_freshness": true,
+    "lidar_target_loss_stopped": true,
+    "supervisor_loss_stopped": true,
+    "passed": true
+  },
+  "default": "on",
+  "motion_started": false,
+  "zero_verified": true
+}

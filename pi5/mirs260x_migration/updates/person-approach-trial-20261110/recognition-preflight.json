@@ -1,0 +1,10 @@
+{
+  "camera_state": "live",
+  "person_count": 0,
+  "detection_age_s": 0.6090706289996888,
+  "selected": null,
+  "face_quality_reasons": [],
+  "motion_started": false,
+  "approach_mode": "preview_only",
+  "pending": "User adjusting frontal face and shoulders framing; no image or face-feature files saved"
+}

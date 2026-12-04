@@ -1,0 +1,59 @@
+"""Shared navigation limits, in metres and seconds; no ROS dependencies."""
+import math
+from robot_geometry import GEOMETRY
+
+POLICY_VERSION = 3
+MAX_LINEAR_SPEED = .20
+CAUTIOUS_SPEED = .08
+AVOID_DISTANCE = 2.0
+ACCELERATION = .10
+
+
+def route_obstacle(points, heading=0., distance=AVOID_DISTANCE, half_width=None):
+    """Look along the intended departure, not at every wall around the robot.
+
+    Distance is from the central LiDAR. Only hits before the target matter.
+    The width protects the square's swept corners and grid rounding.
+    """
+    if half_width is None:half_width=GEOMETRY.turn_radius+.04
+    c,s=math.cos(heading),math.sin(heading)
+    return any(0 < c*x+s*y <= distance and abs(-s*x+c*y) <= half_width
+               for x,y in points)
+
+
+def cruise_clear(live):
+    """Require observed surrounding space and a two-metre forward corridor.
+
+    Missing rays and unknown map cells cannot authorize extra speed. Existing
+    bounded interpolation in observed() still applies; raw hits always win.
+    """
+    if not live.healthy:return False
+    if any(math.hypot(x,y)<=.65 for x,y in live.points):return False
+    if route_obstacle(live.points):return False
+    width=GEOMETRY.turn_radius+.04
+    for i in range(18):
+        x=.3+1.7*i/17
+        if not all(live.observed(x,y) for y in (-width,0.,width)):return False
+    for i in range(25):
+        angle=2*math.pi*i/24
+        if not live.observed(.65*math.cos(angle),.65*math.sin(angle)):return False
+    return True
+
+
+def speed_limit(live, heading_error, angular, waypoint_distance, goal_distance):
+    if (abs(heading_error)<.04 and abs(angular)<.04 and
+            waypoint_distance>.8 and goal_distance>1.0 and cruise_clear(live)):
+        return MAX_LINEAR_SPEED
+    return CAUTIOUS_SPEED
+
+
+def ramp_speed(target, previous, dt):
+    """Gradual acceleration; any requested stop/deceleration is immediate."""
+    return max(0.,min(target,previous+ACCELERATION*max(0.,min(dt,.15))))
+
+
+def guarded_linear(requested, angular, live):
+    """Independent output ceiling, including commands from other publishers."""
+    limit=(MAX_LINEAR_SPEED if requested>0 and abs(angular)<.04 and
+           live is not None and cruise_clear(live) else CAUTIOUS_SPEED)
+    return max(-min(.15,limit),min(limit,requested))

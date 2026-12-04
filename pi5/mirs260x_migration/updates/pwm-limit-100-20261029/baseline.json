@@ -1,0 +1,9 @@
+{
+  "firmware/mirs_esp_pio/src/main.cpp": "7e531288d318f9f6cc74f3fae2368644aec92c9208f89e879df2bf0da3e09056",
+  "firmware/mirs_esp_pio/include/hardware_config.hpp": "0040752a36be694be01b9ccbff3254789d570f3f5961344f10d2c5cd9b84dcf1",
+  "firmware/mirs_esp_pio/include/open_loop_control.hpp": "75d85b64e619d9ad3ee524d68624f48fa2e604a9df1d20e091095f85fe52e0a7",
+  "firmware/mirs_esp_pio/platformio.ini": "f8736cb6eb8fa6beb8f05b9f28fa5e59826dd1e88bdb4f2fc2c61bac97ba044c",
+  "tools/motion_settings.py": "c2a7f728ca11189867bd49cbd38cc90c533e804c2b9cb07d8890c40af0608652",
+  "tools/encoder_runtime.json": "1345826e8b42451702c10e8ec79790d8ba67080ade0739f8ee86dcc4b2a845d9",
+  "tools/navigation_policy.py": "07e1b99471a53e57d010850951c6c197aa1d9c3e999fa9e7ee3898760198f9ae"
+}

@@ -1,0 +1,21 @@
+{
+  "version": "camera-preview-20261019-v1",
+  "motion_enabled": false,
+  "image_recording": false,
+  "sha256": {
+    "LICENSE-NANODET": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "README.md": "336b16e89e1749bd8e8b5f11e1e8ed74dbbe91d0defd41b8ca3f7f7fad7a7c2e",
+    "app.js": "e7a425b40dd30fa542f492134b116bd7e9e7f60724b2e887626e77ab83a52664",
+    "assets/LICENSE-TEST-IMAGE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "assets/nanodet.onnx": "4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186",
+    "assets/test-basketball.png": "ba06f6701f7260998b430c39b6557f775497e6ce7b1a74f0b7ea6af371bf54a6",
+    "detector.py": "9c0727d8e00a0d1048afebf782cc0a38b8b42bbcde2aa62bb5bd1e0dc01e8a44",
+    "fetch_assets.py": "e42024b79780e1efd3ca88f9c9b96af44af96dc5400905b6afc4e8358f45fb9c",
+    "index.html": "055da2766c4c89a813706ae2a70761c28147051d53047768c016bd96ce01fe6f",
+    "model-provenance.json": "a666fb4ce8e16073973ebca4a98ee3fa4f33eb05d5159a86642312fd13978a38",
+    "nanodet.py": "5ba84922eaefdc48d0066cffdfb721d0d434c5f3b92213563161e00da26cea1b",
+    "preview.py": "d45c5708b3c34e8d2d364029ddc247f55731c5c3f8baf87de2a9619608decba0",
+    "state.py": "c924819b39c733707194b6de66b86a8c90590e25907ac749dd8be553f3c6ae6f",
+    "test_preview.py": "b19e03b565cf68248d70dde10c5cb6987671019bda9e044e10ffb530b64c10f4"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "time": "2026-10-30T23:55:55.926749",
+  "counts": {
+    "safe": 120,
+    "guard": 121,
+    "raw": 41,
+    "scan": 39
+  },
+  "last": {
+    "safe": [
+      0.0,
+      0.0
+    ],
+    "guard": {
+      "allowed": false,
+      "latched": false,
+      "reason": "command_stale",
+      "scan_reason": "front_obstacle",
+      "motion_reason": "obstacle_stop_disabled",
+      "nearest_front_x_m": -0.32179157014071796,
+      "scan_age_s": 0.06779060099961498,
+      "output_linear": 0.0,
+      "output_angular": 0.0,
+      "front_limit_m": 0.5,
+      "rear_limit_m": 0.5,
+      "other_limit_m": 0.5,
+      "turn_radius_m": 0.5,
+      "geometry": "cylinder",
+      "policy_version": 12,
+      "obstacle_stop_enabled": false,
+      "motion_settings_id": "775bc5d9824e458affa18669e6ba38c13597602ac6c1402bd1246aaf5d61594c",
+      "encoder_enabled": false,
+      "motor_control": "open_loop",
+      "reverse_enabled": false,
+      "reverse_limit_m": 0.0,
+      "min_linear_speed_mps": 0.2,
+      "max_linear_speed_mps": 0.3,
+      "max_angular_speed_rad_s": 0.5,
+      "min_turn_angular_speed_rad_s": 0.5,
+      "turn_in_place_threshold_rad": 0.25,
+      "heading_tolerance_rad": 0.02,
+      "avoid_distance_m": 2.0
+    },
+    "raw": {
+      "stamp": 1793372155.754066,
+      "age_s": 0.09785151481628418,
+      "frame": "laser",
+      "finite": 898,
+      "ranges": 1080
+    },
+    "scan": {
+      "stamp": 1793372155.754066,
+      "age_s": 0.10662984848022461,
+      "frame": "laser",
+      "finite": 802,
+      "ranges": 1080
+    }
+  },
+  "nonzero_safe": 0,
+  "publishers": {
+    "/cmd_vel": 0,
+    "/cmd_vel_safe": 1,
+    "/scan_raw": 1,
+    "/scan": 1
+  },
+  "usb": {
+    "usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_467ff0fae9766644a3df8de4a4e8cc7b-if00-port0": "/dev/ttyUSB2",
+    "usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_44dcbf303dfbeb1193273ca4c6d924ec-if00-port0": "/dev/ttyUSB1"
+  },
+  "nav": {
+    "active": false,
+    "state": "planned",
+    "message": "障害物停止OFF / 経路を確認して「移動開始」を押してください",
+    "requested_linear_mps": 0.0,
+    "motion_settings_match": true
+  }
+}

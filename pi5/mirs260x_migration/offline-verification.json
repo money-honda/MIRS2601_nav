@@ -1,0 +1,32 @@
+{
+  "states": {
+    "map_server": "active",
+    "controller_server": "active",
+    "smoother_server": "active",
+    "planner_server": "active",
+    "behavior_server": "active",
+    "bt_navigator": "active",
+    "waypoint_follower": "active",
+    "velocity_smoother": "active"
+  },
+  "map": [
+    561,
+    775
+  ],
+  "map_to_laser": 1,
+  "navigate_to_pose_available": true,
+  "velocity_topics": {
+    "/cmd_vel_nav": [
+      "geometry_msgs/msg/Twist"
+    ],
+    "/cmd_vel": [
+      "geometry_msgs/msg/Twist"
+    ]
+  },
+  "planning_only": {
+    "tested": true,
+    "status": 4,
+    "poses": 3
+  },
+  "passed": true
+}

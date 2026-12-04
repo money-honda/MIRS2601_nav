@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "version": "lidar-person-follow-20261019-v11-corner-self-filter-policy7",
+  "profile_sha256": "bca99236598510b0e8aca5fcc870702521fd9d0d0b70e4c1aa3f5ebfde0450c4",
+  "stationary_raw_scans_replayed": 200,
+  "residual_post_hits": 0,
+  "masked_range": [
+    17,
+    35
+  ],
+  "tests": [
+    "pure11",
+    "ROS callbacks6",
+    "ROS integration4",
+    "person control20",
+    "person ROS integration7"
+  ],
+  "unchanged_previous_regressions": "person pure65 pass1 skip; person source unchanged"
+}

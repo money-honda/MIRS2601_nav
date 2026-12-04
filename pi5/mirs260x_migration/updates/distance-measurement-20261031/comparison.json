@@ -1,0 +1,16 @@
+{
+  "measured_distance_m": 1.0,
+  "map_displacement_m": 0.30407953723132325,
+  "error_m": -0.6959204627686768,
+  "error_percent": -69.59204627686768,
+  "forward_displacement_m": 0.30317256978053,
+  "lateral_displacement_m": 0.023468231622459146,
+  "heading_change_deg": 2.499528381258205,
+  "endpoint_scatter_m": [
+    0.0,
+    0.010000000000000675
+  ],
+  "stationary_endpoints": true,
+  "motion_command_sent": false,
+  "note": "Single hand-push trial; no physical speed or scale calibration inferred."
+}

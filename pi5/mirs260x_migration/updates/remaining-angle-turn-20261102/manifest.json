@@ -1,0 +1,16 @@
+{
+  "base": {
+    "firmware/mirs_esp_pio/include/open_loop_control.hpp": "37b30cebc7d34305afe1aec21f039ac253de379854cbc2508f49e9a925ddf46e",
+    "firmware/mirs_esp_pio/src/main.cpp": "80a98a6d0b1e69541db48a0abbb5a2548ac53cc63eac2bffbaa0ed4aabf272ae",
+    "tools/pin_navigation.py": "59086c991dce12f85d10684f5fa93a1ef0061deb518d0051629979a4a9b578c7",
+    "tools/staged_turn.py": "a576376625452cab1a7d4bd1198d17cfd88d4627f2d9f51ac50575984a78a8c9",
+    "tools/turn_settings.py": "1157381e11f82a5bb2b1d917e5a2eae8100d2b29a993f3949cae8015edb70a94"
+  },
+  "candidate": {
+    "firmware/mirs_esp_pio/include/open_loop_control.hpp": "3338d1234582ee2425a697387fcb6a5798539715447a0579287e54e2090b7bf0",
+    "firmware/mirs_esp_pio/src/main.cpp": "da92ab3d3628ccf3addc0143af7fc26e4fb9f07bd03d7fa18c02744bc24b95a1",
+    "tools/pin_navigation.py": "0d574d609b96656c04b2acdf75e210c6d7364a7485042cc652d47cbdb13d96b9",
+    "tools/staged_turn.py": "d456dbff7ffc34ad29a1232be0f3afd443c2df2b9e5c438d5b392579cb01148a",
+    "tools/turn_settings.py": "6e36819b77f563f9783aee5e9240117a220f4a606da44af110c082ea3a658a1c"
+  }
+}

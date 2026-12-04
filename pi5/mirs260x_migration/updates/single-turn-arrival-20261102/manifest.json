@@ -1,0 +1,16 @@
+{
+  "base": {
+    "tools/staged_turn.py": "d456dbff7ffc34ad29a1232be0f3afd443c2df2b9e5c438d5b392579cb01148a",
+    "tools/turn_settings.py": "6e36819b77f563f9783aee5e9240117a220f4a606da44af110c082ea3a658a1c",
+    "tools/distance_settings.py": "bd59214eddd2b80c55b9f7d9fc96dc57c2f99ea4705e15c49833321f0babbb71",
+    "firmware/mirs_esp_pio/include/open_loop_control.hpp": "3338d1234582ee2425a697387fcb6a5798539715447a0579287e54e2090b7bf0",
+    "firmware/mirs_esp_pio/src/main.cpp": "da92ab3d3628ccf3addc0143af7fc26e4fb9f07bd03d7fa18c02744bc24b95a1"
+  },
+  "candidate": {
+    "tools/staged_turn.py": "78dd183c11bb488424101770fafae9b4d3c2aab53d4b740aacbb67034eb58cc3",
+    "tools/turn_settings.py": "76b1792f7fc5644b208bcafbd6d30c9d957809d6e02ebe5f0a33a5f6b290a961",
+    "tools/distance_settings.py": "b265d392f36935e519b70009fe4311f9dbc6164308abaff1050fc39b305e9bf2",
+    "firmware/mirs_esp_pio/include/open_loop_control.hpp": "c5bdc04f3ba62508e4c247507ec53444da895bffc8ef08ef245bc6b2d255e1d4",
+    "firmware/mirs_esp_pio/src/main.cpp": "6e1bbf33f5e200a2159bd588e6a29f58e2da728fec65da60bbaf500bb113df7f"
+  }
+}

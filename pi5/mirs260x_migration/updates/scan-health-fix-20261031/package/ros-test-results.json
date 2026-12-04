@@ -1,0 +1,20 @@
+{
+  "domain": 119,
+  "hardware_connected": false,
+  "goal_started": false,
+  "checks": [
+    "exact_raw_pair_healthy_with_real_filtered_failure",
+    "navigation_accepts_verified_raw_with_same_stamp_transforms",
+    "synthetic_command_allowed_when_obstacle_stop_off",
+    "missing_matching_raw_stops_and_latches",
+    "raw_recovery_does_not_clear_latch",
+    "manual_release_at_rest_stays_zero",
+    "unexpected_filtered_change_stops_and_latches",
+    "genuine_missing_wedge_stops_with_obstacle_stop_off",
+    "scan_watchdog_stops_and_latches",
+    "obstacle_stop_on_still_rejects_near_object",
+    "no_navigation_goal_or_publisher_created"
+  ],
+  "success": true,
+  "final_zero": true
+}

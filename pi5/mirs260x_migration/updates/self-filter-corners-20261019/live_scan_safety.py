@@ -1,0 +1,128 @@
+"""Unknown map cells may be planned through; missing laser data may not.
+
+All checks operate on the latest scan transformed at its own timestamp.
+No dependencies on ROS, no interpretation of NaN/inf as empty space.
+"""
+import math
+from front_obstacle_logic import scan_points,scan_healthy
+from robot_geometry import GEOMETRY,motion_clear
+from self_filter_model import active_model
+
+
+class LiveScan:
+    def __init__(self,ranges,angle_min,increment,range_min,range_max,laser_in_body,geometry=GEOMETRY):
+        self.ranges=ranges;self.amin=angle_min;self.inc=increment
+        self.minimum=range_min;self.maximum=range_max;self.laser=laser_in_body;self.geometry=geometry
+        args=(ranges,angle_min,increment,range_min,range_max,laser_in_body)
+        self.points=scan_points(*args);self.healthy=scan_healthy(*args)
+        self.self_model=active_model()
+        if self.self_model is not None and not self.self_model.matches_pose(laser_in_body):
+            self.healthy=False
+
+    def world_points(self,pose):
+        c,s=math.cos(pose['a']),math.sin(pose['a'])
+        return [(pose['x']+c*x-s*y,pose['y']+s*x+c*y) for x,y in self.points]
+
+    def observed(self,x,y,margin=.04):
+        """Finite evidence, tolerating bounded holes between two valid rays.
+
+        A small hole may cover at most 12 degrees and 7 cm at this sample's
+        depth. Both boundaries must see beyond the sample. Do not extrapolate
+        past the scan field, accept a broad blind wedge, or change raw hits.
+        """
+        p=self.laser;dx=x-p['x'];dy=y-p['y'];d=math.hypot(dx,dy)
+        if d<self.minimum:return False
+        a=math.atan2(dy,dx)-p['a']
+        if not self.inc or len(self.ranges)<3:return False
+        # Unwrap relative to the actual scan interval (LiDAR can face backwards).
+        centre=self.amin+(len(self.ranges)-1)*self.inc/2
+        a=centre+math.atan2(math.sin(a-centre),math.cos(a-centre))
+        index=round((a-self.amin)/self.inc)
+        full=abs(self.inc)*len(self.ranges)>=2*math.pi-abs(self.inc)*2
+        def value_at(i):
+            if full:i%=len(self.ranges)
+            if not 0<=i<len(self.ranges):return None
+            value=self.ranges[i]
+            return value if math.isfinite(value) and self.minimum<=value<=self.maximum else None
+        centre_value=value_at(index)
+        if centre_value is not None:
+            # A missing adjacent ray no longer vetoes a valid measurement.
+            nearby=[v for i in (index-1,index,index+1) if (v:=value_at(i)) is not None]
+            return min(nearby)>=d+margin
+        # A removed post return is unobserved. Ordinary neighbouring-ray
+        # interpolation cannot turn its shadow into free space. A genuine
+        # finite ray past a post edge above remains usable.
+        if self.self_model is not None and self.self_model.shadowed(x,y):return False
+        if not full and not 0<=index<len(self.ranges):return False
+        limit=max(1,math.ceil(math.radians(12)/abs(self.inc)))
+        boundaries=[]
+        for direction in (-1,1):
+            for step in range(1,limit+1):
+                value=value_at(index+direction*step)
+                if value is not None:
+                    boundaries.append((step,value));break
+            else:return False
+        span=sum(v[0] for v in boundaries)*abs(self.inc)
+        return span<=math.radians(12) and d*span<=.07 and min(v[1] for v in boundaries)>=d+margin
+
+    def bounded_gap(self,x,y):
+        """Only a local missing wedge, bounded on both sides by finite rays."""
+        p=self.laser;a=math.atan2(y-p['y'],x-p['x'])-p['a']
+        centre=self.amin+(len(self.ranges)-1)*self.inc/2
+        if not self.inc:return False
+        a=centre+math.atan2(math.sin(a-centre),math.cos(a-centre))
+        index=round((a-self.amin)/self.inc)
+        full=abs(self.inc)*len(self.ranges)>=2*math.pi-abs(self.inc)*2
+        def valid(i):
+            if full:i%=len(self.ranges)
+            return 0<=i<len(self.ranges) and math.isfinite(self.ranges[i]) and self.minimum<=self.ranges[i]<=self.maximum
+        if valid(index) or (not full and not 0<=index<len(self.ranges)):return False
+        span=0
+        for direction in (-1,1):
+            for step in range(1,math.ceil(math.radians(12)/abs(self.inc))+1):
+                if valid(index+direction*step):span+=step;break
+            else:return False
+        return span*abs(self.inc)<=math.radians(12)
+
+    def direction_clear(self,linear,known_free=None):
+        """Observe the complete travel-side corridor to 50 cm from the centre."""
+        if abs(linear)<1e-6:return True,'clear'
+        if not self.healthy:return False,'insufficient_scan'
+        sign=1 if linear>0 else -1
+        extent=self.geometry.front_limit if sign>0 else self.geometry.rear_limit
+        for depth in (.30,.40,extent):
+            for i in range(7):
+                y=self.geometry.front_half_width*(i/3-1)
+                if not self.observed(sign*depth,y,margin=0.):
+                    if known_free is not None and self.bounded_gap(sign*depth,y) and known_free(sign*depth,y):continue
+                    return False,'travel_direction_unobserved'
+        return True,'clear'
+
+    def allows(self,linear,angular,known_free=None):
+        if not self.healthy:return False,'最新スキャンの全周データが不足しています'
+        clear,reason=motion_clear(self.points,linear,angular,self.geometry)
+        if not clear:return False,reason
+        clear,reason=self.direction_clear(linear,known_free=known_free)
+        if not clear:return False,reason
+        if abs(linear)<1e-6 and abs(angular)<1e-6:return True,'clear'
+        g=self.geometry
+        # Sample the complete future body, not only its centre or route line.
+        extent=max(g.width,g.length)/2+g.margin if g.shape=='square' else g.cylinder_radius+g.margin
+        n=math.ceil(2*extent/.06)
+        body=[(-extent+2*extent*i/n,-extent+2*extent*j/n) for i in range(n+1) for j in range(n+1)]
+        body=[(x,y) for x,y in body if g.inside_body(x,y,g.margin)]
+        for dt in (.25,.5,.8):
+            a=angular*dt;c,s=math.cos(a),math.sin(a)
+            if abs(angular)<1e-6:px,py=linear*dt,0.
+            else:px,py=linear/angular*s,linear/angular*(1-c)
+            for x,y in body:
+                bx,by=px+c*x-s*y,py+s*x+c*y
+                # Space occupied by the current physical body is already known.
+                if g.inside_body(bx,by,g.margin):continue
+                if self.observed(bx,by):continue
+                map_support=known_free is not None and known_free(bx,by)
+                if self.self_model is not None and self.self_model.shadowed(bx,by):
+                    map_support=map_support and self.bounded_gap(bx,by)
+                if not map_support:
+                    return False,'進行方向の空間をスキャンで確認できません'
+        return True,'clear'

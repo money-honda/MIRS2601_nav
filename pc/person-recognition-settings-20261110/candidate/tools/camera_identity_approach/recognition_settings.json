@@ -1,0 +1,22 @@
+{
+  "face_match_threshold": 0.4,
+  "face_match_margin": 0.05,
+  "enroll_hits": 2,
+  "confirm_hits": 1,
+  "enrollment_similarity": 0.6,
+  "pose_min_visibility": 0.4,
+  "max_people": 1,
+  "min_face_roi_px": 48,
+  "min_face_px": 24,
+  "min_eye_distance_px": 8,
+  "face_yaw_deg": 50.0,
+  "brightness_min": 25.0,
+  "brightness_max": 245.0,
+  "sharpness_min": 15.0,
+  "approach_yaw_deg": 30.0,
+  "approach_pitch_deg": 40.0,
+  "reference_hits": 3,
+  "reference_span_s": 0.6,
+  "reference_width_ratio": 1.25,
+  "reference_center_error": 0.35
+}

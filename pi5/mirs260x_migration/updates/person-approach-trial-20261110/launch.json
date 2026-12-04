@@ -1,0 +1,30 @@
+{
+  "camera": {
+    "pid": 11491,
+    "args": [
+      "/home/mirs2601/mirs260x_migration/.venvs/camera-pose-20261019/bin/python",
+      "/home/mirs2601/mirs260x_migration/tools/camera_identity_approach/preview.py",
+      "--width",
+      "1280",
+      "--height",
+      "720"
+    ],
+    "log": "/home/mirs2601/mirs260x_migration/logs/camera-preview-recover-20261112-165953.log"
+  },
+  "bridge": {
+    "pid": 12590,
+    "log": "/home/mirs2601/mirs260x_migration/updates/person-approach-trial-20261110/bridge-152752.log",
+    "args": [
+      "python3",
+      "/home/mirs2601/mirs260x_migration/tools/camera_approach/bridge.py"
+    ]
+  },
+  "approach": {
+    "pid": 185217,
+    "args": [
+      "python3",
+      "/home/mirs2601/mirs260x_migration/updates/person-approach-trial-20261110/launch_approach.py"
+    ],
+    "log": "/home/mirs2601/mirs260x_migration/logs/camera-person-preview-restored-20261110-172820.log"
+  }
+}

@@ -1,0 +1,34 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>頭部拡大テスト</title>
+<style>body{font:16px system-ui;background:#111923;color:#eef3f8;margin:24px}h1{font-size:24px}.panels{display:flex;gap:20px;flex-wrap:wrap}.panel{flex:1;min-width:280px}img{width:100%;background:#263546;border-radius:8px;min-height:120px}button,input{margin:10px 6px 10px 0;padding:10px}#status{white-space:pre-wrap;line-height:1.8}small{color:#b6c6d7}#full{cursor:crosshair}</style>
+<h1>頭部拡大テスト <small>走行なし・本人識別なし</small></h1>
+<p>自動で頭部を探します。見つからないときは、全体映像の頭部をクリックしてください。</p>
+<button id="auto">自動検出に戻す</button><label>切り出す範囲 <input id="size" type="range" min="3" max="40" value="15"> <span id="sizevalue">15</span>%</label>
+<section aria-label="映像の明るさ調整" style="margin:16px 0;padding:16px;background:#1b2938;border-radius:8px">
+<label for="brightness">表示明度 <output id="brightnessvalue" for="brightness">70%</output></label>
+<input id="brightness" type="range" min="20" max="100" step="5" value="70" style="width:min(320px,90%);min-height:44px;vertical-align:middle">
+<button type="button" data-brightness="100">元の明るさ 100%</button><button type="button" data-brightness="70">70%</button><button type="button" data-brightness="50">50%</button>
+<p style="margin:4px 0 0;color:#b6c6d7">全体映像と頭部拡大の表示に適用します。100%で元に戻せます。顔検出用の画像・カメラ露出は変更しません。</p>
+</section>
+<div class="panels"><section class="panel"><h2>全体映像</h2><img id="full" alt="全体映像"></section><section class="panel"><h2>元画像からの頭部拡大</h2><img id="head" alt="頭部が見つかると表示します"><p id="detail"></p></section></div>
+<p id="status">カメラを準備しています…</p><small>拡大は元画像の情報を増やしません。顔が小さすぎると、向きの判定はできない場合があります。距離はこの画面では測定しません。</small>
+<script>
+const full=document.querySelector('#full'),head=document.querySelector('#head'),size=document.querySelector('#size');let selected=null;
+const brightness=document.querySelector('#brightness');
+function setBrightness(value){const level=Math.max(20,Math.min(100,Number(value)));brightness.value=level;document.querySelector('#brightnessvalue').textContent=level+'%';for(const image of [full,head])image.style.filter='brightness('+level+'%)';for(const button of document.querySelectorAll('[data-brightness]'))button.setAttribute('aria-pressed',String(Number(button.dataset.brightness)===level));}
+brightness.addEventListener('input',()=>setBrightness(brightness.value));
+for(const button of document.querySelectorAll('[data-brightness]'))button.addEventListener('click',()=>setBrightness(button.dataset.brightness));
+setBrightness(brightness.value);
+for(const [image,path] of [[full,'/stream/full'],[head,'/stream/head']]){
+image.src=path;
+image.onerror=()=>setTimeout(()=>{image.src=path+'?reconnect='+Date.now();},1000);
+}
+async function select(value){await fetch('/select',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});}
+full.onclick=e=>{const r=full.getBoundingClientRect();selected={u:(e.clientX-r.left)/r.width,v:(e.clientY-r.top)/r.height};select({...selected,fraction:+size.value/100});};
+size.oninput=()=>{document.querySelector('#sizevalue').textContent=size.value;if(selected)select({...selected,fraction:+size.value/100});};
+document.querySelector('#auto').onclick=()=>{selected=null;select({mode:'auto'});};
+async function update(){try{const s=await(await fetch('/status')).json();
+document.querySelector('#status').textContent=s.fresh?`撮影：${s.native_width} × ${s.native_height} ／ ${s.selection_mode==='auto'?'自動検出':'手動指定'}\n${s.face_detected?(s.facing_robot?'機体の方を向いています':'顔の向きを検出しています'):'顔の向きは未確認'}${s.face_detected?'（左右 '+s.yaw_deg+'°、上下 '+s.pitch_deg+'°）':''}\n解析：${s.processing_fps??'—'} fps ／ 処理時間：${s.processing_ms} ms\n映像は連続配信中（解析fpsとPCの表示速度は異なります）`:(s.message||'映像の更新を待っています');
+full.style.visibility=s.fresh?'visible':'hidden';head.style.visibility=s.fresh&&s.head_box?'visible':'hidden';
+document.querySelector('#detail').textContent=s.fresh&&s.head_box?`元画像の切り出し：${s.crop_width} × ${s.crop_height}画素 → 幅640で表示`:'頭部未検出。全体映像の頭部をクリックできます。';
+}catch(e){document.querySelector('#status').textContent='接続を確認しています';full.style.visibility='hidden';head.style.visibility='hidden';}finally{setTimeout(update,250);}}update();
+</script></html>

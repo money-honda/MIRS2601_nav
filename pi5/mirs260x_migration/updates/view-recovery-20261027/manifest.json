@@ -1,0 +1,10 @@
+{
+  "candidate": {
+    "baseline_snapshot.json": "f74f1e9cffcd96817171428bf735ef088d0d2ae9de9ea3c71f9e83d78a882f0e",
+    "LiveMapHealth.ps1": "411a289b4ed10fa95821ba8cd2a508912efc7d5024e0c6bd4c73bdb59262e8bf",
+    "live_view_recovery.py": "5bf19dff69c667c8303dea36d8df777617d1d39ad9c0885e7013c6ce41b9dc37",
+    "mirs_command.py": "abe176f203258f54eebb34c5a01f1ffca55f5a1bf5c901cee8cc92314fbe94e5",
+    "Open-MIRS2601-LiveMap.ps1": "a2938f82e1aca4e363c67b0250b5a1682a0310ddf080a8155d5f4043069c91ee",
+    "test_live_view_recovery.py": "454b51b319c45eaef9ee917132fb77172f2c4ba66c97775e9b50fc7bf1f4dbe5"
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "near_boundary",
+    "masked": true
+  },
+  {
+    "name": "old_boundary",
+    "masked": true
+  },
+  {
+    "name": "extended",
+    "masked": true
+  },
+  {
+    "name": "far_boundary",
+    "masked": true
+  },
+  {
+    "name": "beyond_far",
+    "masked": false
+  },
+  {
+    "name": "foreground",
+    "masked": false
+  },
+  {
+    "name": "left_boundary",
+    "masked": true
+  },
+  {
+    "name": "left_outside",
+    "masked": false
+  },
+  {
+    "name": "right_boundary",
+    "masked": true
+  },
+  {
+    "name": "right_outside",
+    "masked": false
+  },
+  {
+    "name": "front",
+    "masked": false
+  },
+  {
+    "name": "reject_beyond_authorized_limit",
+    "passed": true
+  }
+]

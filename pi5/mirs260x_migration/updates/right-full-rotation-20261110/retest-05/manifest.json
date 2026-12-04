@@ -1,0 +1,32 @@
+{
+  "applied": false,
+  "trial_started": false,
+  "method": "local_linear_least_squares",
+  "reference_pairs": [
+    {
+      "seconds": 6.283185307179586,
+      "degrees": 343.0
+    },
+    {
+      "seconds": 6.283185307179586,
+      "degrees": 344.0
+    },
+    {
+      "seconds": 6.584997701847602,
+      "degrees": 374.0
+    },
+    {
+      "seconds": 6.338500461671489,
+      "degrees": 353.0
+    },
+    {
+      "seconds": 6.42066620839686,
+      "degrees": 351.0
+    }
+  ],
+  "before_sha256": "e4ae200cf5ba9f38736aeff20039f210fb13b8babb226361253da40d7a2f2500",
+  "candidate_sha256": "a5db8753c41b5f96a9a0ef9c8530dc5c336c2ee37cdd94e2e0abf0f42df5d198",
+  "previous_seconds": 6.42066620839686,
+  "next_seconds": 6.456139750779766,
+  "provisional": true
+}

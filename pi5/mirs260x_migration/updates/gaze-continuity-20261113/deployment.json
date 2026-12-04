@@ -1,0 +1,18 @@
+{
+  "unit_tests": 19,
+  "simulation": {
+    "obstacle_on_stops_off_continues": true,
+    "single_facing_observation_then_lidar_only": true,
+    "arrived_at_1m": true,
+    "brief_missing_reflection_zero_then_recovery": true,
+    "ambiguous_reflections_zero_then_recover": true,
+    "far_acquisition_beyond_5m_lidar_then_1m_stop": true,
+    "start_refreshes_cached_range_without_relaxing_freshness": true,
+    "lidar_target_loss_stopped": true,
+    "supervisor_loss_stopped": true,
+    "passed": true
+  },
+  "motion_started": false,
+  "final_zero_verified": true,
+  "changed": "updates/gaze-approach-test-20261113/gaze_surface_track.py"
+}

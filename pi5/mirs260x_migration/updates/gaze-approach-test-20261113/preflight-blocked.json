@@ -1,0 +1,15 @@
+{
+  "motion_started": false,
+  "blocker": "ESP32 diagnostics missing after agent restart",
+  "safe_command_zero": true,
+  "raw_publishers": 0,
+  "simulation": {
+    "obstacle_on_stops_off_continues": true,
+    "single_facing_observation_then_lidar_only": true,
+    "arrived_at_1m": true,
+    "start_refreshes_cached_range_without_relaxing_freshness": true,
+    "lidar_target_loss_stopped": true,
+    "supervisor_loss_stopped": true,
+    "passed": true
+  }
+}

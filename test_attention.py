@@ -1,0 +1,294 @@
+import unittest
+from queue import Queue
+from threading import Event
+from types import SimpleNamespace as NS
+from unittest.mock import patch
+
+from attention import Attention, LookAround, observation
+from ros_trial import controller_class
+
+
+def metadata(stamp, person='P01', session='camera'):
+    return dict(fresh=True, detection_fresh=True, session_id=session, detection_stamp=stamp,
+                people=[dict(person_id=person, identity_state='confirmed',
+                             head_yaw_deg=15, head_pitch_deg=10, source_width=1280, source_height=720,
+                             face_bbox_xywh=[600, 160, 80, 90])])
+
+
+class GateTests(unittest.TestCase):
+    def setUp(self):
+        self.gate = Attention()
+
+    def feed(self, stamp, person='P01', **extra):
+        row = metadata(stamp, person)
+        row.update(extra)
+        self.gate.feed(*observation(row, stamp), stamp)
+
+    def sequence(self, start=100., step=.25, frames=21):
+        for i in range(frames):
+            self.feed(start + step * i)
+
+    def test_exactly_five_seconds(self):
+        self.sequence(frames=20)
+        self.assertFalse(self.gate.lock(104.75))
+        self.feed(105.)
+        self.assertTrue(self.gate.lock(105.))
+
+    def test_view_repeated_in_http_does_not_advance(self):
+        self.feed(100.)
+        for i in range(1, 100):
+            now = 100. + .06 * i
+            self.gate.feed(*observation(metadata(100.), now), now)
+        self.assertFalse(self.gate.lock(now))
+
+    def test_identity_switch_restarts_timer(self):
+        self.sequence(frames=20)
+        self.feed(105., 'P02')
+        self.assertEqual(self.gate.seconds, 0.)
+        self.assertFalse(self.gate.lock(105.))
+
+    def test_face_away_and_multi_person_reset(self):
+        self.sequence(frames=20)
+        row = metadata(105.)
+        row['people'][0]['head_yaw_deg'] = 46.
+        self.gate.feed(*observation(row, 105.), 105.)
+        self.assertFalse(self.gate.lock(105.))
+        row = metadata(105.25)
+        row['people'] += metadata(105.25, 'P02')['people']
+        self.gate.feed(*observation(row, 105.25), 105.25)
+        self.feed(105.50)
+        self.assertEqual(self.gate.seconds, 0.)
+
+    def test_gap_replay_and_reconnect(self):
+        self.sequence(frames=20)
+        self.feed(105.75)
+        self.assertEqual(self.gate.seconds, 0.)
+        self.feed(105.50)
+        self.assertIsNone(self.gate.current)
+        self.sequence(start=106)
+        self.feed(111.25, session_id='other-camera')
+        self.assertEqual(self.gate.seconds, 0.)
+
+    def test_after_lock_loss_ends_trial(self):
+        self.sequence()
+        self.assertTrue(self.gate.lock(105.))
+        self.gate.expire(105.6)
+        self.assertTrue(self.gate.ended)
+        self.sequence(start=106)
+        self.assertFalse(self.gate.lock(111.))
+
+
+class SimulatedLegacy:
+    def __init__(self, config, settings, enable_motion, obstacle_stop):
+        assert enable_motion and obstacle_stop
+        self.config = config
+        self.now = 100.
+        self.state = 'idle'
+        self.armed = False
+        self.motion_active = False
+        self.publisher = None
+        self.allow_range = False
+        self.moves = []
+
+    def clock(self):
+        return self.now
+
+    def preview(self, request, response):
+        response.success = self.allow_range
+        response.message = 'distance unavailable'
+        if response.success:
+            self.armed = True
+            self.state = 'preview'
+        return response
+
+    def start(self, request, response):
+        self.motion_active = True
+        self.state = 'approaching'
+        self.message = 'approaching'
+        response.success = True
+        return response
+
+    def finish(self, state, message):
+        self.motion_active = False
+        self.armed = False
+        self.state = state
+        self.message = message
+        self.moves.append('zero')
+
+    def control(self):
+        if self.motion_active:
+            self.moves.append('forward')
+
+
+class DecisionTests(unittest.TestCase):
+    def test_range_gate_and_face_loss_stop_same_cycle(self):
+        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
+        packets = Queue()
+        node = factory(NS(image_width=1280, image_height=720), None, packets, Event())
+        for i in range(21):
+            now = 100. + i * .25
+            packets.put(observation(metadata(now), now))
+            node.now = now
+            node.control()
+        self.assertEqual(node.moves, [])
+        self.assertNotEqual(node.start(None, NS()).success, True)
+        node.allow_range = True
+        for now in (105.25, 105.50):
+            packets.put(observation(metadata(now), now))
+            node.now = now
+            node.control()
+        self.assertEqual(node.moves, ['forward'])
+        packets.put((None, 'look away'))
+        node.now += .25
+        node.control()
+        self.assertEqual(node.moves, ['forward', 'zero'])
+        packets.put(observation(metadata(node.now + .25), node.now + .25))
+        node.now += .25
+        node.control()
+        self.assertEqual(node.moves, ['forward', 'zero'])
+
+
+class SearchLegacy(SimulatedLegacy):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.guard = {'obstacle_stop_enabled': True}
+        self.release_at = None
+        self.output = (0., 0.)
+        self.message = ''
+
+    def sensors_ready(self):
+        pass
+
+    def create_publisher(self, kind, topic, depth):
+        assert topic == '/cmd_vel'
+        return NS(get_subscription_count=lambda: 1,
+                  publish=lambda cmd: self.moves.append((cmd.linear.x, cmd.angular.z)))
+
+    def zero(self):
+        self.output = (0., 0.)
+        if self.publisher is not None:
+            self.moves.append((0., 0.))
+
+    def finish(self, state, message):
+        self.zero()
+        if self.publisher is not None:
+            self.release_at = self.now + .5
+        super().finish(state, message)
+
+    def control(self):
+        if not self.armed and self.publisher is not None:
+            self.zero()
+            if self.release_at is not None and self.now >= self.release_at:
+                self.publisher = self.release_at = None
+        else:
+            super().control()
+
+
+def blank(stamp):
+    return observation(dict(metadata(stamp), people=[]), stamp)
+
+
+class SearchTests(unittest.TestCase):
+    def test_two_sweeps_pause_and_then_stop(self):
+        look = LookAround()
+        pulses = []
+        continuous = []
+        previous = 0.
+        for tick in range(420):
+            now = 100. + tick * .05
+            look.feed(blank(now)[0])
+            command = look.command(now) if look.ready(now) else 0.
+            if command != previous:
+                if command:
+                    pulses.append((now, command))
+                else:
+                    continuous.append(now)
+                previous = command
+        self.assertEqual([v for _, v in pulses], [-.2, .2, -.2] * 2)
+        for stop_at, (resume_at, _) in zip(continuous, pulses[1:]):
+            self.assertGreaterEqual(resume_at - stop_at, .99)
+        self.assertTrue(look.finished)
+        self.assertEqual(previous, 0.)
+
+    def test_repeated_stale_or_malformed_frames_cannot_start_a_turn(self):
+        look = LookAround()
+        frame = blank(100.)[0]
+        for tick in range(21):
+            look.feed(frame)
+            self.assertFalse(look.ready(100. + tick * .05))
+        for now in (101., 101.35, 101.75):
+            look.feed(blank(now)[0])
+        self.assertTrue(look.ready(101.75))
+        self.assertFalse(look.ready(102.30))
+        look.feed(observation(dict(metadata(101.8), people=None), 101.8)[0])
+        self.assertFalse(look.ready(101.8))
+
+    def make_node(self, *, search_only=False):
+        twist = lambda: NS(linear=NS(x=0.), angular=NS(z=0.))
+        legacy = NS(GazeApproach=SearchLegacy, base=NS(Twist=twist))
+        factory = controller_class(legacy, NS(Request=NS, Response=NS), search_only=search_only)
+        node = factory(NS(image_width=1280, image_height=720), None, Queue(), Event())
+        return node
+
+    def step(self, node, now, packet):
+        node.now = now
+        if packet is not None:
+            node.packets.put(packet)
+        node.control()
+
+    def test_person_stops_search_and_five_second_count_waits_until_after_stop(self):
+        node = self.make_node()
+        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now), patch.object(node, 'search_space'):
+            for i in range(25):
+                now = 100. + i * .05
+                self.step(node, now, blank(now))
+            self.assertEqual(node.output, (0., -.2))
+            self.step(node, 101.25, observation(metadata(101.25), 101.25))
+            self.assertEqual(node.output, (0., 0.))
+            self.assertIsNone(node.attention.current)
+            for now in (101.5, 101.8):
+                self.step(node, now, observation(metadata(now), now))
+            self.step(node, 101.85, observation(metadata(101.85), 101.85))
+            self.assertIsNone(node.publisher)
+            self.assertIsNotNone(node.attention.current)
+            self.assertEqual(node.attention.seconds, 0.)
+            self.assertFalse(node.motion_active)
+            self.assertNotIn('forward', node.moves)
+
+    def test_obstacle_and_camera_loss_stop_search(self):
+        for failure in ('lidar', 'camera', 'guard_off'):
+            with self.subTest(failure=failure):
+                node = self.make_node()
+                with patch('ros_trial.time.monotonic', side_effect=lambda: node.now), patch.object(node, 'search_space') as scan:
+                    for i in range(25):
+                        now = 100. + i * .05
+                        self.step(node, now, blank(now))
+                    self.assertEqual(node.output, (0., -.2))
+                    if failure == 'lidar':
+                        scan.side_effect = ValueError('rotation obstructed')
+                        self.step(node, 101.25, blank(101.25))
+                    elif failure == 'camera':
+                        self.step(node, 101.75, None)
+                    else:
+                        node.guard['obstacle_stop_enabled'] = False
+                        self.step(node, 101.25, blank(101.25))
+                    self.assertEqual(node.output, (0., 0.))
+                    self.assertIsNotNone(node.release_at)
+
+    def test_search_only_exits_on_detection_without_entering_approach(self):
+        node = self.make_node(search_only=True)
+        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now), patch.object(node, 'search_space'), patch.object(node, 'advance') as advance:
+            for tick in range(25):
+                now = 100. + tick * .05
+                self.step(node, now, blank(now))
+            self.assertEqual(node.output, (0., -.2))
+            self.step(node, 101.25, observation(metadata(101.25), 101.25))
+            self.assertEqual(node.state, 'search_complete')
+            self.assertEqual(node.output, (0., 0.))
+            self.assertTrue(node.attention.ended)
+            advance.assert_not_called()
+        self.assertNotIn('forward', node.moves)
+
+
+if __name__ == '__main__':
+    unittest.main()

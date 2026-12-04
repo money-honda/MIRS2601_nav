@@ -1,0 +1,19 @@
+{
+  "trial1": {
+    "right_m": 0.48,
+    "left_m": 0.51,
+    "state": "position_jump_error"
+  },
+  "trial2": {
+    "right_m": 0.54,
+    "left_m": 0.56,
+    "state": "diagnostic_monitor_cancelled"
+  },
+  "low_speed_successful_retry": {
+    "right_m": 1.065,
+    "left_m": 1.08,
+    "state": "arrived",
+    "new_map": true,
+    "dedicated_monitor_active": false
+  }
+}

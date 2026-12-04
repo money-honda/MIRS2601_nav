@@ -1,0 +1,236 @@
+{
+  "paired": 186,
+  "raw_unhealthy": 0,
+  "filtered_unhealthy": 49,
+  "only_filter_unhealthy": 49,
+  "rear_raw_minmax": [
+    183,
+    207
+  ],
+  "rear_filtered_minmax": [
+    127,
+    147
+  ],
+  "first_bad_examples": [
+    {
+      "stamp": [
+        1793372488,
+        524346124
+      ],
+      "raw": {
+        "healthy": true,
+        "valid": [
+          253,
+          252,
+          193,
+          198
+        ],
+        "total": [
+          270,
+          270,
+          270,
+          270
+        ]
+      },
+      "filtered": {
+        "healthy": false,
+        "valid": [
+          241,
+          239,
+          134,
+          185
+        ],
+        "total": [
+          270,
+          270,
+          270,
+          270
+        ]
+      },
+      "masks": {
+        "front_left_frame_post": 12,
+        "front_right_frame_post": 13,
+        "rear_left_frame_post": 12,
+        "rear_right_frame_post": 14,
+        "rear_cable_zone": 46
+      },
+      "exact_filter_match": true
+    },
+    {
+      "stamp": [
+        1793372489,
+        219726061
+      ],
+      "raw": {
+        "healthy": true,
+        "valid": [
+          254,
+          258,
+          183,
+          197
+        ],
+        "total": [
+          270,
+          270,
+          270,
+          270
+        ]
+      },
+      "filtered": {
+        "healthy": false,
+        "valid": [
+          240,
+          244,
+          128,
+          186
+        ],
+        "total": [
+          270,
+          270,
+          270,
+          270
+        ]
+      },
+      "masks": {
+        "front_left_frame_post": 14,
+        "front_right_frame_post": 13,
+        "rear_left_frame_post": 12,
+        "rear_right_frame_post": 12,
+        "rear_cable_zone": 43
+      },
+      "exact_filter_match": true
+    },
+    {
+      "stamp": [
+        1793372489,
+        320507401
+      ],
+      "raw": {
+        "healthy": true,
+        "valid": [
+          254,
+          255,
+          188,
+          205
+        ],
+        "total": [
+          270,
+          270,
+          270,
+          270
+        ]
+      },
+      "filtered": {
+        "healthy": false,
+        "valid": [
+          240,
+          240,
+          131,
+          192
+        ],
+        "total": [
+          270,
+          270,
+          270,
+          270
+        ]
+      },
+      "masks": {
+        "front_left_frame_post": 14,
+        "front_right_frame_post": 14,
+        "rear_left_frame_post": 12,
+        "rear_right_frame_post": 13,
+        "rear_cable_zone": 46
+      },
+      "exact_filter_match": true
+    },
+    {
+      "stamp": [
+        1793372489,
+        517651512
+      ],
+      "raw": {
+        "healthy": true,
+        "valid": [
+          257,
+          252,
+          186,
+          192
+        ],
+        "total": [
+          270,
+          270,
+          270,
+          270
+        ]
+      },
+      "filtered": {
+        "healthy": false,
+        "valid": [
+          243,
+          241,
+          130,
+          179
+        ],
+        "total": [
+          270,
+          270,
+          270,
+          270
+        ]
+      },
+      "masks": {
+        "front_left_frame_post": 12,
+        "front_right_frame_post": 14,
+        "rear_left_frame_post": 11,
+        "rear_right_frame_post": 13,
+        "rear_cable_zone": 44
+      },
+      "exact_filter_match": true
+    },
+    {
+      "stamp": [
+        1793372489,
+        616871486
+      ],
+      "raw": {
+        "healthy": true,
+        "valid": [
+          255,
+          254,
+          190,
+          197
+        ],
+        "total": [
+          270,
+          270,
+          270,
+          270
+        ]
+      },
+      "filtered": {
+        "healthy": false,
+        "valid": [
+          242,
+          241,
+          130,
+          184
+        ],
+        "total": [
+          270,
+          270,
+          270,
+          270
+        ]
+      },
+      "masks": {
+        "front_left_frame_post": 13,
+        "front_right_frame_post": 14,
+        "rear_left_frame_post": 11,
+        "rear_right_frame_post": 13,
+        "rear_cable_zone": 48
+      },
+      "exact_filter_match": true
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "tools/pin_navigation.py": "d3fd6dfe916790640b3e7d96191b86c5736d4993f8beae56cfae2a9b4447bfd4",
+  "tools/front_obstacle_stop.py": "dc35fe2c5d013999bd506376683a8435b480c8559508f4cd06c17deb45b42356",
+  "tools/navigation_policy.py": "07e1b99471a53e57d010850951c6c197aa1d9c3e999fa9e7ee3898760198f9ae",
+  "tools/motion_settings.py": "6866c1a51fa9851de069abbd5e756511e34c6e617e21e4f04256ce0f5d9a45a5",
+  "tools/pin_nav_core.py": "1ce0b700885ed16a0048c7ee52f85d7a9c01eb891783313c314457d08dd01789",
+  "tools/encoder_runtime.py": "3a99877cc5c747465515a80a4b13c4c214968cf3696800f0b4e0fdf433851fe2",
+  "tools/encoder_runtime.json": "1345826e8b42451702c10e8ec79790d8ba67080ade0739f8ee86dcc4b2a845d9",
+  "tools/navigation_trace.py": "3db2b26784760100cf8207af6aabc78bc3c08b055624e24b991c6be9b2fa10bf",
+  "tools/reload_motion.py": "b8741a0abb9bba61339e34f876e82086f45c510aaed380374176ca5dcbad4f5b",
+  "firmware/mirs_esp_pio/src/main.cpp": "7e531288d318f9f6cc74f3fae2368644aec92c9208f89e879df2bf0da3e09056",
+  "firmware/mirs_esp_pio/include/hardware_config.hpp": "0040752a36be694be01b9ccbff3254789d570f3f5961344f10d2c5cd9b84dcf1",
+  "firmware/mirs_esp_pio/include/open_loop_control.hpp": "75d85b64e619d9ad3ee524d68624f48fa2e604a9df1d20e091095f85fe52e0a7",
+  "firmware/mirs_esp_pio/platformio.ini": "f8736cb6eb8fa6beb8f05b9f28fa5e59826dd1e88bdb4f2fc2c61bac97ba044c"
+}

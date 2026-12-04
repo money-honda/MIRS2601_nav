@@ -1,0 +1,5 @@
+{
+  "(0.1, 0.0, False, 'travel_direction_unobserved')": 40,
+  "(0.0, 0.4, True, 'clear')": 40,
+  "(0.0, -0.4, True, 'clear')": 40
+}

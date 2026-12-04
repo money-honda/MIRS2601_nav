@@ -1,0 +1,169 @@
+"""Independent camera and approach trial. Starts in observation-only mode."""
+import argparse
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import signal
+import socket
+import subprocess
+import sys
+import time
+from urllib.request import ProxyHandler, build_opener
+
+from attention import Attention, LookAround, observation
+
+
+DEFAULT_ROOT = Path('/home/mirs2601/mirs260x_migration')
+HTTP = build_opener(ProxyHandler({}))
+
+
+def settings(root):
+    path = root / 'updates/gaze-approach-test-20261113/gaze_settings.json'
+    values = json.loads(path.read_text())
+    yaw, pitch = values['max_yaw_deg'], values['max_pitch_deg']
+    if any(type(v) not in (int, float) or not 0 < v < 90 for v in (yaw, pitch)):
+        raise ValueError('顔向きの設定が不正です')
+    return yaw, pitch
+
+
+def read_status(port, yaw, pitch):
+    try:
+        with HTTP.open(f'http://127.0.0.1:{port}/target-status', timeout=.25) as response:
+            raw = response.read(65537)
+        if len(raw) > 65536:
+            raise ValueError('Camera status too large')
+        return observation(json.loads(raw), time.time(), yaw, pitch)
+    except (OSError, ValueError):
+        return None, 'カメラの認識結果を待っています'
+
+
+@contextmanager
+def camera(args):
+    preview = args.root / 'tools/camera_identity_approach/preview.py'
+    python = args.root / '.venvs/camera-pose-20261019/bin/python'
+    if not preview.is_file() or not python.is_file():
+        raise RuntimeError('既存の人物認識カメラまたはPython環境がありません')
+    with socket.socket() as probe:
+        try:
+            probe.bind(('127.0.0.1', args.camera_port))
+        except OSError as exc:
+            raise RuntimeError('カメラ用ポートが使用中です。別のポートを指定してください') from exc
+    note = ''
+    while True:
+        devices = sorted(Path('/dev/v4l/by-id').glob('*-video-index0'))
+        if len(devices) == 1:
+            break
+        current = 'USBカメラの接続を待っています。' if not devices else 'USBカメラを1台にしてください。'
+        if current != note:
+            print(current, flush=True)
+            note = current
+        time.sleep(.5)
+    env = dict(os.environ, MIRS_SFACE_BACKEND='onnxruntime', MIRS_SELECTED_FACE_TRACKING='0',
+               MIRS_SFACE_PROVENANCE=str(args.root/'updates/camera-approach-resume-20261031/sface-runtime-provenance.json'))
+    entry = Path(__file__).with_name('camera_entry.py')
+    child = subprocess.Popen([str(python), str(entry), str(preview.parent), '--width', '1280', '--height', '720',
+                              '--device', str(devices[0]), '--port', str(args.camera_port)],
+                             cwd=args.root, stdin=subprocess.DEVNULL, env=env, start_new_session=True)
+    try:
+        yield child
+    finally:
+        if child.poll() is None:
+            child.send_signal(signal.SIGINT)
+            try:
+                child.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                child.terminate()
+                child.wait(timeout=5)
+
+
+def observe(args, child, angles):
+    gate = Attention()
+    last = None
+    while True:
+        if child is not None and child.poll() is not None:
+            raise RuntimeError('人物認識カメラが終了しました')
+        seen, reason = read_status(args.camera_port, *angles)
+        gate.feed(seen, reason, time.time())
+        label = (f'顔向きを確認中 {min(gate.seconds, 5.):.1f} / 5.0秒'
+                 if gate.current is not None else gate.reason)
+        if label != last:
+            print(label, flush=True)
+            last = label
+        if gate.lock(time.time()):
+            print('5秒の連続確認が成立しました。確認モードの接近条件を満たしました。', flush=True)
+            return
+        time.sleep(.04)
+
+
+def demo(search_only=False):
+    gate = Attention()
+    look = LookAround()
+    print('模擬: 起動 → 人を探しています')
+    last_angular = 0.
+    for frame in range(48):
+        stamp = 90. + frame / 10
+        blank = dict(fresh=True, detection_fresh=True, session_id='demo',
+                     detection_stamp=stamp, people=[])
+        look.feed(observation(blank, stamp)[0])
+        if look.ready(stamp):
+            angular = look.command(stamp)
+            if angular != last_angular:
+                label = '右へ旋回' if angular < 0 else '左へ旋回' if angular > 0 else '停止して確認'
+                print('模擬: ' + label)
+                last_angular = angular
+    for frame in range(26):
+        stamp = 100. + frame / 5
+        row = {'fresh': True, 'detection_fresh': True, 'session_id': 'demo',
+               'detection_stamp': stamp, 'people': [
+                   {'person_id': 'DEMO', 'identity_state': 'confirmed', 'head_yaw_deg': 0, 'head_pitch_deg': 0,
+                    'source_width': 1280, 'source_height': 720, 'face_bbox_xywh': [603, 145, 74, 90]}]}
+        seen, reason = observation(row, stamp)
+        if frame == 0:
+            look.feed(seen)
+            look.interrupt()
+            print('模擬: 人物を検出 → 探索旋回を停止')
+            if search_only:
+                return
+        gate.feed(seen, reason, stamp)
+        if frame % 5 == 0:
+            print(f'模擬: 同じ人の顔向き {gate.seconds:.1f} / 5.0秒')
+    if not gate.lock(stamp):
+        raise RuntimeError('Demo did not qualify')
+    print('模擬: 接近開始')
+    gate.feed(None, '対象者が顔をそらしました', stamp + .2)
+    print(f'模擬: 停止 — {gate.reason}')
+
+
+def main():
+    cli = argparse.ArgumentParser()
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument('--demo', action='store_true', help='機器を使わず、模擬データで試す')
+    mode.add_argument('--drive', action='store_true', help='実機で人物探索の旋回と、条件成立後の接近を行う')
+    cli.add_argument('--search-only', action='store_true', help='--demo または --drive で探索旋回だけを試す')
+    cli.add_argument('--root', type=Path, default=DEFAULT_ROOT, help='既存のROS2作業フォルダー')
+    cli.add_argument('--camera-port', type=int, default=8786)
+    args = cli.parse_args()
+    if not 1024 <= args.camera_port <= 65535:
+        cli.error('カメラ用ポートは1024～65535を指定してください')
+    if args.search_only and not (args.demo or args.drive):
+        cli.error('--search-only には --demo または --drive を指定してください')
+    if args.demo:
+        return demo(args.search_only)
+    args.root = args.root.resolve()
+    angles = settings(args.root)
+    if args.drive:
+        from ros_trial import drive
+        return drive(args, camera, angles)
+    print('確認モード。カメラで人を探します。', flush=True)
+    with camera(args) as child:
+        observe(args, child, angles)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except KeyboardInterrupt:
+        print('終了しました。', flush=True)
+    except (OSError, RuntimeError, ValueError, ImportError, KeyError) as exc:
+        raise SystemExit(f'起動・試験を終了しました: {exc}')

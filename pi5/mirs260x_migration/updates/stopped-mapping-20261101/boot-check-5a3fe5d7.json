@@ -1,0 +1,41 @@
+{
+  "ready": false,
+  "counts": {
+    "safe": 1196,
+    "guard": 1196,
+    "mapping": 1181,
+    "diag": 512
+  },
+  "mapping": {
+    "enabled": true,
+    "settings_id": "fac354481ee80a0216e258eb8e3fba9c0ce108a442d87d09654323a4c937e7f3",
+    "state": "waiting_output",
+    "outputs_fresh": true,
+    "moving": false,
+    "stationary_since_ns": 1793521297231534848,
+    "last_published_scan_ns": 0,
+    "published_scans": 0,
+    "dropped_scans": 2774,
+    "encoder_enabled": false,
+    "odometry_source": "pwm_time_prediction",
+    "actual_motion_measured": false,
+    "predicted_linear_mps": 0.0,
+    "predicted_angular_rps": 0.0
+  },
+  "diag": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+  ],
+  "motion_requested": false
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "frame_id": "laser",
+  "laser_pose": [
+    0.005,
+    -0.005,
+    3.141592653589793
+  ],
+  "tolerance_m": 0.015,
+  "posts": [
+    {
+      "name": "front_left_frame_post",
+      "x": 0.255,
+      "y": 0.245,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "circle"
+    },
+    {
+      "name": "front_right_frame_post",
+      "x": 0.255,
+      "y": -0.255,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "circle"
+    },
+    {
+      "name": "rear_left_frame_post",
+      "x": -0.245,
+      "y": 0.245,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "circle"
+    },
+    {
+      "name": "rear_right_frame_post",
+      "x": -0.245,
+      "y": -0.255,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "circle"
+    }
+  ],
+  "calibration_note": "2026-10-27 user: centred LiDAR and aligned 500mm square frame, four 20mm square corner pillars, centred 750mm acrylic disk. Nominal corner centres are +/-250mm relative to the LiDAR translation in base_link. Preserve existing laser TF. Retain 15mm tolerance and unknown pillar yaw, giving a 29.142mm circular mask radius; no old 120mm boxes. Removed hits remain NaN and post shadows unobserved. Raw stationary scan validation pending.",
+  "rear_cable_exclusion": {
+    "enabled": true,
+    "rear_start_m": 0.2,
+    "rear_end_m": 0.45,
+    "half_width_m": 0.25,
+    "note": "2026-10-27 explicit user extension after confirming cable at43-45cm: rear20-45cm, full50cm frame width; forward-only remains mandatory. Only finite actual hits inside rectangle removed. Foreground before20cm and background beyond45cm retained."
+  }
+}

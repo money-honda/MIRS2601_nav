@@ -1,0 +1,436 @@
+[
+  {
+    "fresh": true,
+    "age_s": 0.4695271230011713,
+    "inference_ms": 363.4400170012668,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": false,
+    "selected": "P01"
+  },
+  {
+    "fresh": false,
+    "age_s": 0.6299353659996996,
+    "inference_ms": 363.4400170012668,
+    "people": 0,
+    "ids": [],
+    "fast": false,
+    "selected": "P01"
+  },
+  {
+    "fresh": false,
+    "age_s": 0.7851291830011178,
+    "inference_ms": 363.4400170012668,
+    "people": 0,
+    "ids": [],
+    "fast": false,
+    "selected": "P01"
+  },
+  {
+    "fresh": false,
+    "age_s": 0.6735268170014024,
+    "inference_ms": 344.3168930007232,
+    "people": 0,
+    "ids": [],
+    "fast": false,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3047853980006039,
+    "inference_ms": 158.19319399997767,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.19637477400101488,
+    "inference_ms": 176.1203749993001,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3506151180008601,
+    "inference_ms": 176.1203749993001,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.23953191300097387,
+    "inference_ms": 174.83235400140984,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3950533370007179,
+    "inference_ms": 174.83235400140984,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.27144204000069294,
+    "inference_ms": 172.0549290002964,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.4306380830003036,
+    "inference_ms": 172.0549290002964,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3269267289997515,
+    "inference_ms": 176.46011900069425,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.21827358700102195,
+    "inference_ms": 181.42077700031223,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.37037750300078187,
+    "inference_ms": 181.42077700031223,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.25451298500047415,
+    "inference_ms": 150.01080600086425,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.1445290620013111,
+    "inference_ms": 143.79617500162567,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3033176030003233,
+    "inference_ms": 143.79617500162567,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.1947999889998755,
+    "inference_ms": 169.2257430004247,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.35297568700116244,
+    "inference_ms": 169.2257430004247,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.2359607739999774,
+    "inference_ms": 144.64519700050005,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.39591509899946686,
+    "inference_ms": 144.64519700050005,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3020608059996448,
+    "inference_ms": 160.1125389988738,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.19634418199893844,
+    "inference_ms": 172.03108899957442,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3509070169984625,
+    "inference_ms": 172.03108899957442,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.23584732800009078,
+    "inference_ms": 187.39999799981888,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3899499780000042,
+    "inference_ms": 187.39999799981888,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.27503336199879413,
+    "inference_ms": 164.9667390011018,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.4338765559987223,
+    "inference_ms": 164.9667390011018,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3288097039985587,
+    "inference_ms": 193.49220200092532,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.21461572500084003,
+    "inference_ms": 210.58027400067658,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.36883828099962557,
+    "inference_ms": 210.58027400067658,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.25421869099955074,
+    "inference_ms": 159.00478799994744,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.41094493699893064,
+    "inference_ms": 159.00478799994744,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3065098980005132,
+    "inference_ms": 163.8577739995526,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.19511500200133014,
+    "inference_ms": 175.32453599960718,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3532102120007039,
+    "inference_ms": 175.32453599960718,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.23987503200078208,
+    "inference_ms": 231.15630999927816,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.3999639260000549,
+    "inference_ms": 231.15630999927816,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.30574824099858233,
+    "inference_ms": 184.93676200159825,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  },
+  {
+    "fresh": true,
+    "age_s": 0.19235423999998602,
+    "inference_ms": 172.79818399947544,
+    "people": 1,
+    "ids": [
+      "P01"
+    ],
+    "fast": true,
+    "selected": "P01"
+  }
+]

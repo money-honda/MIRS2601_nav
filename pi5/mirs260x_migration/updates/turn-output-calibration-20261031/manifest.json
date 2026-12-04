@@ -1,0 +1,47 @@
+{
+  "files": {
+    "navigation_policy.py": {
+      "before": "ed9d2323becafcca46f2bde1872150385bdb8e2701d53e4b0d71eec40852345e",
+      "after": "6373f4fd964bc0663a5f11bca1727e080c8cade4acb5c4f081eec92b8d9f9875"
+    },
+    "pin_navigation.py": {
+      "before": "4b5f80177f404569f6cae0215dabe43f91b93ba06577779a58256d5b9ede753f",
+      "after": "e26a2d9e54f10c161e3b0e20425d578921add0de4a5f6c0274f839d7261afda9"
+    },
+    "staged_turn.py": {
+      "before": "eeb5090c847deb24947a689f3f52d703ae0ef61669abf1e9f7de41f0ead4b57c",
+      "after": "a576376625452cab1a7d4bd1198d17cfd88d4627f2d9f51ac50575984a78a8c9"
+    },
+    "turn_settings.py": {
+      "before": "dcdd6e44bd6eff9fb0dceac3aa00811afb31f04ba6dcae1a5aeffe0902a7dcbb",
+      "after": "2f7574bbe774fdd40cae9e432754c463c521bed6d27b1de069270711afd38681"
+    }
+  },
+  "unchanged": {
+    "distance_settings.py": "c73b02f0580e1567f9360712df63cd5d1f7b3a4e1211ddd0cbc753287e389377",
+    "encoder_runtime.json": "1345826e8b42451702c10e8ec79790d8ba67080ade0739f8ee86dcc4b2a845d9",
+    "encoder_runtime.py": "3a99877cc5c747465515a80a4b13c4c214968cf3696800f0b4e0fdf433851fe2",
+    "front_obstacle_logic.py": "e4c40355f637301b631a0195b799e774a7c1e298a412bf3fd309708b65fc7e72",
+    "front_obstacle_stop.py": "b6c1c85b7ea97a29e84554c1edc2d45c6d7f0356449259c6837823db89802fd8",
+    "live_scan_safety.py": "c93a0700df3e276e0cb453db2ce22c9616278c40ddf55dceb429e9b1743ab491",
+    "motion_settings.py": "e6a9ba7fcbf6b615d19dbb6306fc8e6b1bef85bf5d609e96a70f81e2eed03674",
+    "navigation_trace.py": "3db2b26784760100cf8207af6aabc78bc3c08b055624e24b991c6be9b2fa10bf",
+    "pin_nav_core.py": "7894a122313d6a088c3c6b6a3894d71ddf409ec1a23df69f7095984dee4dbc24",
+    "reload_motion.py": "5fd3dc198089ec783c4dba2f6e159ece7a3b016a768dd1090f6d8cf9f4ed12d7",
+    "robot_geometry.py": "eb854b7ff8989c2978dc2a2bc0a5fc13a86b0a5afc1e28ada5101d95024eda6f",
+    "scan_pairing.py": "b68d6fe50b2d626f1a5f95c20a71bb0a215f165e0ebfa5b12478e39d934fa04a",
+    "scan_projection.py": "a2414fc10b56f9909e9f51b2329f1aa280375cd4550886c8700b3f3dfba715a2",
+    "self_filter_config.json": "b339829d181587f0aaeb9afd22f2f58b5c84b2a0d02e1819f87bfadd00c99261",
+    "self_filter_model.py": "2b2e31ba40a969af9dce5f69adeff339c118c362a0960b252b8193d64f1d3fbd"
+  },
+  "firmware": {
+    "include/open_loop_control.hpp": {
+      "before": "e92eae133807ba38bfc072e9a3f1cd38fc3eda8cd9f9bc48ce107661657a4def",
+      "after": "90b6257e6c9593e8df7f24462739f9f03fbb75a8cca7f2f1c8f562c1336557e5"
+    },
+    "src/main.cpp": {
+      "before": "7e531288d318f9f6cc74f3fae2368644aec92c9208f89e879df2bf0da3e09056",
+      "after": "80a98a6d0b1e69541db48a0abbb5a2548ac53cc63eac2bffbaa0ed4aabf272ae"
+    }
+  }
+}

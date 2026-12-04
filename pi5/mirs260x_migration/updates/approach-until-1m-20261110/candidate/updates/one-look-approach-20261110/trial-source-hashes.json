@@ -1,0 +1,9 @@
+{
+  "tools/camera_approach/camera_lidar_navigation.py": "bfa518f99a2ff8f042f77140790b39fe6c84dd62ef73599ec7a7684137609110",
+  "tools/camera_approach/one_look_track.py": "7d96cbd1dce4d84d0e640e59ae7043287414cab51d1eff73d0ed37384c47481c",
+  "tools/camera_approach/visual_range.py": "5be42c4c77a4827f10e0d769fc5683cb8008fa9a2cfbd0eff47db886fd46d2b4",
+  "tools/camera_approach/local_approach_settings.py": "8e8cbdc1da7f13f102261eaae2eedc2d8501ef4995a5e20093877f9ef37b5cae",
+  "tools/camera_identity_approach/recognition_settings.json": "806bfe5d5334b3bda90ca29990ca964e5a34a2b969ea9c02ca99ed93b29cc447",
+  "updates/person-approach-trial-20261110/launch_approach.py": "c5d59e884da6a6d011b485fac46b3efd0cf9ba5af4e05cac4f6036f176ef52d8",
+  "updates/one-look-approach-20261110/run_once.py": "5d1196734bb96a3e4000b0ed24190235e75af07e09c543b131bd320a3c27f308"
+}

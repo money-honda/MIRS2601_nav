@@ -1,0 +1,10 @@
+{
+  "tools/timed_rotation.py": "a5db8753c41b5f96a9a0ef9c8530dc5c336c2ee37cdd94e2e0abf0f42df5d198",
+  "tools/pin_navigation.py": "0d574d609b96656c04b2acdf75e210c6d7364a7485042cc652d47cbdb13d96b9",
+  "tools/turn_settings.py": "76b1792f7fc5644b208bcafbd6d30c9d957809d6e02ebe5f0a33a5f6b290a961",
+  "tools/staged_turn.py": "78dd183c11bb488424101770fafae9b4d3c2aab53d4b740aacbb67034eb58cc3",
+  "tools/virtual_walls.py": "afbf5e602f2cdfb9a9b61bde51a19bdc9a8a1ed21a170e2463826a10a6f1dea0",
+  "tools/pin_nav_core.py": "4f1a4e43835a5728b8af95c25ac2b505ada4b7965eb88b35aeb6c6d6d832b493",
+  "tools/motion_settings.py": "79d4081bcddd973a164fa09e27bb456935ae522aed4db13c83d172787de06660",
+  "firmware/mirs_esp_pio/.pio/build/esp32dev/firmware.bin": "9e24633e8e8655739daea870c8c9515047a59bb215fca2ffa3d5a4fe3dfef1f6"
+}

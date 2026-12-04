@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "frame_id": "laser",
+  "laser_pose": [0.005, -0.005, 3.141592653589793],
+  "tolerance_m": 0.007,
+  "posts": [
+    {"name": "front_left_webcam_post", "x": 0.2500, "y": 0.1400, "width": 0.02, "depth": 0.02, "orientation_unknown": true},
+    {"name": "front_right_webcam_post", "x": 0.2560, "y": -0.1380, "width": 0.02, "depth": 0.02, "orientation_unknown": true}
+  ],
+  "calibration_note": "2026-10-19 two 20mm square posts; base_link front +X, left +Y. Both pre-turn and post-turn raw scans fitted. Post yaw is unmeasured, so enclose the physical square corners with its circumscribed circle plus capped 7mm allowance, strictly inside registered footprint. Recalibrate after mounting changes."
+}

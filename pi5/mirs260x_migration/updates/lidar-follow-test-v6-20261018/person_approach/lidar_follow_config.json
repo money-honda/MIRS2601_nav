@@ -1,0 +1,16 @@
+{
+  "_note": "LiDARのみの追従。正面±30度・0.8～3mに一人立ち、約15cm以上ゆっくり動いて対象を確定する。実寸や脚形状の調整は実機で必要。",
+  "stand_off_m": 1.0,
+  "hold_margin_m": 0.10,
+  "resume_margin_m": 0.30,
+  "max_speed_mps": 0.10,
+  "acquisition_range_min_m": 0.8,
+  "acquisition_range_max_m": 3.0,
+  "acquisition_half_angle_deg": 30.0,
+  "acquisition_duration_s": 0.8,
+  "acquisition_motion_m": 0.15,
+  "max_target_range_m": 5.0,
+  "max_person_speed_mps": 1.5,
+  "max_scan_age_s": 0.5,
+  "ambiguity_margin_m": 0.15
+}

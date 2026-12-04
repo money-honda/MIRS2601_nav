@@ -1,0 +1,11 @@
+{
+  "path": "/home/mirs2601/mirs260x_migration/updates/turn-output-calibration-20261031/manual-turn-20261031-073426.jsonl",
+  "counts": {
+    "safe": 12001,
+    "guard": 12000,
+    "diag": 6626,
+    "pose": 529
+  },
+  "elapsed_s": 600.1193830700013,
+  "motion_command_sent": false
+}

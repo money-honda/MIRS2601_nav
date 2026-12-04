@@ -1,0 +1,13 @@
+{
+  "native_size": [
+    1920,
+    1080
+  ],
+  "full_received_fps": 4.51,
+  "head_received_fps": 5.15,
+  "median_interval_ms": 187,
+  "frames_each": 12,
+  "unit_tests": 5,
+  "motion_started": false,
+  "transport": "latest_frame_mjpeg"
+}

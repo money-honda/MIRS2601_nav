@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "firmware_uploaded": false,
+  "robot_motion_command_sent": false,
+  "python_tests": 9,
+  "firmware_host_test": true,
+  "firmware_binary": "/home/mirs2601/mirs260x_migration/updates/single-turn-arrival-20261102/build-project/.pio/build/esp32dev/firmware.bin",
+  "firmware_binary_sha256": "9e24633e8e8655739daea870c8c9515047a59bb215fca2ffa3d5a4fe3dfef1f6",
+  "live_sources_unchanged": true,
+  "elapsed_s": 90.30273723602295
+}

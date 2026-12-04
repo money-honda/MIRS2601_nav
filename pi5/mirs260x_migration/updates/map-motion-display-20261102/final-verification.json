@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "web_cache_samples": [
+    {
+      "method": "tf_motion_compensated",
+      "points": 439,
+      "age_s": 0.6445025469318848,
+      "map_cells": 16640,
+      "nav_active": false
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 435,
+      "age_s": 0.40330489092578126,
+      "map_cells": 16640,
+      "nav_active": false
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 435,
+      "age_s": 0.6656866829942627,
+      "map_cells": 16640,
+      "nav_active": false
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 436,
+      "age_s": 0.42577496296252443,
+      "map_cells": 16640,
+      "nav_active": false
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 436,
+      "age_s": 0.6870087695726318,
+      "map_cells": 16640,
+      "nav_active": false
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 433,
+      "age_s": 0.45952253576623536,
+      "map_cells": 16640,
+      "nav_active": false
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 433,
+      "age_s": 0.7195349239956055,
+      "map_cells": 16640,
+      "nav_active": false
+    },
+    {
+      "method": "tf_motion_compensated",
+      "points": 436,
+      "age_s": 0.47556173781103517,
+      "map_cells": 16640,
+      "nav_active": false
+    }
+  ],
+  "service": "active"
+}

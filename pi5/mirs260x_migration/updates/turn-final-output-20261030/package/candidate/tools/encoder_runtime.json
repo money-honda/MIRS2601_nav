@@ -1,0 +1,5 @@
+{
+  "use_encoders": false,
+  "motor_control": "open_loop",
+  "note": "Temporary functional test mode; restore encoder PID only after cable repair and mode verification."
+}

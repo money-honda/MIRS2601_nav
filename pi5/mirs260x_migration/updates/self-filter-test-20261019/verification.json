@@ -1,0 +1,1 @@
+{"version": "lidar-person-follow-20261019-v10-self-filter-policy6", "checks": ["self-pure", "self-callback", "self-ros", "person-pure", "person-control", "person-ros"], "passed": true, "raw_parent_hashes_verified": true}

@@ -1,0 +1,2462 @@
+[
+  {
+    "stamp": [
+      1793373735,
+      927776543
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373736,
+      30272571
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373736,
+      129252235
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373736,
+      229141391
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373736,
+      328087351
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373736,
+      426926048
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373736,
+      529642104
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373736,
+      628924537
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373736,
+      729536084
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373736,
+      830325822
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373736,
+      931218619
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 91
+  },
+  {
+    "stamp": [
+      1793373737,
+      31934689
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373737,
+      131153828
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373737,
+      230460155
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373737,
+      328752747
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373737,
+      433654669
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373737,
+      531485136
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373737,
+      632316842
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373737,
+      730609564
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373737,
+      829492211
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373737,
+      928742054
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373738,
+      28592269
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373738,
+      128705031
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373738,
+      226750619
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373738,
+      326065339
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373738,
+      426533964
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373738,
+      524673907
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373738,
+      624020961
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373738,
+      728154975
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373738,
+      828246662
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373738,
+      927415933
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373739,
+      29196969
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373739,
+      129167120
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373739,
+      228636107
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373739,
+      327817604
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373739,
+      431509460
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373739,
+      532840337
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373739,
+      631548320
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373739,
+      729903255
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 101
+  },
+  {
+    "stamp": [
+      1793373739,
+      828740945
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373739,
+      929289076
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373740,
+      27341095
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 91
+  },
+  {
+    "stamp": [
+      1793373740,
+      126640711
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373740,
+      227288812
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373740,
+      326571834
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373740,
+      425943378
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373740,
+      523936009
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373740,
+      625277631
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373740,
+      727112472
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373740,
+      826824896
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373740,
+      926943148
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373741,
+      25270142
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373741,
+      125456159
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373741,
+      223458775
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 102
+  },
+  {
+    "stamp": [
+      1793373741,
+      323402747
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373741,
+      431239664
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373741,
+      525857196
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373741,
+      625148111
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373741,
+      725892608
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373741,
+      824660322
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373741,
+      927985897
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373742,
+      26843800
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373742,
+      127185566
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373742,
+      226916850
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373742,
+      324914341
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 101
+  },
+  {
+    "stamp": [
+      1793373742,
+      423868490
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373742,
+      523215948
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373742,
+      623702941
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373742,
+      723013805
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 88
+  },
+  {
+    "stamp": [
+      1793373742,
+      822277130
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373742,
+      921581920
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373743,
+      21039623
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373743,
+      119631061
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373743,
+      223214300
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373743,
+      322499593
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373743,
+      421453876
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373743,
+      522054209
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373743,
+      625636837
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373743,
+      724119513
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373743,
+      823913488
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373743,
+      922362607
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373744,
+      29065979
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373744,
+      126438329
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373744,
+      226246567
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373744,
+      325233040
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373744,
+      424453334
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373744,
+      523821171
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373744,
+      623091967
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373744,
+      722482489
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373744,
+      821023392
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373744,
+      920937486
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373745,
+      20625222
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373745,
+      119015439
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373745,
+      217846281
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 92
+  },
+  {
+    "stamp": [
+      1793373745,
+      318514383
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373745,
+      417715995
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373745,
+      520051315
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373745,
+      623266791
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373745,
+      718616952
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373745,
+      818058961
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373745,
+      917608529
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373746,
+      22212789
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 92
+  },
+  {
+    "stamp": [
+      1793373746,
+      120389800
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373746,
+      219544452
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373746,
+      319975087
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373746,
+      418267990
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373746,
+      518726849
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373746,
+      622627609
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373746,
+      720942624
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373746,
+      819907289
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373746,
+      919194759
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373747,
+      20418790
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373747,
+      119015003
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 92
+  },
+  {
+    "stamp": [
+      1793373747,
+      218398591
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373747,
+      316464343
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373747,
+      417285734
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 92
+  },
+  {
+    "stamp": [
+      1793373747,
+      515135239
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373747,
+      617670535
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373747,
+      715105971
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373747,
+      813458843
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373747,
+      916656511
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373748,
+      17951807
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373748,
+      115892781
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373748,
+      220262322
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373748,
+      318717553
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373748,
+      420249655
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373748,
+      518143998
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373748,
+      616139269
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373748,
+      715921559
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373748,
+      815774869
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373748,
+      915003457
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373749,
+      14986142
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373749,
+      114717396
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373749,
+      212094745
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373749,
+      311957189
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373749,
+      421144086
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 101
+  },
+  {
+    "stamp": [
+      1793373749,
+      517238710
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373749,
+      613816998
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373749,
+      715151561
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373749,
+      816997640
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373749,
+      914376026
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373750,
+      18005438
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373750,
+      115286213
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373750,
+      216147580
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373750,
+      315929710
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373750,
+      412727915
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373750,
+      512685884
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373750,
+      612506293
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373750,
+      711720535
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373750,
+      811025706
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 101
+  },
+  {
+    "stamp": [
+      1793373750,
+      910179502
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373751,
+      9718570
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373751,
+      107721760
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373751,
+      208339327
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373751,
+      307680632
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373751,
+      406713317
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373751,
+      512075252
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373751,
+      612205693
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373751,
+      709197074
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373751,
+      807645574
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373751,
+      907789034
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373752,
+      10338531
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373752,
+      110777004
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373752,
+      210269132
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373752,
+      308451128
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373752,
+      408716947
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373752,
+      511991784
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373752,
+      611832979
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373752,
+      710205036
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373752,
+      809561901
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373752,
+      908693592
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 92
+  },
+  {
+    "stamp": [
+      1793373753,
+      8948226
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373753,
+      108473081
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373753,
+      206514317
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373753,
+      306387349
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373753,
+      405239536
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373753,
+      504546421
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373753,
+      603770082
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373753,
+      703040966
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373753,
+      803970587
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373753,
+      903058892
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373754,
+      9322659
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373754,
+      106953774
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373754,
+      205273633
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373754,
+      303329020
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373754,
+      403940228
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373754,
+      503124539
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373754,
+      602583914
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373754,
+      706165121
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373754,
+      804562519
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373754,
+      903938743
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373755,
+      2899251
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373755,
+      108975243
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373755,
+      205894673
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373755,
+      305110285
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373755,
+      404464716
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373755,
+      504891551
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 90
+  },
+  {
+    "stamp": [
+      1793373755,
+      606030130
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373755,
+      703005320
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373755,
+      802116318
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373755,
+      902103361
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373756,
+      540505
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373756,
+      99512465
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 101
+  },
+  {
+    "stamp": [
+      1793373756,
+      204634949
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373756,
+      303593612
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373756,
+      401959460
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373756,
+      502441319
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373756,
+      601703306
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373756,
+      699995245
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373756,
+      799060301
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373756,
+      899349820
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 93
+  },
+  {
+    "stamp": [
+      1793373756,
+      997682352
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373757,
+      99729004
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373757,
+      196599013
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373757,
+      297735858
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373757,
+      399640043
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373757,
+      498581635
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373757,
+      597934943
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373757,
+      699914296
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373757,
+      802526225
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 91
+  },
+  {
+    "stamp": [
+      1793373757,
+      901191104
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 92
+  },
+  {
+    "stamp": [
+      1793373757,
+      999647848
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373758,
+      99852890
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373758,
+      198478939
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373758,
+      298668518
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373758,
+      396931833
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 100
+  },
+  {
+    "stamp": [
+      1793373758,
+      499425076
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373758,
+      597655242
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 101
+  },
+  {
+    "stamp": [
+      1793373758,
+      699521188
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 95
+  },
+  {
+    "stamp": [
+      1793373758,
+      794959878
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373758,
+      894419138
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373758,
+      993817433
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373759,
+      97304988
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 99
+  },
+  {
+    "stamp": [
+      1793373759,
+      196038599
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373759,
+      295725999
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373759,
+      395203745
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373759,
+      498115578
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373759,
+      597465264
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373759,
+      698430371
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373759,
+      798976723
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 97
+  },
+  {
+    "stamp": [
+      1793373759,
+      895136162
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373759,
+      997121782
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373760,
+      99979395
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 98
+  },
+  {
+    "stamp": [
+      1793373760,
+      197762850
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 96
+  },
+  {
+    "stamp": [
+      1793373760,
+      296947534
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": true,
+    "verified_healthy": true,
+    "masked_return_count": 94
+  },
+  {
+    "stamp": [
+      1793373760,
+      399311595
+    ],
+    "raw_healthy": true,
+    "filtered_healthy": false,
+    "verified_healthy": true,
+    "masked_return_count": 92
+  }
+]
