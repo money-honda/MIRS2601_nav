@@ -19,6 +19,15 @@ DEFAULT_ROOT = Path('/home/mirs2601/mirs260x_migration')
 HTTP = build_opener(ProxyHandler({}))
 
 
+def startup_sound():
+    """Play on the Pi 4 speaker through the LAN sink (SETUP.README.md). Never blocks the trial."""
+    try:
+        subprocess.Popen(['paplay', '-d', 'mirs_pi4', '/usr/share/sounds/alsa/Front_Center.wav'],
+                         stdin=subprocess.DEVNULL)
+    except OSError as exc:
+        print(f'起動音を鳴らせません: {exc}', flush=True)
+
+
 def settings(root):
     path = root / 'updates/gaze-approach-test-20261113/gaze_settings.json'
     values = json.loads(path.read_text())
@@ -198,6 +207,7 @@ def main():
         return demo(args.search_only)
     args.root = args.root.resolve()
     angles = settings(args.root)
+    startup_sound()
     if args.drive:
         from ros_trial import drive
         return drive(args, camera, angles)
