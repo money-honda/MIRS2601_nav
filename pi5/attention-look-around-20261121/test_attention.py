@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from attention import Attention, LookAround, observation
 from ros_trial import controller_class
-from camera_entry import face_jpeg
+from camera_entry import add_face_tracking, face_jpeg
 from stress_node import StressWindow, check_url
 import cv2
 import numpy
@@ -345,6 +345,45 @@ class StressTests(unittest.TestCase):
             data = face_jpeg(noise, box)
             self.assertLessEqual(len(data), 1_000_000)
             self.assertEqual(cv2.imdecode(numpy.frombuffer(data, numpy.uint8), 1).shape, (720, 720, 3))
+
+    def test_chosen_face_is_followed_until_lost(self):
+        def person(pid, x):
+            return dict(person_id=pid, identity_state='confirmed', face_bbox_xywh=[x, 0, 40, 40])
+
+        calls = []
+
+        class Detector:
+            def __init__(self):
+                self.identity = NS(select=lambda pid: calls.append('select ' + pid),
+                                   release=lambda: calls.append('release'))
+                self.full, self.face = [], []
+
+            def detect(self, _frame):
+                calls.append('full')
+                return self.full
+
+            def detect_selected_face(self, _frame, pid, box):
+                calls.append(f'face {pid} {box[0]}')
+                return self.face
+
+        add_face_tracking(NS(PersonDetector=Detector))
+        node = Detector()
+        with patch('camera_entry.time.monotonic', return_value=10.):
+            node.full = [person('P01', 1), person('P02', 2)]
+            node.detect(None)                        # two people: nobody is chosen
+            node.full = [person('P01', 5)]
+            node.detect(None)
+            node.face = [person('P01', 9)]
+            node.detect(None)
+            self.assertEqual(calls, ['full', 'full', 'select P01', 'face P01 5'])
+            calls.clear()
+            node.face, node.full = [], [person('P02', 2)]
+            self.assertEqual([node.detect(None) for _ in range(5)], [[]] * 5)  # never switches person
+            self.assertEqual(calls, ['face P01 9'] * 5 + ['full'])
+        calls.clear()
+        with patch('camera_entry.time.monotonic', return_value=14.):
+            self.assertEqual(node.detect(None), node.full)
+        self.assertEqual(calls, ['face P01 9', 'release', 'full', 'select P02'])
 
     def test_approach_waits_for_high_stress_of_same_person(self):
         class Legacy(SimulatedLegacy):

@@ -10,6 +10,7 @@ import math
 import os
 import ssl
 import threading
+import time
 import uuid
 from urllib.parse import urlsplit
 from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener
@@ -99,6 +100,7 @@ def main():
     def worker():
         run_id, token, last = uuid.uuid4().hex, os.environ.get('STRESS_TOKEN'), None
         while not stop.is_set():
+            started = time.monotonic()
             try:
                 sent = send(port, url, token, run_id, last, server)
                 if sent is not None:
@@ -112,7 +114,7 @@ def main():
                 # 503 from /face.jpg is normal while nobody is in view.
                 node.get_logger().warn(f'評価待ち: {error}', throttle_duration_sec=5.0)
                 stop.wait(.5)
-            stop.wait(.1)
+            stop.wait(max(0., .1 - (time.monotonic() - started)))  # about 10 fps, as the server expects
 
     thread = threading.Thread(target=worker, daemon=True)
     thread.start()

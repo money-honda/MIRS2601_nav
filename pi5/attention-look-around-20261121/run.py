@@ -62,6 +62,9 @@ def camera(args):
         time.sleep(.5)
     env = dict(os.environ, MIRS_SFACE_BACKEND='onnxruntime', MIRS_SELECTED_FACE_TRACKING='0',
                MIRS_SFACE_PROVENANCE=str(args.root/'updates/camera-approach-resume-20261031/sface-runtime-provenance.json'))
+    env.pop('MIRS_STRESS_CAPTURE', None)
+    if args.stress_url and not args.search_only:
+        env['MIRS_STRESS_CAPTURE'] = args.stress_capture  # also follows the evaluated face
     entry = Path(__file__).with_name('camera_entry.py')
     child = subprocess.Popen([str(python), str(entry), str(preview.parent), '--width', '1280', '--height', '720',
                               '--device', str(devices[0]), '--port', str(args.camera_port)],
@@ -172,6 +175,8 @@ def main():
     cli.add_argument('--stress-url', help='ストレス評価サーバーのURL。指定すると高ストレス判定後にだけ接近する')
     cli.add_argument('--stress-seconds', type=float, default=20., help='1回の判定で平均する秒数')
     cli.add_argument('--stress-threshold', type=float, default=66., help='接近する平均ストレス値(0～100)')
+    cli.add_argument('--stress-capture', default='1920x1080', choices=('1920x1080', '1280x720'),
+                     help='ストレス評価時のカメラ取得解像度')
     cli.add_argument('--stress-ca', type=Path, help='自己署名のサーバー証明書(cert.pem)')
     cli.add_argument('--require-arrival', action='store_true')
     args = cli.parse_args()

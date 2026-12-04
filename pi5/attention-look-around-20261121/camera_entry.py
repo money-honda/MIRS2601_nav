@@ -4,6 +4,7 @@ Adds GET /face.jpg: a square crop around the single confirmed face, taken from t
 original capture frame (the stock /frame.jpg is 480px wide with boxes drawn on it).
 """
 from dataclasses import replace
+import os
 from pathlib import Path
 import sys
 import time
@@ -11,6 +12,46 @@ import time
 FACE_SIZE = 720        # fixed output so the estimator sees a constant image size
 FACE_SCALE = 2.2       # crop side / face size
 MAX_BYTES = 1_000_000
+LOST_SECONDS = 3.0     # release the evaluated person after this long without their face
+FULL_SEARCH_EVERY = 5  # every n-th miss also searches the whole frame
+
+
+def add_face_tracking(detector):
+    """Once one person is confirmed, process only the area around their face.
+
+    The crop comes from the full capture frame, so a distant face keeps all its pixels.
+    ponytail: others are not detected while a face is followed; add a periodic
+    full-frame people count if the approach has to notice bystanders.
+    """
+    detect = detector.PersonDetector.detect
+
+    def usable(people):
+        return [p for p in people if p.get('identity_state') == 'confirmed' and p.get('face_bbox_xywh') is not None]
+
+    def follow(self, frame):
+        lock = getattr(self, 'stress_lock', None)
+        if lock:
+            people = self.detect_selected_face(frame, lock['person'], lock['box'])
+            if not people:
+                lock['misses'] += 1
+                if lock['misses'] % FULL_SEARCH_EVERY == 0:
+                    people = [p for p in usable(detect(self, frame)) if p['person_id'] == lock['person']]
+            if people:
+                lock.update(box=people[0]['face_bbox_xywh'], seen=time.monotonic(), misses=0)
+                return people
+            if time.monotonic() - lock['seen'] <= LOST_SECONDS:
+                return []
+            self.stress_lock = None
+            self.identity.release()
+        people = detect(self, frame)
+        if len(people) == 1 and usable(people):
+            person = people[0]
+            self.identity.select(person['person_id'])
+            self.stress_lock = dict(person=person['person_id'], box=person['face_bbox_xywh'],
+                                    seen=time.monotonic(), misses=0)
+        return people
+
+    detector.PersonDetector.detect = follow
 
 
 def face_jpeg(frame, box):
@@ -83,6 +124,12 @@ def main():
     import detector
     import preview
     import state
+    size = os.environ.get('MIRS_STRESS_CAPTURE')
+    if size:
+        width, height = map(int, size.split('x'))
+        worker = preview.worker  # preview.main only accepts up to 1280x720
+        preview.worker = lambda store, stop, device, *_: worker(store, stop, device, width, height)
+        add_face_tracking(detector)  # before add_face_endpoint, which wraps detect again
     add_face_endpoint(preview, detector, state)
     preview.main()
 
