@@ -11,7 +11,7 @@ import sys
 import time
 from urllib.request import ProxyHandler, build_opener
 
-from attention import Attention, LookAround, observation
+from attention import Attention, HOLD_SECONDS, LookAround, observation
 from stress_node import check_url, opener
 
 
@@ -111,13 +111,13 @@ def observe(args, child, angles):
             raise RuntimeError('人物認識カメラが終了しました')
         seen, reason = read_status(args.camera_port, *angles)
         gate.feed(seen, reason, time.time())
-        label = (f'顔向きを確認中 {min(gate.seconds, 5.):.1f} / 5.0秒'
+        label = (f'顔向きを確認中 {min(gate.seconds, HOLD_SECONDS):.1f} / {HOLD_SECONDS:.1f}秒'
                  if gate.current is not None else gate.reason)
         if label != last:
             print(label, flush=True)
             last = label
         if gate.lock(time.time()):
-            print('5秒の連続確認が成立しました。確認モードの接近条件を満たしました。', flush=True)
+            print(f'合計{HOLD_SECONDS:g}秒の確認が成立しました。確認モードの接近条件を満たしました。', flush=True)
             return
         time.sleep(.04)
 
@@ -153,7 +153,7 @@ def demo(search_only=False):
                 return
         gate.feed(seen, reason, stamp)
         if frame % 5 == 0:
-            print(f'模擬: 同じ人の顔向き {gate.seconds:.1f} / 5.0秒')
+            print(f'模擬: 同じ人の顔向き {gate.seconds:.1f} / {HOLD_SECONDS:.1f}秒')
     if not gate.lock(stamp):
         raise RuntimeError('Demo did not qualify')
     print('模擬: 接近開始')
@@ -173,6 +173,7 @@ def main():
     cli.add_argument('--stress-seconds', type=float, default=20., help='1回の判定で平均する秒数')
     cli.add_argument('--stress-threshold', type=float, default=66., help='接近する平均ストレス値(0～100)')
     cli.add_argument('--stress-ca', type=Path, help='自己署名のサーバー証明書(cert.pem)')
+    cli.add_argument('--require-arrival', action='store_true')
     args = cli.parse_args()
     if args.stress_url:
         try:
@@ -182,6 +183,8 @@ def main():
             cli.error(str(exc))
     if not (5 <= args.stress_seconds <= 600 and 0 <= args.stress_threshold <= 100):
         cli.error('--stress-seconds は5～600、--stress-threshold は0～100を指定してください')
+    if args.require_arrival and (not args.drive or args.search_only):
+        cli.error('--require-arrival には接近走行を指定してください')
     if not 1024 <= args.camera_port <= 65535:
         cli.error('カメラ用ポートは1024～65535を指定してください')
     if args.search_only and not (args.demo or args.drive):
@@ -206,6 +209,6 @@ if __name__ == '__main__':
     try:
         main()
     except KeyboardInterrupt:
-        print('終了しました。', flush=True)
+        raise SystemExit(130)
     except (OSError, RuntimeError, ValueError, ImportError, KeyError) as exc:
         raise SystemExit(f'起動・試験を終了しました: {exc}')

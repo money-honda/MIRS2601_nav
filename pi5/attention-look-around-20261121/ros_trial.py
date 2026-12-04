@@ -9,6 +9,8 @@ from types import SimpleNamespace
 
 from attention import Attention, HOLD_SECONDS, MAX_AGE, LookAround, Observation
 
+TARGET_GRACE_SECONDS = 10.0
+
 
 VERDICT_AGE = 10.
 PERSON_HOLD = 3.
@@ -19,6 +21,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
         def __init__(self, config, settings, packets, overflow):
             self.attention = Attention()
             self.look = LookAround()
+            self.resume_search = False
             self.searching = False
             self.packets = packets
             self.overflow = overflow
@@ -61,7 +64,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
         @staticmethod
         def reject(response):
             response.success = False
-            response.message = 'この試験では5秒の確認と内部の安全確認から開始します'
+            response.message = f'この試験では{HOLD_SECONDS:g}秒の確認と内部の安全確認から開始します'
             return response
 
         def sensors_ready(self):
@@ -172,8 +175,17 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
 
         def control(self):
             now = self.clock()
+            if self.resume_search and self.publisher is None:
+                self.attention = Attention()
+                self.look = LookAround()
+                self.resume_search = False
             if self.overflow.is_set():
                 self.attention.stop('カメラ判定を処理しきれないため停止')
+            elif self.motion_active and self.attention.ended:
+                previous_attention = self.attention
+                self.attention = Attention()
+                self.attention.locked = previous_attention.locked
+                self.attention.high_water = previous_attention.high_water
             while not self.attention.ended:
                 try:
                     seen, reason = self.packets.get_nowait()
@@ -185,8 +197,22 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                 if search_only and isinstance(seen, Observation) and -.1 <= now - seen.stamp <= MAX_AGE:
                     self.finish('search_complete', '人物を確認したため探索を終了しました')
                     break
+                if (self.motion_active and self.attention.current is None
+                        and isinstance(seen, Observation) and seen.identity == self.attention.locked
+                        and -.1 <= now - seen.stamp <= MAX_AGE
+                        and seen.stamp > self.attention.high_water.stamp):
+                    self.attention.current = seen
                 self.attention.feed(None if self.searching else seen, reason, now)
             self.attention.expire(now)
+            if self.motion_active and (self.attention.ended or self.attention.current is None):
+                self.zero()
+                if self.overflow.is_set():
+                    self.finish('error', self.attention.reason)
+                elif time.monotonic() - self.started >= TARGET_GRACE_SECONDS:
+                    self.finish('timeout', '対象を追跡できなくなったため停止し、人物探索に戻ります')
+                    self.resume_search = True
+                else:
+                    return
             if self.attention.ended and self.armed:
                 self.finish('error', self.attention.reason)
             handled_search = self.control_search()
@@ -196,6 +222,8 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                         self.advance(now)
                     elif self.look.finished:
                         self.finish('search_complete', '探索旋回を終了しました')
+                if self.motion_active:
+                    self.observer_heartbeat_at = time.monotonic()
                 super().control()
             if self.motion_active and self.state in ('waiting_obstacle', 'waiting_distance'):
                 self.finish('error', '接近を中断しました: ' + self.message)
@@ -204,7 +232,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             elif self.attention.locked:
                 line = self.message
             elif self.attention.current and self.attention.seconds < HOLD_SECONDS:
-                line = f'顔向きの合計 {self.attention.seconds:.1f} / 5.0秒'
+                line = f'顔向きの合計 {self.attention.seconds:.1f} / {HOLD_SECONDS:.1f}秒'
             elif handled_search:
                 line = self.message
             else:
@@ -223,7 +251,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             if not self.attention.ready(now) or now - self.last_preview < .25:
                 return
             if not self.stress_passed(now):
-                self.attention.reason = '5秒確認済み・ストレス評価がしきい値以上になるのを待っています'
+                self.attention.reason = f'{HOLD_SECONDS:g}秒確認済み・ストレス評価がしきい値以上になるのを待っています'
                 return
             self.last_preview = now
             current = self.attention.current
@@ -234,12 +262,12 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             self.body_box = self.target.body_box
             result = super().preview(trigger.Request(), trigger.Response())
             if not result.success:
-                self.attention.reason = '5秒確認済み・距離確認待ち: ' + result.message
+                self.attention.reason = f'{HOLD_SECONDS:g}秒確認済み・距離確認待ち: ' + result.message
                 return
             if not self.attention.lock(self.clock()):
                 self.finish('error', '開始直前に顔向きの判定が古くなりました')
             else:
-                self.message = '5秒確認済み・LiDARで同じ方向の反射を確認中'
+                self.message = f'{HOLD_SECONDS:g}秒確認済み・LiDARで同じ方向の反射を確認中'
 
     return Controller
 
@@ -265,7 +293,7 @@ def drive(args, camera, angles):
             raise RuntimeError('本体の障害物停止がOFFです。この試験にはONが必要です')
         shape = legacy.SHAPE_SETTINGS
         center_distance = shape.robot_radius_m + max(1.10, shape.human_clearance_m)
-        settings = legacy.ShapeApproachSettings(linear_mps=.1, angular_rps=.4, max_duration_s=20.,
+        settings = legacy.ShapeApproachSettings(linear_mps=.1, angular_rps=.4, max_duration_s=None,
             stop_distance_m=center_distance, reference_distance_m=max(1.5, center_distance+.1))
         config = legacy.base.Configuration.load(root/'tools/camera_approach/config.json')
         if args.search_only:
@@ -276,8 +304,12 @@ def drive(args, camera, angles):
         if args.stress_url and not args.search_only:
             from std_msgs.msg import String as stress_type
         with camera(args) as child, stress_node(args):
-            run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,
+            outcome = run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,
                      search_only=args.search_only, stress_type=stress_type)
+        if args.require_arrival:
+            if outcome not in ('arrived', 'at_standoff'):
+                raise RuntimeError('対象への到着を確認できませんでした')
+            wait_zero_output()
 
 
 def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False,
@@ -314,9 +346,9 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
         worker.start()
         while base.rclpy.ok():
             base.rclpy.spin_once(node, timeout_sec=.05)
-            if node.attention.ended and node.publisher is None:
+            if node.attention.ended and node.publisher is None and not node.resume_search:
                 print('試行を終了しました。再実行するまで待機します。', flush=True)
-                break
+                return node.state
     except (KeyboardInterrupt, base.ExternalShutdownException):
         pass
     finally:
