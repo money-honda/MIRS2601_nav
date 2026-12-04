@@ -14,6 +14,7 @@ FACE_SCALE = 2.2       # crop side / face size
 MAX_BYTES = 1_000_000
 LOST_SECONDS = 3.0     # release the evaluated person after this long without their face
 FULL_SEARCH_EVERY = 5  # every n-th miss also searches the whole frame
+SFACE_THREADS = 2      # Pi 5, face ID alone: 1=71ms, 2=44ms, 3=39ms
 
 
 def add_face_tracking(detector):
@@ -52,6 +53,26 @@ def add_face_tracking(detector):
         return people
 
     detector.PersonDetector.detect = follow
+
+
+def add_face_threads(features, ort):
+    """The stock face ID runs ONNX on one thread; give it more for this process only."""
+    init = features.FaceFeatures.__init__
+
+    def threaded_init(self):
+        session = ort.InferenceSession
+
+        def threaded(model, sess_options, **kwargs):
+            sess_options.intra_op_num_threads = SFACE_THREADS
+            return session(model, sess_options=sess_options, **kwargs)
+
+        ort.InferenceSession = threaded
+        try:
+            init(self)
+        finally:
+            ort.InferenceSession = session
+
+    features.FaceFeatures.__init__ = threaded_init
 
 
 def face_jpeg(frame, box):
@@ -130,6 +151,10 @@ def main():
         worker = preview.worker  # preview.main only accepts up to 1280x720
         preview.worker = lambda store, stop, device, *_: worker(store, stop, device, width, height)
         add_face_tracking(detector)  # before add_face_endpoint, which wraps detect again
+        if os.environ.get('MIRS_SFACE_BACKEND') == 'onnxruntime':
+            import face_identity
+            import onnxruntime
+            add_face_threads(face_identity, onnxruntime)
     add_face_endpoint(preview, detector, state)
     preview.main()
 

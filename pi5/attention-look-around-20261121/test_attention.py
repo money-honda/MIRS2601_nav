@@ -1,14 +1,16 @@
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import unittest
 from queue import Queue
-from threading import Event
+from threading import Event, Thread
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
 from attention import Attention, LookAround, observation
 from ros_trial import controller_class
-from camera_entry import add_face_tracking, face_jpeg
-from stress_node import StressWindow, check_url
+from camera_entry import SFACE_THREADS, add_face_threads, add_face_tracking, face_jpeg
+from stress_node import StressServer, StressWindow, check_url, upload
+from stress_server_tls import FIXED_BASELINE, fixed_baseline, keep_alive, keep_order
 import cv2
 import numpy
 
@@ -320,17 +322,66 @@ class SearchTests(unittest.TestCase):
 
 
 class StressTests(unittest.TestCase):
-    def test_window_mean_restart_and_baseline(self):
-        window = StressWindow(10., 66., 8)
-        self.assertIsNone(window.feed(('cam', 'a'), 100., None))
-        results = [window.feed(('cam', 'a'), 101. + i, 80) for i in range(11)]
-        self.assertEqual(results[:10], [None] * 10)
-        self.assertEqual((results[10]['mean'], results[10]['high']), (80, True))
-        for i in range(10):
-            window.feed(('cam', 'a'), 120. + i, 90)
-        self.assertIsNone(window.feed(('cam', 'b'), 130., 90))  # person change restarts
-        low = [window.feed(('cam', 'b'), 131. + i, 10) for i in range(10)][-1]
-        self.assertFalse(low['high'])
+    def test_window_closes_on_time_whatever_the_reply_order(self):
+        window = StressWindow(1.8, 66., 3)
+        for i in range(4):
+            window.open(('cam', 'a'), 100. + i * .1)
+        for stamp, score in ((100.2, 90), (100.0, 70), (99.0, 0), (100.1, None), (100.3, 80)):
+            window.add(('cam', 'a'), stamp, score)  # late reply from before the window is ignored
+        self.assertIsNone(window.close(101.7))
+        verdict = window.close(101.81)
+        self.assertEqual((verdict['since'], verdict['stamp'], verdict['mean'], verdict['samples'], verdict['high']),
+                         (100., 100.3, 80, 3, True))
+        self.assertIsNone(window.close(200.))
+        window.open(('cam', 'a'), 102.)
+        window.open(('cam', 'b'), 103.)  # person change restarts
+        window.add(('cam', 'a'), 103.1, 90)
+        window.add(('cam', 'b'), 103., 10)
+        self.assertIsNone(window.close(104.))
+        self.assertIs(window.close(104.81), False)  # too few scores: no verdict
+
+    def test_new_person_uses_fixed_baseline_until_learned(self):
+        class Store:
+            known = None
+
+            def passive_baseline_dict(self, _pid):
+                return self.known
+
+        fixed_baseline(NS(PersonStore=Store))
+        store = Store()
+        self.assertEqual(store.passive_baseline_dict(1)['brow_mean'], FIXED_BASELINE['brow'][0])
+        store.known = {'brow_mean': .5}
+        self.assertEqual(store.passive_baseline_dict(1), {'brow_mean': .5})
+
+    def test_overtaken_upload_is_not_processed(self):
+        seen = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen.append(self.rfile.read(int(self.headers['Content-Length'])))
+                self.send_response(200)
+                self.send_header('Content-Length', '12')
+                self.end_headers()
+                self.wfile.write(b'{"score": 1}')
+
+            def log_message(self, *_args):
+                pass
+
+        keep_alive(Handler)
+        keep_order(Handler)
+        web = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        Thread(target=web.serve_forever, daemon=True).start()
+        server = StressServer(f'http://127.0.0.1:{web.server_port}/')
+        try:
+            with patch.dict('os.environ', {}, clear=True):
+                scores = [upload(server, None, 'run', (None, stamp, str(stamp).encode()))
+                          for stamp in (1.0, 3.0, 2.0, 4.0)]
+        finally:
+            server.connection.close()
+            web.shutdown()
+            web.server_close()
+        self.assertEqual(scores, [1, 1, None, 1])
+        self.assertEqual(seen, [b'1.0', b'3.0', b'4.0'])
 
     def test_clear_text_url_is_refused(self):
         for url in ('https://192.168.1.5:8000/', 'http://127.0.0.1:8800/'):
@@ -338,6 +389,54 @@ class StressTests(unittest.TestCase):
         for url in ('http://192.168.1.5:8000/', 'ftp://x/', 'auto'):
             with self.assertRaises(ValueError):
                 check_url(url)
+
+    def test_connection_is_reused_and_dropped_on_error(self):
+        peers = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers['Content-Length']))
+                peers.append(self.client_address[1])
+                self.send_response(401 if body == b'bad' else 200)
+                self.send_header('Content-Length', '2')
+                self.end_headers()
+                self.wfile.write(b'{}')
+
+            def log_message(self, *_args):
+                pass
+
+        keep_alive(Handler)
+        web = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        Thread(target=web.serve_forever, daemon=True).start()
+        server = StressServer(f'http://127.0.0.1:{web.server_port}/')
+        try:
+            self.assertEqual([server.post(b'ok', {}), server.post(b'ok', {})], [b'{}'] * 2)
+            with self.assertRaises(OSError):
+                server.post(b'bad', {})
+            self.assertEqual(server.post(b'ok', {}), b'{}')
+        finally:
+            server.connection.close()
+            web.shutdown()
+            web.server_close()
+        self.assertEqual(len(set(peers[:3])), 1)
+        self.assertNotEqual(peers[3], peers[0])
+
+    def test_face_id_gets_more_threads_only_while_loading(self):
+        used = []
+
+        def session(_model, sess_options, **_kwargs):
+            used.append(sess_options.intra_op_num_threads)
+
+        ort = NS(InferenceSession=session)
+
+        class Features:
+            def __init__(self):
+                ort.InferenceSession('m', sess_options=NS(intra_op_num_threads=1), providers=[])
+
+        add_face_threads(NS(FaceFeatures=Features), ort)
+        Features()
+        self.assertEqual(used, [SFACE_THREADS])
+        self.assertIs(ort.InferenceSession, session)
 
     def test_face_crop_is_fixed_size_and_under_limit(self):
         noise = numpy.random.randint(0, 256, (720, 1280, 3), numpy.uint8)
