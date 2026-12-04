@@ -1,0 +1,24 @@
+# リポジトリ直下から make sound <コマンド> を実行する。手順は SETUP.README.md
+# Pi 4 / Pi 5 は機種名から自動判定する。判定できない場合は PI=4 か PI=5 を付ける。
+PI ?= $(shell grep -ao 'Raspberry Pi [45]' /proc/device-tree/model 2>/dev/null | grep -o '[45]$$')
+
+ifeq ($(firstword $(MAKECMDGOALS)),sound)
+
+CMDS := deps net install test status uninstall
+.PHONY: sound $(CMDS)
+
+sound:
+ifeq ($(MAKECMDGOALS),sound)
+	@echo "使い方: make sound deps|net|install|test|status|uninstall  (test は Pi 5 のみ)"
+else
+	@:
+endif
+
+$(CMDS):
+ifeq ($(filter 4 5,$(PI)),)
+	@echo "機種を判定できません。PI=4 か PI=5 を付けてください"; exit 1
+else
+	@$(MAKE) --no-print-directory -C pi$(PI)/audio-forward sound $@
+endif
+
+endif

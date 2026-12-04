@@ -1,4 +1,4 @@
-# Pi 5 側。このディレクトリで sudo を付けずに make sound <コマンド> を実行する。手順は SETUP.README.md
+# Pi 5 側。通常はリポジトリ直下の Makefile 経由で呼ばれる。手順は SETUP.README.md
 PI4_IP ?= 192.168.50.4
 PI5_IP ?= 192.168.50.5
 IFACE ?= eth0
