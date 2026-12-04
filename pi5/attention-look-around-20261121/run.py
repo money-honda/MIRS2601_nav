@@ -143,7 +143,10 @@ def main():
     cli.add_argument('--search-only', action='store_true', help='--demo または --drive で探索旋回だけを試す')
     cli.add_argument('--root', type=Path, default=DEFAULT_ROOT, help='既存のROS2作業フォルダー')
     cli.add_argument('--camera-port', type=int, default=8786)
+    cli.add_argument('--require-arrival', action='store_true')
     args = cli.parse_args()
+    if args.require_arrival and (not args.drive or args.search_only):
+        cli.error('--require-arrival には接近走行を指定してください')
     if not 1024 <= args.camera_port <= 65535:
         cli.error('カメラ用ポートは1024～65535を指定してください')
     if args.search_only and not (args.demo or args.drive):
@@ -164,6 +167,6 @@ if __name__ == '__main__':
     try:
         main()
     except KeyboardInterrupt:
-        print('終了しました。', flush=True)
+        raise SystemExit(130)
     except (OSError, RuntimeError, ValueError, ImportError, KeyError) as exc:
         raise SystemExit(f'起動・試験を終了しました: {exc}')

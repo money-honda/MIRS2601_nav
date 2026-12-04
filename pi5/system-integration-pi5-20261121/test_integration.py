@@ -26,6 +26,17 @@ class FlowTests(unittest.TestCase):
     def saved(self):
         return json.loads((self.root / f'{self.session_id}.json').read_text(encoding='utf-8'))
 
+    def test_completed_stress_waits_for_approach_before_accepting_answers(self):
+        self.state.approach_enabled = True
+        self.event('consent', allow=True)
+        self.assertEqual(self.event('stress-result', status='completed', index=20, samples=8)['phase'],
+                         'approach')
+        with self.assertRaises(InvalidEvent):
+            self.event('survey', answers=[1] * 20)
+        self.assertEqual(self.event('cancel')['phase'], 'approach_stopping')
+        with self.assertRaises(InvalidEvent):
+            self.state.apply('start', {})
+
     def test_jetson_failure_still_allows_all_answers_and_game_decline(self):
         self.assertEqual(self.state.view()['phase'], 'consent')
         self.event('consent', allow=True)
@@ -51,7 +62,9 @@ class FlowTests(unittest.TestCase):
             self.event('survey', answers=[0] + answers[1:])
         self.event('survey', answers=answers)
         self.event('survey', answers=answers)
-        self.event('game-choice', play=True)
+        with self.assertRaises(InvalidEvent):
+            self.event('game-choice', play=True, game='unknown')
+        self.assertEqual(self.event('game-choice', play=True, game='Morio')['game'], 'Morio')
         self.event('game-end')
         self.assertNotIn('survey', self.saved())
         self.assertEqual([e['event'] for e in self.saved()['events']].count('survey_completed'), 1)

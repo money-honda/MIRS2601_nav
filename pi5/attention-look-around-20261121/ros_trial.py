@@ -270,8 +270,12 @@ def drive(args, camera, angles):
         else:
             print(f'走行を許可した試験・外縁からの停止判定 {center_distance - shape.robot_radius_m:.2f}m', flush=True)
         with camera(args) as child:
-            run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,
+            outcome = run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,
                      search_only=args.search_only)
+        if args.require_arrival:
+            if outcome not in ('arrived', 'at_standoff'):
+                raise RuntimeError('対象への到着を確認できませんでした')
+            wait_zero_output()
 
 
 def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False):
@@ -309,7 +313,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
             base.rclpy.spin_once(node, timeout_sec=.05)
             if node.attention.ended and node.publisher is None and not node.resume_search:
                 print('試行を終了しました。再実行するまで待機します。', flush=True)
-                break
+                return node.state
     except (KeyboardInterrupt, base.ExternalShutdownException):
         pass
     finally:
