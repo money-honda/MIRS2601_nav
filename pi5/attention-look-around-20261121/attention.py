@@ -8,7 +8,7 @@ MAX_GAP = 0.65
 ACQUISITION_GAP = 1.5
 WAITING_IMAGE = '新しいカメラ画像を待っています'
 STALE_IMAGE = 'カメラの判定が古くなりました'
-HOLD_SECONDS = 5.0
+HOLD_SECONDS = 2.0
 
 
 def number(value):

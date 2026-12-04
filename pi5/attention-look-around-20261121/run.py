@@ -11,7 +11,7 @@ import sys
 import time
 from urllib.request import ProxyHandler, build_opener
 
-from attention import Attention, LookAround, observation
+from attention import Attention, HOLD_SECONDS, LookAround, observation
 
 
 DEFAULT_ROOT = Path('/home/mirs2601/mirs260x_migration')
@@ -85,13 +85,13 @@ def observe(args, child, angles):
             raise RuntimeError('人物認識カメラが終了しました')
         seen, reason = read_status(args.camera_port, *angles)
         gate.feed(seen, reason, time.time())
-        label = (f'顔向きを確認中 {min(gate.seconds, 5.):.1f} / 5.0秒'
+        label = (f'顔向きを確認中 {min(gate.seconds, HOLD_SECONDS):.1f} / {HOLD_SECONDS:.1f}秒'
                  if gate.current is not None else gate.reason)
         if label != last:
             print(label, flush=True)
             last = label
         if gate.lock(time.time()):
-            print('5秒の連続確認が成立しました。確認モードの接近条件を満たしました。', flush=True)
+            print(f'合計{HOLD_SECONDS:g}秒の確認が成立しました。確認モードの接近条件を満たしました。', flush=True)
             return
         time.sleep(.04)
 
@@ -127,7 +127,7 @@ def demo(search_only=False):
                 return
         gate.feed(seen, reason, stamp)
         if frame % 5 == 0:
-            print(f'模擬: 同じ人の顔向き {gate.seconds:.1f} / 5.0秒')
+            print(f'模擬: 同じ人の顔向き {gate.seconds:.1f} / {HOLD_SECONDS:.1f}秒')
     if not gate.lock(stamp):
         raise RuntimeError('Demo did not qualify')
     print('模擬: 接近開始')

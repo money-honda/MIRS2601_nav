@@ -28,11 +28,11 @@ class GateTests(unittest.TestCase):
         for i in range(frames):
             self.feed(start + step * i)
 
-    def test_exactly_five_seconds(self):
-        self.sequence(frames=20)
-        self.assertFalse(self.gate.lock(104.75))
-        self.feed(105.)
-        self.assertTrue(self.gate.lock(105.))
+    def test_exactly_two_seconds(self):
+        self.sequence(frames=8)
+        self.assertFalse(self.gate.lock(101.75))
+        self.feed(102.)
+        self.assertTrue(self.gate.lock(102.))
 
     def test_view_repeated_in_http_does_not_advance(self):
         self.feed(100.)
@@ -48,19 +48,19 @@ class GateTests(unittest.TestCase):
         self.assertFalse(self.gate.lock(105.))
 
     def test_face_away_and_multi_person_reset(self):
-        self.sequence(frames=20)
-        row = metadata(105.)
+        self.sequence(frames=8)
+        row = metadata(102.)
         row['people'][0]['head_yaw_deg'] = 46.
-        self.gate.feed(*observation(row, 105.), 105.)
-        self.assertFalse(self.gate.lock(105.))
-        row = metadata(105.25)
-        row['people'] += metadata(105.25, 'P02')['people']
-        self.gate.feed(*observation(row, 105.25), 105.25)
-        self.feed(105.50)
-        self.assertEqual(self.gate.seconds, 4.75)
-        self.assertFalse(self.gate.lock(105.50))
-        self.feed(105.75)
-        self.assertTrue(self.gate.lock(105.75))
+        self.gate.feed(*observation(row, 102.), 102.)
+        self.assertFalse(self.gate.lock(102.))
+        row = metadata(102.25)
+        row['people'] += metadata(102.25, 'P02')['people']
+        self.gate.feed(*observation(row, 102.25), 102.25)
+        self.feed(102.50)
+        self.assertEqual(self.gate.seconds, 1.75)
+        self.assertFalse(self.gate.lock(102.50))
+        self.feed(102.75)
+        self.assertTrue(self.gate.lock(102.75))
 
     def test_gap_replay_and_reconnect(self):
         self.sequence(frames=20)
@@ -115,6 +115,7 @@ class SimulatedLegacy:
         return response
 
     def start(self, request, response):
+        self.started = float('inf')
         self.motion_active = True
         self.state = 'approaching'
         self.message = 'approaching'
@@ -126,6 +127,9 @@ class SimulatedLegacy:
         self.armed = False
         self.state = state
         self.message = message
+        self.moves.append('zero')
+
+    def zero(self):
         self.moves.append('zero')
 
     def control(self):
@@ -158,7 +162,14 @@ class DecisionTests(unittest.TestCase):
         packets.put(observation(metadata(node.now + .25), node.now + .25))
         node.now += .25
         node.control()
-        self.assertEqual(node.moves, ['forward', 'zero'])
+        self.assertEqual(node.moves, ['forward', 'zero', 'forward'])
+        node.started = float('-inf')
+        packets.put((None, 'look away'))
+        node.control()
+        self.assertTrue(node.resume_search)
+        self.assertFalse(node.motion_active)
+        node.control()
+        self.assertFalse(node.attention.ended)
 
 
 class SearchLegacy(SimulatedLegacy):
@@ -249,7 +260,7 @@ class SearchTests(unittest.TestCase):
             node.packets.put(packet)
         node.control()
 
-    def test_person_stops_search_and_five_second_count_waits_until_after_stop(self):
+    def test_person_stops_search_and_two_second_count_waits_until_after_stop(self):
         node = self.make_node()
         with patch('ros_trial.time.monotonic', side_effect=lambda: node.now), patch.object(node, 'search_space'):
             for i in range(25):
