@@ -1,0 +1,17 @@
+{
+  "candidate_sha256": "e4ae200cf5ba9f38736aeff20039f210fb13b8babb226361253da40d7a2f2500",
+  "before_sha256": "cf26ffc0a0b7cafb3adc3a90a321bce68be53da9cff26a23686a3d74bbd7ab90",
+  "previous_seconds": 6.338500461671489,
+  "reference_pairs": [
+    {
+      "seconds": 6.338500461671489,
+      "degrees": 353.0
+    },
+    {
+      "seconds": 6.584997701847602,
+      "degrees": 374.0
+    }
+  ],
+  "method": "linear_interpolation",
+  "next_seconds": 6.42066620839686
+}

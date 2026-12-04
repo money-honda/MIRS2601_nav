@@ -1,0 +1,16 @@
+{
+  "backup": "backups/gaze-before-5m-20261113-180906.zip",
+  "max_camera_range_m": 5,
+  "simulation": {
+    "obstacle_on_stops_off_continues": true,
+    "single_facing_observation_then_lidar_only": true,
+    "arrived_at_1m": true,
+    "far_acquisition_beyond_5m_lidar_then_1m_stop": true,
+    "start_refreshes_cached_range_without_relaxing_freshness": true,
+    "lidar_target_loss_stopped": true,
+    "supervisor_loss_stopped": true,
+    "passed": true
+  },
+  "motion_started": false,
+  "final_zero_verified": true
+}

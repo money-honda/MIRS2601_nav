@@ -1,0 +1,21 @@
+{
+  "camera_state": "live",
+  "fresh": true,
+  "frame_seq": 835,
+  "person_count": 0,
+  "identity": {
+    "selected_id": null,
+    "state": "unselected",
+    "registered_count": 0,
+    "persistent": false
+  },
+  "frame_age_s": 0.2206097430007503,
+  "detection_age_s": 0.5043771559994639,
+  "source_files": {
+    "detector.py": "89c896e83ef13a48e78b3b277f9323c8bf18c123f3d42276b6bae64059e67928",
+    "face_identity.py": "c1cfc153f340ffddea01edc7af300a76525924c8945f23a9ab5620fe7e0198ca",
+    "face_tracking.py": "86e64c2fb7f908f8a2a8b81afe9a5077f2c4d4f43f0c7d0d4e789c10a5a9fbc1"
+  },
+  "motion_started": false,
+  "real_approach_tested": false
+}

@@ -1,0 +1,11 @@
+{
+  "before": "2f7574bbe774fdd40cae9e432754c463c521bed6d27b1de069270711afd38681",
+  "after": "3c0764a442d7525bdbf9cd6635455920416ad62b3e9e559b933708b42aa0ffb4",
+  "configured_deg_s": 52.0,
+  "rate_calibrated": false,
+  "external_angle_deg": 135.0,
+  "pwm_seconds": 2.612098141999013,
+  "measured_deg_s": 51.682591028791066,
+  "pwm_both": 60,
+  "source": "single user-reported approximate right turn; short pulses and left turn not separately measured"
+}

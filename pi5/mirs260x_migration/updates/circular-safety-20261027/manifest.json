@@ -1,0 +1,33 @@
+{
+  "baseline": {
+    "robot_geometry.py": "4b9880034fcc00f559a83442eb4907a9413549e4a99edaad087a1b58287e6773",
+    "front_obstacle_logic.py": "ca17b22b39841e66d9041ba270980704b3f155d076d8a5b5ec9d90ec54db7136",
+    "front_obstacle_stop.py": "fe57f5005c46ba86747c1950bd6cfa2f6d841cd5d4df732dc0e6e4f3c71e4c3b",
+    "live_scan_safety.py": "93400f7a1eab07ca7e19efc7a0dc74e3fad8289ffd9b3b80e6ba204285390832",
+    "navigation_policy.py": "b1718c49caba527a4cafa8f6e4e3bd46a3d10cc1a1b98ca5f829a69b4295d4d5",
+    "self_filter_model.py": "295874a2980f19dd1490779474b087a11e55066cba9a00105b1d39d16c727da8",
+    "self_filter_config.json": "e7b645f08cbd46fb7fbbd7255f06863ab8f5b6848607ad4341375a26c13033e5",
+    "pin_nav_core.py": "1b288189975229cffc790847ed78d47553d0f4a1379ef259bfc40f1babc0e296",
+    "pin_navigation.py": "f12e35987267f81416c8af334046c54b4e431c18747d8081c30d8142cf9d790b",
+    "navigation_trace.py": "3db2b26784760100cf8207af6aabc78bc3c08b055624e24b991c6be9b2fa10bf",
+    "mirs_command.py": "01833971e812ad31bc530ca6f0acf29955daf134cd68dd0c0d2c826bd3a8f479",
+    "scan_self_filter.py": "84a1a8d7c2480f096b52efafa5614a4e173c0d4338aceae86a362b84dc29cdd8",
+    "scan_projection.py": "a2414fc10b56f9909e9f51b2329f1aa280375cd4550886c8700b3f3dfba715a2"
+  },
+  "candidate": {
+    "front_obstacle_logic.py": "b3f86e3a99a51dae2e0c39314e88e2270aefc6a45d71e1199f5bb6699011b6c8",
+    "front_obstacle_stop.py": "1eb9884648e394b76d608d31dac75b87b9056e4f6d5ab8528362576eab1d44dd",
+    "live_scan_safety.py": "5fa800939722a4d21c75cd446f4e92a607726b06d723e847f884c6ad595dcea2",
+    "navigation_policy.py": "8508b5d9ea04a5242e0fbe2f9018e96f8637391c634ce01992bc796b2f4a8a87",
+    "navigation_trace.py": "3db2b26784760100cf8207af6aabc78bc3c08b055624e24b991c6be9b2fa10bf",
+    "pin_nav_core.py": "1b288189975229cffc790847ed78d47553d0f4a1379ef259bfc40f1babc0e296",
+    "robot_geometry.py": "eb854b7ff8989c2978dc2a2bc0a5fc13a86b0a5afc1e28ada5101d95024eda6f",
+    "self_filter_config.json": "9177f7d7875d6695c2fcbc30b378311cdcd25ddd4e50511fabec01877de67586",
+    "self_filter_disabled.json": "55e1f2af96a919c23f64203113fca361f12ff9f0e5fea172e305403fa4eb7d88",
+    "self_filter_model.py": "295874a2980f19dd1490779474b087a11e55066cba9a00105b1d39d16c727da8",
+    "test_circular_geometry.py": "50f9a7bcec40b5ef66bce13574e0555b55842fc6a0583cb8ef0416631e721ee6",
+    "test_four_pillar_profile.py": "c2826162bcd33ff6e10cf0b8c58f206086ce0081dfe7777e164d7997a2ac00db",
+    "test_navigation_trace.py": "70937335dc468cc8a835f9bb693bdf7c9b6ea3c4084318804865fa30b7ad1d8c",
+    "test_pin_nav_core.py": "32d65ecdb3c168615bd2e29d0fc28b6a3098164144dc8d7032b7d2199fd05b1f"
+  }
+}

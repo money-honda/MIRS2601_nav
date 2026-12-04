@@ -1,0 +1,173 @@
+{
+  "slam_pose_samples": [
+    {
+      "at": 1793393171.7164876,
+      "frame": "map",
+      "x": -0.18895868154875292,
+      "y": 3.254228624424225,
+      "a": 1.6400173110841059
+    },
+    {
+      "at": 1793393171.8838098,
+      "frame": "map",
+      "x": -0.18895868154875292,
+      "y": 3.244228624424226,
+      "a": 1.6400173110841059
+    },
+    {
+      "at": 1793393173.4920056,
+      "frame": "map",
+      "x": -0.1889586815487529,
+      "y": 3.244228624424227,
+      "a": 1.6400173110841059
+    },
+    {
+      "at": 1793393173.6259024,
+      "frame": "map",
+      "x": -0.1889586815487529,
+      "y": 3.254228624424227,
+      "a": 1.6400173110841059
+    },
+    {
+      "at": 1793393175.0539553,
+      "frame": "map",
+      "x": -0.18895868154875292,
+      "y": 3.244228624424227,
+      "a": 1.6400173110841059
+    },
+    {
+      "at": 1793393175.1868656,
+      "frame": "map",
+      "x": -0.18895868154875292,
+      "y": 3.244228624424227,
+      "a": 1.6400173110841059
+    },
+    {
+      "at": 1793393175.3153667,
+      "frame": "map",
+      "x": -0.18895868154875295,
+      "y": 3.244228624424227,
+      "a": 1.6400173110841059
+    },
+    {
+      "at": 1793393175.4456444,
+      "frame": "map",
+      "x": -0.188958681548753,
+      "y": 3.244228624424227,
+      "a": 1.6400173110841059
+    },
+    {
+      "at": 1793393175.5757105,
+      "frame": "map",
+      "x": -0.18895868154875298,
+      "y": 3.2442286244242267,
+      "a": 1.6400173110841059
+    },
+    {
+      "at": 1793393175.6987228,
+      "frame": "map",
+      "x": -0.18895868154875298,
+      "y": 3.244228624424226,
+      "a": 1.6400173110841059
+    }
+  ],
+  "map_tf_median": {
+    "x": -0.1889586815487526,
+    "y": 3.244228624424227
+  },
+  "filtered_scan_count": 49,
+  "raw_scan_count": 46,
+  "filtered_scan_hz": 10.014210640720371,
+  "raw_scan_hz": 10.019810425740207,
+  "raw_command_publishers": 0,
+  "safe_samples": 102,
+  "nonzero_safe_outputs": 0,
+  "diag_samples": 66,
+  "nonzero_pwm_samples": 0,
+  "guard_last": {
+    "allowed": false,
+    "latched": false,
+    "reason": "command_stale",
+    "scan_reason": "clear",
+    "motion_reason": "clear",
+    "nearest_front_x_m": null,
+    "scan_age_s": 0.010838127999704739,
+    "scan_health_source": "verified_raw",
+    "filtered_scan_healthy": true,
+    "masked_return_count": 89,
+    "output_linear": 0.0,
+    "output_angular": 0.0,
+    "front_limit_m": 0.5,
+    "rear_limit_m": 0.5,
+    "other_limit_m": 0.5,
+    "turn_radius_m": 0.5,
+    "geometry": "cylinder",
+    "policy_version": 14,
+    "obstacle_stop_enabled": true,
+    "motion_settings_id": "780db4f8433e32883273670c12a44fcff78123b0e3e58890531aed309b9c9e91",
+    "encoder_enabled": false,
+    "motor_control": "open_loop",
+    "reverse_enabled": false,
+    "reverse_limit_m": 0.0,
+    "min_linear_speed_mps": 0.2,
+    "max_linear_speed_mps": 0.3,
+    "max_angular_speed_rad_s": 0.5,
+    "min_turn_angular_speed_rad_s": 0.5,
+    "turn_in_place_threshold_rad": 0.25,
+    "heading_tolerance_rad": 0.02,
+    "avoid_distance_m": 2.0
+  },
+  "navigation": {
+    "state": "idle",
+    "message": "地図上で目的地を選んでください",
+    "active": false,
+    "goal": null,
+    "path": [],
+    "pose": {
+      "x": -0.18895868154875264,
+      "y": 3.244228624424226,
+      "a": 1.6400173110841059
+    },
+    "distance_m": null,
+    "run_id": null,
+    "updated_at": 1793393176.8006303,
+    "map_fresh": true,
+    "guard_fresh": true,
+    "policy_version": 14,
+    "obstacle_stop_enabled": true,
+    "motion_settings_id": "780db4f8433e32883273670c12a44fcff78123b0e3e58890531aed309b9c9e91",
+    "motion_settings_match": true,
+    "encoder_enabled": false,
+    "motor_control": "open_loop",
+    "front_limit_m": 0.5,
+    "other_limit_m": 0.5,
+    "turn_radius_m": 0.5,
+    "allow_unknown": true,
+    "geometry": "cylinder",
+    "max_angular_speed_rad_s": 0.5,
+    "scan_health_source": null,
+    "filtered_scan_healthy": false,
+    "masked_return_count": 0,
+    "min_turn_angular_speed_rad_s": 0.5,
+    "turn_in_place_threshold_rad": 0.25,
+    "heading_tolerance_rad": 0.02,
+    "max_linear_speed_mps": 0.3,
+    "avoid_distance_m": 2.0,
+    "min_linear_speed_mps": 0.2,
+    "max_goal_distance_m": 1.0,
+    "max_path_length_m": 5.0,
+    "max_goal_time_s": 20.0,
+    "stall_timeout_s": 8.0,
+    "no_progress_s": 0.0,
+    "requested_linear_mps": 0.0,
+    "rear_limit_m": 0.5,
+    "reverse_limit_m": 0.0,
+    "reverse_enabled": false,
+    "travel_direction": "forward",
+    "pose_tf_age_s": 0.033668422,
+    "slam_pose_received_age_s": 1.1040078659998471
+  },
+  "map_displacement_after_settling_m": 0.27262761357413584,
+  "after_endpoint_change_m": 0.033127116734145576,
+  "motion_command_sent": false
+}

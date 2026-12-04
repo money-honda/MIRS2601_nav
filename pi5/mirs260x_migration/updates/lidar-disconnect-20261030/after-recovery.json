@@ -1,0 +1,19 @@
+{
+  "time": "2026-10-30T23:07:21.117650",
+  "drivers": [
+    {
+      "pid": 7603,
+      "usb_fds": {
+        "30": "/dev/ttyUSB2"
+      }
+    }
+  ],
+  "map_stream": {
+    "scan_received_age_s": 0.08124446868896484,
+    "scan_in_map_age_s": 0.05368185043334961,
+    "stamp": {
+      "sec": 1793369240,
+      "nanosec": 997190995
+    }
+  }
+}

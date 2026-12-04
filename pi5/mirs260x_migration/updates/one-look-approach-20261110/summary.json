@@ -1,0 +1,34 @@
+{
+  "motion_started": true,
+  "operator": {
+    "observed_motion": "Moved forward and approached P02",
+    "source": "user_report",
+    "actual_distance_travelled_measured": false,
+    "face_turned_away_during_real_trial": "not_reported",
+    "stop_at_1m_verified": false,
+    "additional_trial_started": false
+  },
+  "trial_result": "3_second_timeout",
+  "initial_lidar_distance_m": 1.5072809348793221,
+  "final_lidar_distance_m": 1.4611016133097525,
+  "lidar_tracking_frames": 34,
+  "safe_nonzero_commands": [
+    [
+      0.0,
+      -0.4
+    ],
+    [
+      0.0,
+      0.4
+    ],
+    [
+      0.1,
+      0.0
+    ]
+  ],
+  "safe_forward_samples": 11,
+  "safe_turn_samples": 15,
+  "zero_output_verified": true,
+  "raw_publishers_after": 0,
+  "preview_restored_pid": 131460
+}

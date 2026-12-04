@@ -1,0 +1,24 @@
+{
+  "applied": true,
+  "date": "2026-11-01",
+  "shared_gain": 300.0,
+  "straight_command_mps": 0.1,
+  "expected_straight_pwm_left": 30,
+  "expected_straight_pwm_right": 30,
+  "pwm_max": 100,
+  "pure_turn_min_pwm_left": 60,
+  "pure_turn_min_pwm_right": 60,
+  "operator_confirmed_motor_battery_disconnected": true,
+  "firmware_sha256": "f526b8410a5157bf2bcfdf65fb19abf537efe92c5644e034fe99366935caaf81",
+  "backup": "/home/mirs2601/mirs260x_migration/backups/before-pwm-equal-20261101-150925-060473.zip",
+  "zero_output_verified": true,
+  "esp_diag_samples": 20,
+  "safe_samples": 75,
+  "motion_requested": false,
+  "driving_test_performed": false,
+  "source_changed": [
+    "firmware/mirs_esp_pio/include/open_loop_control.hpp"
+  ],
+  "navigation_settings_preserved": true,
+  "lidar_filter_map_guard_pids_preserved": true
+}

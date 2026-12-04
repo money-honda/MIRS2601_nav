@@ -1,0 +1,23 @@
+{
+  "version": "camera-identity-20261019-v2",
+  "motion_enabled": false,
+  "biometrics_persistent": false,
+  "image_recording": false,
+  "sha256": {
+    "app.js": "90583bcfa6ea75fb166d4e8928fcc6fffb999491a6da6e42e553cb377089b2a2",
+    "detector.py": "27c46a61d737b0e254e276932270e2ee308497a669e3ad5b6de0b74fb54636b2",
+    "face_identity.py": "d49a3aaf5215e3d2acee627ba488f845435df54f0aa12c4ed19c39d0af18c8a3",
+    "fetch_models.py": "efd58182880d6c95899ac9e27ef5fce304bb88dc72a8a97781d398dda951d19e",
+    "identity.py": "ecf9ecea893c4a43e39982b6176fce79decdb5754f3f538e4e2f1120adfb9c4c",
+    "index.html": "2589ef665c3c648e658dea6a1e36ad66573049392435c61b2fa07ede1200d150",
+    "person_detect.py": "1b9bb34ad6c1dd21e9aac7a553334e2dbb1e3aad90670bdcd4ddca0e9ac0c2e5",
+    "pipeline.py": "d6c252765cacfb8869fb631f71970dc8f851b5336be27a77b2e2c8c888090ef5",
+    "preview.py": "c9a9fa9306865f4f0944bc746d507d7dd9e2f44f592a918534a47548635756db",
+    "README.md": "a784ae40974539f9499e44bad726926391746c6ba8b1109eb21999b01411b08d",
+    "state.py": "adbe4b1a3efa6f31f06bff815466dd1ccbaf24fcbcdbf118bb121041252f2efb",
+    "test_face_features.py": "2697df462ac14d5bffebfc5746da6ce06fc13fe5fded1305ce33158211aba1f9",
+    "test_identity.py": "ede3f95d02757ccbc0d238b946734fbfddf3b640ddebbe500ff72ba0dcaa5f3a",
+    "test_trial.py": "00907ba46d9371f347319be94a82598ec9dbf7ca903a0c994cb767926d947dbd",
+    "fetch_identity_models.py": "cd252b63f9ba6fa2a22cdc46aea903758c76e1c6ea9486cfecd5637fb0af595a"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "real_distance_reported_by_user_m": 1.0,
+  "hand_pushed": true,
+  "motor_power_off_confirmed_by_user": true,
+  "initial_map_displacement_m": 0.30407953723132325,
+  "later_map_displacement_m": 0.27262761357413584,
+  "later_position_change_m": 0.033127116734145576,
+  "same_slam_process": true,
+  "current_map_load_precedes_baseline": true,
+  "encoder_enabled": false,
+  "raw_command_publishers": 0,
+  "motion_command_sent": false,
+  "nonzero_outputs_observed": 0,
+  "production_settings_changed": false,
+  "cause_confirmed": false,
+  "calibration_factor_applied": false,
+  "files": {
+    "tools/lidar_reference_frame.py": "4249a4db1f9d4c3ffc71a188b6b11cd5485ce9672faef757fd9326ed819eb4f3",
+    "tools/mobile-mapping/mapping-y-forward.launch.py": "99451c0d49cc49c15fe04ff53acd2d34aab81888d06c888d316a1979a583b18c",
+    "tools/mobile-mapping/params-lidar-pose-20261013.yaml": "e4cccbad696fe92022d5a6fe811a2021bb2af6f390e5bc7f7b1cce1100e32edc",
+    "tools/motion_settings.py": "c7da9d972220362a524d6fb8a2152dd4c85b1c13b0d2649fff9225983e72db3a",
+    "tools/encoder_runtime.json": "1345826e8b42451702c10e8ec79790d8ba67080ade0739f8ee86dcc4b2a845d9",
+    "tools/navigation_policy.py": "d26fbe945b51a7a3318ca445820d89a97b74100c596c0b184d128b2f71ccfbef"
+  }
+}

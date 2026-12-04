@@ -1,0 +1,53 @@
+{
+  "success": true,
+  "seconds": 12.360341789000017,
+  "raw_count": 90,
+  "filtered_count": 101,
+  "matched_scans": 90,
+  "healthy_scans": 90,
+  "unexpected_filter_changes": 0,
+  "remaining_hits_in_post_circles": 0,
+  "masked_per_region": {
+    "front_left_frame_post": 1738,
+    "front_right_frame_post": 1784,
+    "rear_left_frame_post": 1127,
+    "rear_right_frame_post": 1184,
+    "rear_cable_zone": 1396
+  },
+  "safe_samples": 201,
+  "esp_samples": 107,
+  "all_outputs_zero": true,
+  "raw_command_publishers": 0,
+  "guard_latched": false,
+  "profile_sha256": "d812da1a05f7b8765894349080ffa6b0406febe464e219451b57f2dbac247a39",
+  "max_angular_speed_rad_s": 1.0,
+  "provisional_turn_deg_s": 57.29577951308232,
+  "person_stop_distance_m": 1.0,
+  "person_controller_running": [],
+  "obstacle_stop_enabled": false,
+  "encoder_enabled": false,
+  "export_scan_age_s": 0.03990316390991211,
+  "processes": {
+    "lidar": [
+      3438
+    ],
+    "filter": [
+      3785
+    ],
+    "agent": [
+      3393
+    ],
+    "map": [
+      3543
+    ],
+    "guard": [
+      3802
+    ],
+    "nav": [
+      3819
+    ]
+  },
+  "boot_id": "2cc875f5-af5a-4dac-85ea-c18359883430",
+  "motion_requested": false,
+  "raw_velocity_subscribed": false
+}

@@ -1,0 +1,9 @@
+{
+  "camera_state": "no_camera",
+  "frame_seq": 0,
+  "person_count": 0,
+  "motion_started": false,
+  "camera_pid": 21931,
+  "bridge_pid": 22684,
+  "approach_pid": 22685
+}

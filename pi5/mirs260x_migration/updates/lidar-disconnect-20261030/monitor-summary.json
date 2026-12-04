@@ -1,0 +1,62 @@
+{
+  "start_local": "2026-10-30T22:45:24.567744",
+  "end_local": "2026-10-30T22:48:24.614498",
+  "duration_s": 180.0467601950004,
+  "counts": {
+    "raw": 1129,
+    "safe": 3602,
+    "guard": 3601,
+    "scan": 1129
+  },
+  "max_received_gap_s": {
+    "safe": 0.08927181099988957,
+    "guard": 0.09027764299980845,
+    "raw": 0.107660037000187,
+    "scan": 0.12126335299990387
+  },
+  "usb_missing_samples": 0,
+  "undervoltage_samples": 0,
+  "nonzero_safe_samples": 568,
+  "latest": {
+    "raw": {
+      "stamp": 1793368037.0819707,
+      "samples": 1080
+    },
+    "safe": [
+      0.0,
+      0.0
+    ],
+    "guard": {
+      "allowed": false,
+      "latched": false,
+      "reason": "scan_stale",
+      "scan_reason": "insufficient_scan",
+      "motion_reason": "obstacle_stop_disabled",
+      "nearest_front_x_m": null,
+      "scan_age_s": 67.37862683799995,
+      "output_linear": 0.0,
+      "output_angular": 0.0,
+      "front_limit_m": 0.5,
+      "rear_limit_m": 0.5,
+      "other_limit_m": 0.5,
+      "turn_radius_m": 0.5,
+      "geometry": "cylinder",
+      "policy_version": 11,
+      "obstacle_stop_enabled": false,
+      "motion_settings_id": "6860f23e086743ee34911ba661de95e05dbeff52df49e96ee5dbe95917ab8165",
+      "encoder_enabled": false,
+      "motor_control": "open_loop",
+      "reverse_enabled": false,
+      "reverse_limit_m": 0.0,
+      "min_linear_speed_mps": 0.2,
+      "max_linear_speed_mps": 0.3,
+      "max_angular_speed_rad_s": 0.75,
+      "avoid_distance_m": 2.0
+    },
+    "scan": {
+      "stamp": 1793368037.0819707,
+      "samples": 1080
+    }
+  },
+  "kernel_new": "Oct 30 22:47:17 mirs2601 kernel: usb 4-1: USB disconnect, device number 3\nOct 30 22:47:17 mirs2601 kernel: cp210x ttyUSB0: failed set request 0x12 status: -19\nOct 30 22:47:17 mirs2601 kernel: cp210x ttyUSB0: failed set request 0x0 status: -19\nOct 30 22:47:17 mirs2601 kernel: cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0\nOct 30 22:47:17 mirs2601 kernel: cp210x 4-1:1.0: device disconnected\nOct 30 22:47:17 mirs2601 kernel: usb 4-1: new full-speed USB device number 4 using xhci-hcd\nOct 30 22:47:17 mirs2601 kernel: usb 4-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00\nOct 30 22:47:17 mirs2601 kernel: usb 4-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3\nOct 30 22:47:17 mirs2601 kernel: usb 4-1: Product: CP2102 USB to UART Bridge\nOct 30 22:47:17 mirs2601 kernel: usb 4-1: Manufacturer: Silicon Labs\nOct 30 22:47:17 mirs2601 kernel: usb 4-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b\nOct 30 22:47:17 mirs2601 kernel: cp210x 4-1:1.0: cp210x converter detected\nOct 30 22:47:17 mirs2601 kernel: usb 4-1: cp210x converter now attached to ttyUSB2\nOct 30 22:47:18 mirs2601 kernel: usb 4-1: USB disconnect, device number 4\nOct 30 22:47:18 mirs2601 kernel: cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2\nOct 30 22:47:18 mirs2601 kernel: cp210x 4-1:1.0: device disconnected\nOct 30 22:47:18 mirs2601 kernel: usb 4-1: new full-speed USB device number 5 using xhci-hcd\nOct 30 22:47:19 mirs2601 kernel: usb 4-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00\nOct 30 22:47:19 mirs2601 kernel: usb 4-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3\nOct 30 22:47:19 mirs2601 kernel: usb 4-1: Product: CP2102 USB to UART Bridge\nOct 30 22:47:19 mirs2601 kernel: usb 4-1: Manufacturer: Silicon Labs\nOct 30 22:47:19 mirs2601 kernel: usb 4-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b\nOct 30 22:47:19 mirs2601 kernel: cp210x 4-1:1.0: cp210x converter detected\nOct 30 22:47:19 mirs2601 kernel: usb 4-1: cp210x converter now attached to ttyUSB2\n"
+}

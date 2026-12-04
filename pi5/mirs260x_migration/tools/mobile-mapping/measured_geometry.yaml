@@ -1,0 +1,8 @@
+# User measurements, 2026-10-07. This file is not a runnable TF config yet.
+base_reference: crawler_contact_midpoint_at_floor
+laser_x_m: 0.005
+laser_y_m: -0.005
+laser_z_m: null
+lidar_top_height_m: 0.42
+laser_yaw_rad_provisional: 3.141592653589793
+height_status: laser_window_center_height_required

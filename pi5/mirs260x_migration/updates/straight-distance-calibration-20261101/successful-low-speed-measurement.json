@@ -1,0 +1,27 @@
+{
+  "requested_distance_m": 1.0,
+  "reported_right_m": 1.065,
+  "reported_left_m": 1.08,
+  "real_centre_approx_m": 1.0725,
+  "start_pose": {
+    "x": 1.2407203782282412e-15,
+    "y": 5.835071273589708e-16,
+    "a": 1.5707963267948963
+  },
+  "stable_end_pose": {
+    "x": 0.007671421871564449,
+    "y": 1.1040974439817057,
+    "a": 1.4277063267948877
+  },
+  "map_forward_m": 1.104097443981705,
+  "map_lateral_m": -0.007671421871562896,
+  "raw_measured_ratio": 1.029461486230028,
+  "goal_distance_before_m": 1.1151642068667311,
+  "reached_state": "arrived",
+  "trace_start_at": 1793512089.5330784,
+  "trace_end_at": 1793512103.0163748,
+  "dedicated_monitor_captured_this_retried_run": false,
+  "new_map_origin_detected": true,
+  "map_endpoint_span_m": 0.009999999999999787,
+  "motion_started_by_agent": false
+}

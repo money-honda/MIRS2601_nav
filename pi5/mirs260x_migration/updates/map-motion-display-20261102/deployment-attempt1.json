@@ -1,0 +1,77 @@
+{
+  "backup": "/home/mirs2601/mirs260x_migration/backups/map-motion-display-20261102-172101",
+  "files": [
+    "tools/live_map_http.py",
+    "tools/scan_display_projection.py"
+  ],
+  "before": {
+    "active": false,
+    "state": "planned",
+    "encoder_enabled": false,
+    "obstacle_stop_enabled": false,
+    "mapping_settings_id": "fac354481ee80a0216e258eb8e3fba9c0ce108a442d87d09654323a4c937e7f3",
+    "drive_settings_id": "df88d6ccbe5d67b960aa6ec49c9424fc2136af8a5a124d49748973293f3e66af",
+    "motion_settings_id": "9f89f03508f8ad2887441202b5b1145b9868380fd8c8ad3bf50fc3037e30850b"
+  },
+  "protected_processes_before": {
+    "3256": {
+      "start_ticks": "17897",
+      "programs": [
+        "sllidar_node"
+      ]
+    },
+    "3260": {
+      "start_ticks": "17985",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/install/sllidar_ros2/lib/sllidar_ros2/sllidar_node"
+      ]
+    },
+    "3279": {
+      "start_ticks": "18199",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/scan_self_filter.py"
+      ]
+    },
+    "3330": {
+      "start_ticks": "19950",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/front_obstacle_stop.py"
+      ]
+    },
+    "16400": {
+      "start_ticks": "579097",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/pin_navigation.py"
+      ]
+    },
+    "17820": {
+      "start_ticks": "618462",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/map_web/pi_map_web.py"
+      ]
+    },
+    "29848": {
+      "start_ticks": "921786",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/dynamic_map.py"
+      ]
+    },
+    "29849": {
+      "start_ticks": "921786",
+      "programs": [
+        "/home/mirs2601/mirs260x_migration/tools/lidar_reference_frame.py"
+      ]
+    },
+    "29851": {
+      "start_ticks": "921786",
+      "programs": [
+        "/opt/ros/jazzy/lib/slam_toolbox/async_slam_toolbox_node"
+      ]
+    }
+  },
+  "old_exporter_pid": 3521,
+  "passed": false,
+  "error": "No fresh projected scan",
+  "rollback_exporter_pid": 37487,
+  "rolled_back": true
+}

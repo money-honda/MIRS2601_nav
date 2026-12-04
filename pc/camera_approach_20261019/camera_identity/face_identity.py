@@ -1,0 +1,49 @@
+"""SFace features using existing MediaPipe face landmarks (no extra detector)."""
+import hashlib
+import json
+from pathlib import Path
+import cv2
+import numpy as np
+from identity import unit
+
+ROOT=Path(__file__).resolve().parent
+
+
+def face_row(landmarks,roi,shape):
+    """Map MediaPipe landmarks to SFace's five-point image-coordinate layout."""
+    if landmarks is None or len(landmarks)<468:return None
+    x0,y0,x1,y1=roi
+    points=np.array([[p.x*(x1-x0)+x0,p.y*(y1-y0)+y0] for p in landmarks],np.float32)
+    eyes=sorted([points[[33,133]].mean(0),points[[362,263]].mean(0)],key=lambda p:p[0])
+    mouth=sorted([points[61],points[291]],key=lambda p:p[0])
+    key=np.array([eyes[0],eyes[1],points[1],mouth[0],mouth[1]],np.float32)
+    height,width=shape[:2]
+    if not np.all(np.isfinite(points)) or np.linalg.norm(eyes[1]-eyes[0])<12:return None
+    lo=points.min(0);hi=points.max(0)
+    if min(hi-lo)<32 or np.any(lo<0) or hi[0]>=width or hi[1]>=height:return None
+    return np.r_[lo,hi-lo,key.reshape(-1),1.].astype(np.float32)
+
+
+class FaceFeatures:
+    def __init__(self):
+        provenance=json.loads((ROOT/'assets/sface-provenance.json').read_text())
+        model=ROOT/'assets'/provenance['filename']
+        if hashlib.sha256(model.read_bytes()).hexdigest()!=provenance['sha256']:
+            raise ValueError('SFace model checksum mismatch')
+        self.model=cv2.FaceRecognizerSF_create(str(model),'')
+
+    def extract(self,frame,landmarks,roi,head_yaw):
+        self.quality={'reason':'head_not_facing'}
+        if head_yaw is None or abs(head_yaw)>35:return None
+        row=face_row(landmarks,roi,frame.shape)
+        if row is None:
+            self.quality={'reason':'face_geometry_or_resolution'};return None
+        face=self.model.alignCrop(frame,row)
+        gray=cv2.cvtColor(face,cv2.COLOR_BGR2GRAY)
+        brightness=float(gray.mean());sharpness=float(cv2.Laplacian(gray,cv2.CV_32F).var())
+        self.quality=dict(reason='accepted',brightness=round(brightness,1),sharpness=round(sharpness,1))
+        if not 35<=brightness<=235:
+            self.quality['reason']='exposure';return None
+        if sharpness<25:
+            self.quality['reason']='blur';return None
+        return unit(self.model.feature(face).copy())

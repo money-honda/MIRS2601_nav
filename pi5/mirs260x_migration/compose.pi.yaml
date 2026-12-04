@@ -1,0 +1,30 @@
+name: mirs260x-pi-staging
+services:
+  ros:
+    build:
+      context: .
+      dockerfile: Dockerfile.pi
+    platform: linux/arm64
+    network_mode: host
+    environment:
+      ROS_DOMAIN_ID: '90'
+    volumes:
+    - /dev:/dev
+    device_cgroup_rules:
+    - c 188:* rmw
+    - c 166:* rmw
+    stdin_open: true
+    tty: true
+    command: bash
+    image: mirs260x-pi:staging
+  check:
+    image: mirs260x-pi:staging
+    platform: linux/arm64
+    profiles:
+    - check
+    environment:
+      ROS_DOMAIN_ID: '91'
+    command:
+    - bash
+    - -c
+    - source /ws/install/setup.bash && ros2 launch mirs offline_check.launch.py

@@ -1,0 +1,9 @@
+{
+  "tools/motion_settings.py": "748e9d65b019f80edbebfcb2c7bee1a82483cf3559e37ba64cd60c929cad6aa8",
+  "tools/mirs_command.py": "511746fe73da7ed3445b1d308c77f88db870f893c09117f9ca4af9ccc00a7c62",
+  "tools/navigation_policy.py": "07e1b99471a53e57d010850951c6c197aa1d9c3e999fa9e7ee3898760198f9ae",
+  "tools/pin_nav_core.py": "adc4b94de832e410f7235c6078fffcfbd84650b6254325aff88fd7a4c3370d66",
+  "tools/reload_motion.py": "b8741a0abb9bba61339e34f876e82086f45c510aaed380374176ca5dcbad4f5b",
+  "tools/pin_navigation.py": "d3fd6dfe916790640b3e7d96191b86c5736d4993f8beae56cfae2a9b4447bfd4",
+  "tools/front_obstacle_stop.py": "dc35fe2c5d013999bd506376683a8435b480c8559508f4cd06c17deb45b42356"
+}

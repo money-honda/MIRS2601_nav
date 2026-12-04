@@ -1,0 +1,70 @@
+[
+  {
+    "model": "face_recognition_sface_2021dec.onnx",
+    "threads": 1,
+    "median_ms": 196.4421395005047,
+    "max_ms": 335.72207399993204,
+    "cosine_vs_opencv_fp32": 0.9999999403953552,
+    "input_shape": [
+      1,
+      3,
+      112,
+      112
+    ],
+    "output_shape": [
+      1,
+      128
+    ]
+  },
+  {
+    "model": "face_recognition_sface_2021dec.onnx",
+    "threads": 2,
+    "median_ms": 145.44471699900896,
+    "max_ms": 247.0810930008156,
+    "cosine_vs_opencv_fp32": 0.9999998211860657,
+    "input_shape": [
+      1,
+      3,
+      112,
+      112
+    ],
+    "output_shape": [
+      1,
+      128
+    ]
+  },
+  {
+    "model": "face_recognition_sface_2021dec_int8.onnx",
+    "threads": 1,
+    "median_ms": 76.47291149987723,
+    "max_ms": 150.25317100116808,
+    "cosine_vs_opencv_fp32": 0.9240051507949829,
+    "input_shape": [
+      1,
+      3,
+      112,
+      112
+    ],
+    "output_shape": [
+      1,
+      128
+    ]
+  },
+  {
+    "model": "face_recognition_sface_2021dec_int8.onnx",
+    "threads": 2,
+    "median_ms": 155.9910325004239,
+    "max_ms": 200.2745429999777,
+    "cosine_vs_opencv_fp32": 0.9240051507949829,
+    "input_shape": [
+      1,
+      3,
+      112,
+      112
+    ],
+    "output_shape": [
+      1,
+      128
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "sha256": "f40114bfd75760db5207aef0ed61e1279de471e400f0115869ffdcaaf0f77d56",
+  "results": [
+    {
+      "threads": 1,
+      "median_ms": 98.97050450035749,
+      "max_ms": 184.95236200033105,
+      "cosine_vs_same_int8_model": 0.9999884366989136
+    },
+    {
+      "threads": 2,
+      "median_ms": 127.39726899962989,
+      "max_ms": 232.65082300167705,
+      "cosine_vs_same_int8_model": 0.9999884366989136
+    }
+  ]
+}

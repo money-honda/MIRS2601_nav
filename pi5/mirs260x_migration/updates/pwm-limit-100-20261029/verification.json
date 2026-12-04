@@ -1,0 +1,118 @@
+{
+  "uploaded": true,
+  "pwm_limit_both": 100,
+  "build": {
+    "build_success": true,
+    "source_sha256": "e92eae133807ba38bfc072e9a3f1cd38fc3eda8cd9f9bc48ce107661657a4def",
+    "firmware_sha256": "bee685c905e49f435a51dc9bfb625e2b3c41b534d1aaa46a4de31506aa556c92",
+    "pwm_limit_both": 100,
+    "uploaded": false
+  },
+  "status": {
+    "state": "idle",
+    "message": "障害物停止OFF / 地図上で目的地を選んでください",
+    "active": false,
+    "goal": null,
+    "path": [],
+    "pose": {
+      "x": -0.0005414541343476602,
+      "y": 0.020607701504129397,
+      "a": 1.455626326794893
+    },
+    "distance_m": null,
+    "run_id": null,
+    "updated_at": 1793265533.2806902,
+    "map_fresh": true,
+    "guard_fresh": true,
+    "policy_version": 11,
+    "obstacle_stop_enabled": false,
+    "motion_settings_id": "adb39ac10cd28179755bf735d519c39bd7dfeab1a23cb2dee20fe9060e1c8cb7",
+    "motion_settings_match": true,
+    "encoder_enabled": false,
+    "motor_control": "open_loop",
+    "front_limit_m": 0.5,
+    "other_limit_m": 0.5,
+    "turn_radius_m": 0.5,
+    "allow_unknown": true,
+    "geometry": "cylinder",
+    "max_linear_speed_mps": 0.2,
+    "avoid_distance_m": 2.0,
+    "min_linear_speed_mps": 0.2,
+    "max_goal_distance_m": 1.0,
+    "stall_timeout_s": 8.0,
+    "no_progress_s": 0.0,
+    "requested_linear_mps": 0.0,
+    "rear_limit_m": 0.5,
+    "reverse_limit_m": 0.0,
+    "reverse_enabled": false,
+    "travel_direction": "forward",
+    "pose_tf_age_s": 0.045911452000000005,
+    "slam_pose_received_age_s": 1.8932343379992744
+  },
+  "diags": 20,
+  "safe_samples": 36,
+  "last_diag": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0
+  ],
+  "last_safe": [
+    0.0,
+    0.0
+  ],
+  "raw_publishers": 0,
+  "before": {
+    "lidar": [
+      3343
+    ],
+    "filter": [
+      3362
+    ],
+    "agent": [
+      3141
+    ],
+    "map": [
+      18555
+    ],
+    "guard": [
+      18274
+    ],
+    "nav": [
+      18297
+    ]
+  },
+  "after": {
+    "lidar": [
+      3343
+    ],
+    "filter": [
+      3362
+    ],
+    "agent": [
+      22555
+    ],
+    "map": [
+      18555
+    ],
+    "guard": [
+      18274
+    ],
+    "nav": [
+      22592
+    ]
+  },
+  "motion_requested": false,
+  "motor_battery_disconnected_by_operator": true,
+  "map_reset": false,
+  "gains_or_speed_changed": false
+}

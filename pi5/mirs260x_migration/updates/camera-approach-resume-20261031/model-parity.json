@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "input_cases": 9,
+  "minimum_cosine": 0.9999998211860657,
+  "model_weights_unchanged": true,
+  "thresholds_unchanged": true
+}

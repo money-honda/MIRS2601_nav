@@ -1,0 +1,24 @@
+{
+  "files": {
+    "motion_settings.py": {
+      "before": "77055d0faaef4f950e3fe3419ea18df9f36e6023af63fe1139bd03ebd5ca51b3",
+      "after": "9c6da32d0e4731229931083d62e82556ad8e01772f06ca111d81905dddc503bb"
+    },
+    "navigation_policy.py": {
+      "before": "ab19fc31bcd42c626d2188ff038b48175ddf9d5cec8f21ce65865b4b12f4efa9",
+      "after": "f5cffab95f46bc9385f478de740da5ccabe4f91f082a28822617c22f2bdea88c"
+    },
+    "pin_nav_core.py": {
+      "before": "3b3c98b6772408b2561ad33b5c3e74e07828ec3fb2ae70eb5997afcf0b949e16",
+      "after": "c507860466e6a97e89b629ee177d7bfc83086d535b9cf8ad3cd069ea4bef1ae9"
+    },
+    "pin_navigation.py": {
+      "before": "13d292204e6662459e0b3e701a4269b7c10d48447cec6124d9a53980f5111115",
+      "after": "6f41a34b84dec9e3575cf5f5ce35604c213cceab06ee9aa38d3b7206c507fe2b"
+    },
+    "front_obstacle_stop.py": {
+      "before": "1abd9ac93ec02db69c6f763686807b3ca3c7275c81ac262c2b613f887fb5fc3e",
+      "after": "f5a9548b8bb750a03d30c2e0fe023a52be081d13e3a107f0102c83ad0c94f4ef"
+    }
+  }
+}

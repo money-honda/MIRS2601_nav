@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "domain": 119,
+  "physical_robot_used": false,
+  "checks": [
+    "startup_creates_no_motion_publisher",
+    "start_without_preview_rejected",
+    "preview_without_selected_person_rejected",
+    "not_armed_or_enabled_after_rejected_requests"
+  ],
+  "cmd_vel_publishers": 0
+}

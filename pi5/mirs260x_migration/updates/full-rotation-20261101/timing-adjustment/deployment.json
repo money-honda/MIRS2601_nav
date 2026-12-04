@@ -1,0 +1,32 @@
+{
+  "applied": true,
+  "offline": true,
+  "motion_started": false,
+  "robot_services_started": false,
+  "runtime_output_verified": false,
+  "robot_serial_devices_connected": false,
+  "backup": "/home/mirs2601/mirs260x_migration/backups/before-right-turn-timing-offline-20261101-154505-660075.zip",
+  "changed_files": [
+    "tools/timed_rotation.py"
+  ],
+  "duration_s": 6.584997701847602,
+  "basis_degrees": [
+    343.0,
+    344.0
+  ],
+  "candidate_sha256": "bda38e927e01ef5d034ef92287b3ed89bcf27e387bf15195722c8943fefb1d79",
+  "processes_after": {
+    "lidar": [],
+    "filter": [],
+    "agent": [],
+    "map": [],
+    "guard": [],
+    "nav": [],
+    "odometry_publisher": [],
+    "lidar_reference_frame.py": [],
+    "static_transform_publisher": [],
+    "camera_lidar_navigation.py": [],
+    "visual_navigation.py": [],
+    "person_navigation.py": []
+  }
+}

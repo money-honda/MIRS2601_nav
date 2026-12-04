@@ -1,0 +1,18 @@
+{
+  "before": "dc581cf0968272725775c24023480d66b018d114dd71883e5dfff4ad31c86dad",
+  "after": "bd59214eddd2b80c55b9f7d9fc96dc57c2f99ea4705e15c49833321f0babbb71",
+  "distance_settings_id": "70903051a042f3600d164a7d27989a4ea32fff5437226c60b156b54d1050201e",
+  "protected_files": [
+    "motion_settings.py",
+    "turn_settings.py",
+    "self_filter_config.json",
+    "self_filter_model.py",
+    "encoder_runtime.json",
+    "robot_geometry.py",
+    "navigation_policy.py",
+    "pin_navigation.py",
+    "front_obstacle_stop.py",
+    "camera_approach/local_approach_settings.py"
+  ],
+  "measurement_file": "successful-low-speed-measurement.json"
+}

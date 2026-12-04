@@ -1,0 +1,22 @@
+{
+  "log": "repeat-trial-205132.json",
+  "physical_observation_user": "ほとんど変化が分からない",
+  "nonzero_diag_samples": 23,
+  "wheel_requests": [
+    -0.049625,
+    0.049625
+  ],
+  "actual_duty_pairs": [
+    [
+      8.0,
+      8.0
+    ],
+    [
+      14.0,
+      14.0
+    ]
+  ],
+  "safe_nonzero_span_s": 2.0576397200020438,
+  "final_zero": true,
+  "output_settings_changed": false
+}

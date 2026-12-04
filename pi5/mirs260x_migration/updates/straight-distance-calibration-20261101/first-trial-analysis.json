@@ -1,0 +1,28 @@
+{
+  "requested_distance_m": 1.0,
+  "operator_right_distance_m": 0.48,
+  "operator_left_distance_m": 0.51,
+  "approximate_centre_distance_m": 0.495,
+  "start_pose_from_navigation_trace": {
+    "x": 0.6745754390537977,
+    "y": 1.2008463165957428,
+    "a": -1.1322086732050942
+  },
+  "stable_end_pose": {
+    "x": 0.9165549325004017,
+    "y": 0.7046340036997597,
+    "a": -1.2177136732050942
+  },
+  "stable_end_samples": 11,
+  "map_forward_m": 0.5520062823990319,
+  "map_displacement_m": 0.5520695017099352,
+  "new_provisional_ratio": 1.1151642068667311,
+  "navigation_final_state": "error",
+  "navigation_message": "障害物停止OFF / 位置・向きが大きく変化したため停止しました。地図との一致を確認してください",
+  "old_provisional_ratio": 0.30407953723132325,
+  "dedicated_recording_contains_motion": false,
+  "stop_monitor_was_active_for_trial": false,
+  "motion_started_by_agent": false,
+  "recorder_exited": true,
+  "uncertainty": "Small right turn; tape measurements reported per side; map settling drift about 2 cm. Ratio remains provisional and requires a repeat trial."
+}

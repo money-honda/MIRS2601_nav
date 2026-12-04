@@ -1,0 +1,17 @@
+{
+  "phases": {
+    "before": {
+      "pose_count": 4,
+      "pose_ages_s": [
+        5.143616122,
+        0.810348162,
+        2.53605458,
+        2.363558399
+      ],
+      "map_subscribers": 2
+    }
+  },
+  "restored_dynamic_map_pid": 20842,
+  "safe_nonzero": 0,
+  "motion_started": false
+}

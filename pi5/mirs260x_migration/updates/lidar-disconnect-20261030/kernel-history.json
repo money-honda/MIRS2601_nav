@@ -1,0 +1,2775 @@
+{
+  "0": {
+    "rows": [
+      {
+        "monotonic_s": 3.632212,
+        "time": "2026-10-22T19:55:55.316297",
+        "message": "usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 3.632503,
+        "time": "2026-10-22T19:55:55.316588",
+        "message": "usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 3.632743,
+        "time": "2026-10-22T19:55:55.316827",
+        "message": "usb usb1: Product: DWC OTG Controller"
+      },
+      {
+        "monotonic_s": 3.636144,
+        "time": "2026-10-22T19:55:55.320229",
+        "message": "usb usb1: Manufacturer: Linux 6.8.0-1065-raspi dwc2_hsotg"
+      },
+      {
+        "monotonic_s": 3.6369,
+        "time": "2026-10-22T19:55:55.320984",
+        "message": "usb usb1: SerialNumber: 1000480000.usb"
+      },
+      {
+        "monotonic_s": 3.639406,
+        "time": "2026-10-22T19:55:55.323490",
+        "message": "usb usb2: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 3.63969,
+        "time": "2026-10-22T19:55:55.323775",
+        "message": "usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 3.639924,
+        "time": "2026-10-22T19:55:55.324009",
+        "message": "usb usb2: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 3.640192,
+        "time": "2026-10-22T19:55:55.324277",
+        "message": "usb usb2: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 3.640463,
+        "time": "2026-10-22T19:55:55.324548",
+        "message": "usb usb2: SerialNumber: xhci-hcd.0"
+      },
+      {
+        "monotonic_s": 3.641361,
+        "time": "2026-10-22T19:55:55.325446",
+        "message": "usb usb3: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 3.641795,
+        "time": "2026-10-22T19:55:55.325879",
+        "message": "usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 3.642116,
+        "time": "2026-10-22T19:55:55.326201",
+        "message": "usb usb3: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 3.642456,
+        "time": "2026-10-22T19:55:55.326541",
+        "message": "usb usb3: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 3.642729,
+        "time": "2026-10-22T19:55:55.326814",
+        "message": "usb usb3: SerialNumber: xhci-hcd.0"
+      },
+      {
+        "monotonic_s": 3.645862,
+        "time": "2026-10-22T19:55:55.329946",
+        "message": "usb usb4: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 3.646192,
+        "time": "2026-10-22T19:55:55.330277",
+        "message": "usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 3.646507,
+        "time": "2026-10-22T19:55:55.330591",
+        "message": "usb usb4: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 3.646807,
+        "time": "2026-10-22T19:55:55.330891",
+        "message": "usb usb4: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 3.647097,
+        "time": "2026-10-22T19:55:55.331182",
+        "message": "usb usb4: SerialNumber: xhci-hcd.1"
+      },
+      {
+        "monotonic_s": 3.64788,
+        "time": "2026-10-22T19:55:55.331964",
+        "message": "usb usb5: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 3.648313,
+        "time": "2026-10-22T19:55:55.332398",
+        "message": "usb usb5: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 3.6486,
+        "time": "2026-10-22T19:55:55.332684",
+        "message": "usb usb5: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 3.648866,
+        "time": "2026-10-22T19:55:55.332951",
+        "message": "usb usb5: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 3.64913,
+        "time": "2026-10-22T19:55:55.333215",
+        "message": "usb usb5: SerialNumber: xhci-hcd.1"
+      },
+      {
+        "monotonic_s": 3.651088,
+        "time": "2026-10-22T19:55:55.335173",
+        "message": "usb 2-1: new full-speed USB device number 2 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 3.651375,
+        "time": "2026-10-22T19:55:55.335460",
+        "message": "usb 4-2: new full-speed USB device number 2 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 3.651652,
+        "time": "2026-10-22T19:55:55.335736",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 3.651879,
+        "time": "2026-10-22T19:55:55.335963",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 3.652158,
+        "time": "2026-10-22T19:55:55.336243",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 3.652394,
+        "time": "2026-10-22T19:55:55.336478",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 3.652684,
+        "time": "2026-10-22T19:55:55.336768",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 3.653026,
+        "time": "2026-10-22T19:55:55.337110",
+        "message": "usb 4-2: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 3.653278,
+        "time": "2026-10-22T19:55:55.337362",
+        "message": "usb 4-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 3.6535,
+        "time": "2026-10-22T19:55:55.337584",
+        "message": "usb 4-2: Product: CP2102N USB to UART Bridge Controller"
+      },
+      {
+        "monotonic_s": 3.653717,
+        "time": "2026-10-22T19:55:55.337802",
+        "message": "usb 4-2: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 3.653938,
+        "time": "2026-10-22T19:55:55.338022",
+        "message": "usb 4-2: SerialNumber: 44dcbf303dfbeb1193273ca4c6d924ec"
+      },
+      {
+        "monotonic_s": 5.428102,
+        "time": "2026-10-22T19:55:57.112186",
+        "message": "usbcore: registered new interface driver cp210x"
+      },
+      {
+        "monotonic_s": 5.428253,
+        "time": "2026-10-22T19:55:57.112338",
+        "message": "usbserial: USB Serial support registered for cp210x"
+      },
+      {
+        "monotonic_s": 5.428285,
+        "time": "2026-10-22T19:55:57.112369",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 5.436074,
+        "time": "2026-10-22T19:55:57.120159",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB0"
+      },
+      {
+        "monotonic_s": 5.436597,
+        "time": "2026-10-22T19:55:57.120681",
+        "message": "cp210x 4-2:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 5.456078,
+        "time": "2026-10-22T19:55:57.140162",
+        "message": "usb 4-2: cp210x converter now attached to ttyUSB1"
+      },
+      {
+        "monotonic_s": 354.509031,
+        "time": "2026-10-30T22:17:05.151908",
+        "message": "usb 2-1: USB disconnect, device number 2"
+      },
+      {
+        "monotonic_s": 354.515614,
+        "time": "2026-10-30T22:17:05.158492",
+        "message": "cp210x ttyUSB0: failed set request 0x12 status: -19"
+      },
+      {
+        "monotonic_s": 354.515769,
+        "time": "2026-10-30T22:17:05.158647",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -19"
+      },
+      {
+        "monotonic_s": 354.515815,
+        "time": "2026-10-30T22:17:05.158693",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 354.515851,
+        "time": "2026-10-30T22:17:05.158729",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 354.907025,
+        "time": "2026-10-30T22:17:05.549902",
+        "message": "usb 2-1: new full-speed USB device number 3 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 355.054094,
+        "time": "2026-10-30T22:17:05.696972",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 355.05465,
+        "time": "2026-10-30T22:17:05.697528",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 355.054942,
+        "time": "2026-10-30T22:17:05.697820",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 355.055235,
+        "time": "2026-10-30T22:17:05.698112",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 355.05549,
+        "time": "2026-10-30T22:17:05.698367",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 355.060022,
+        "time": "2026-10-30T22:17:05.702899",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 355.069025,
+        "time": "2026-10-30T22:17:05.711903",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 355.644478,
+        "time": "2026-10-30T22:17:06.287356",
+        "message": "usb 2-1: USB disconnect, device number 3"
+      },
+      {
+        "monotonic_s": 355.646049,
+        "time": "2026-10-30T22:17:06.288927",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 355.646211,
+        "time": "2026-10-30T22:17:06.289089",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 646.06603,
+        "time": "2026-10-30T22:21:56.708908",
+        "message": "usb 2-1: new full-speed USB device number 4 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 646.215037,
+        "time": "2026-10-30T22:21:56.857915",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 646.215574,
+        "time": "2026-10-30T22:21:56.858451",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 646.215834,
+        "time": "2026-10-30T22:21:56.858712",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 646.216105,
+        "time": "2026-10-30T22:21:56.858983",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 646.216344,
+        "time": "2026-10-30T22:21:56.859222",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 646.219018,
+        "time": "2026-10-30T22:21:56.861895",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 646.22702,
+        "time": "2026-10-30T22:21:56.869898",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB0"
+      },
+      {
+        "monotonic_s": 665.743038,
+        "time": "2026-10-30T22:22:16.385916",
+        "message": "usb 2-1: USB disconnect, device number 4"
+      },
+      {
+        "monotonic_s": 665.746052,
+        "time": "2026-10-30T22:22:16.388930",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 665.746215,
+        "time": "2026-10-30T22:22:16.389093",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 666.547038,
+        "time": "2026-10-30T22:22:17.189916",
+        "message": "usb 2-1: new full-speed USB device number 5 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 672.348035,
+        "time": "2026-10-30T22:22:22.990913",
+        "message": "usb 4-1: new full-speed USB device number 3 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 672.479037,
+        "time": "2026-10-30T22:22:23.121915",
+        "message": "usb 4-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 672.479551,
+        "time": "2026-10-30T22:22:23.122429",
+        "message": "usb 4-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 672.479839,
+        "time": "2026-10-30T22:22:23.122717",
+        "message": "usb 4-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 672.480133,
+        "time": "2026-10-30T22:22:23.123011",
+        "message": "usb 4-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 672.480395,
+        "time": "2026-10-30T22:22:23.123273",
+        "message": "usb 4-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 672.480662,
+        "time": "2026-10-30T22:22:23.123539",
+        "message": "cp210x 4-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 672.485041,
+        "time": "2026-10-30T22:22:23.127919",
+        "message": "usb 4-1: cp210x converter now attached to ttyUSB0"
+      }
+    ],
+    "disconnect_intervals_s": [
+      1.135,
+      310.099
+    ],
+    "important": [
+      {
+        "monotonic_s": 354.509031,
+        "time": "2026-10-30T22:17:05.151908",
+        "message": "usb 2-1: USB disconnect, device number 2"
+      },
+      {
+        "monotonic_s": 354.515614,
+        "time": "2026-10-30T22:17:05.158492",
+        "message": "cp210x ttyUSB0: failed set request 0x12 status: -19"
+      },
+      {
+        "monotonic_s": 354.515769,
+        "time": "2026-10-30T22:17:05.158647",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -19"
+      },
+      {
+        "monotonic_s": 354.515815,
+        "time": "2026-10-30T22:17:05.158693",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 354.515851,
+        "time": "2026-10-30T22:17:05.158729",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 355.644478,
+        "time": "2026-10-30T22:17:06.287356",
+        "message": "usb 2-1: USB disconnect, device number 3"
+      },
+      {
+        "monotonic_s": 355.646049,
+        "time": "2026-10-30T22:17:06.288927",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 355.646211,
+        "time": "2026-10-30T22:17:06.289089",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 665.743038,
+        "time": "2026-10-30T22:22:16.385916",
+        "message": "usb 2-1: USB disconnect, device number 4"
+      },
+      {
+        "monotonic_s": 665.746052,
+        "time": "2026-10-30T22:22:16.388930",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 665.746215,
+        "time": "2026-10-30T22:22:16.389093",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      }
+    ]
+  },
+  "-1": {
+    "rows": [
+      {
+        "monotonic_s": 4.338046,
+        "time": "2026-10-22T19:55:54.063034",
+        "message": "usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 4.338286,
+        "time": "2026-10-22T19:55:54.063274",
+        "message": "usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 4.338517,
+        "time": "2026-10-22T19:55:54.063505",
+        "message": "usb usb1: Product: DWC OTG Controller"
+      },
+      {
+        "monotonic_s": 4.338747,
+        "time": "2026-10-22T19:55:54.063736",
+        "message": "usb usb1: Manufacturer: Linux 6.8.0-1065-raspi dwc2_hsotg"
+      },
+      {
+        "monotonic_s": 4.338957,
+        "time": "2026-10-22T19:55:54.063945",
+        "message": "usb usb1: SerialNumber: 1000480000.usb"
+      },
+      {
+        "monotonic_s": 4.341158,
+        "time": "2026-10-22T19:55:54.066146",
+        "message": "usb usb2: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 4.341432,
+        "time": "2026-10-22T19:55:54.066421",
+        "message": "usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 4.341691,
+        "time": "2026-10-22T19:55:54.066679",
+        "message": "usb usb2: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 4.341964,
+        "time": "2026-10-22T19:55:54.066953",
+        "message": "usb usb2: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 4.342222,
+        "time": "2026-10-22T19:55:54.067210",
+        "message": "usb usb2: SerialNumber: xhci-hcd.0"
+      },
+      {
+        "monotonic_s": 4.343169,
+        "time": "2026-10-22T19:55:54.068158",
+        "message": "usb usb3: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 4.343506,
+        "time": "2026-10-22T19:55:54.068494",
+        "message": "usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 4.344107,
+        "time": "2026-10-22T19:55:54.069096",
+        "message": "usb usb3: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 4.3444,
+        "time": "2026-10-22T19:55:54.069388",
+        "message": "usb usb3: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 4.345633,
+        "time": "2026-10-22T19:55:54.070622",
+        "message": "usb usb3: SerialNumber: xhci-hcd.0"
+      },
+      {
+        "monotonic_s": 4.349833,
+        "time": "2026-10-22T19:55:54.074821",
+        "message": "usb usb4: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 4.3542,
+        "time": "2026-10-22T19:55:54.079189",
+        "message": "usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 4.354557,
+        "time": "2026-10-22T19:55:54.079546",
+        "message": "usb usb4: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 4.35482,
+        "time": "2026-10-22T19:55:54.079809",
+        "message": "usb usb4: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 4.355171,
+        "time": "2026-10-22T19:55:54.080159",
+        "message": "usb usb4: SerialNumber: xhci-hcd.1"
+      },
+      {
+        "monotonic_s": 4.356136,
+        "time": "2026-10-22T19:55:54.081125",
+        "message": "usb usb5: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 4.356392,
+        "time": "2026-10-22T19:55:54.081380",
+        "message": "usb usb5: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 4.356631,
+        "time": "2026-10-22T19:55:54.081619",
+        "message": "usb usb5: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 4.356846,
+        "time": "2026-10-22T19:55:54.081834",
+        "message": "usb usb5: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 4.358173,
+        "time": "2026-10-22T19:55:54.083162",
+        "message": "usb usb5: SerialNumber: xhci-hcd.1"
+      },
+      {
+        "monotonic_s": 4.359142,
+        "time": "2026-10-22T19:55:54.084130",
+        "message": "usb 2-1: new full-speed USB device number 2 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 4.35943,
+        "time": "2026-10-22T19:55:54.084419",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 4.359654,
+        "time": "2026-10-22T19:55:54.084643",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 4.359875,
+        "time": "2026-10-22T19:55:54.084863",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 4.360181,
+        "time": "2026-10-22T19:55:54.085169",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 4.360413,
+        "time": "2026-10-22T19:55:54.085402",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 4.360684,
+        "time": "2026-10-22T19:55:54.085672",
+        "message": "usb 4-2: new full-speed USB device number 2 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 4.360919,
+        "time": "2026-10-22T19:55:54.085907",
+        "message": "usb 4-2: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 4.361231,
+        "time": "2026-10-22T19:55:54.086220",
+        "message": "usb 4-2: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 4.361453,
+        "time": "2026-10-22T19:55:54.086441",
+        "message": "usb 4-2: Product: CP2102N USB to UART Bridge Controller"
+      },
+      {
+        "monotonic_s": 4.361695,
+        "time": "2026-10-22T19:55:54.086684",
+        "message": "usb 4-2: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 4.36191,
+        "time": "2026-10-22T19:55:54.086899",
+        "message": "usb 4-2: SerialNumber: 44dcbf303dfbeb1193273ca4c6d924ec"
+      },
+      {
+        "monotonic_s": 6.035106,
+        "time": "2026-10-22T19:55:55.760094",
+        "message": "usbcore: registered new interface driver cp210x"
+      },
+      {
+        "monotonic_s": 6.035429,
+        "time": "2026-10-22T19:55:55.760417",
+        "message": "usbserial: USB Serial support registered for cp210x"
+      },
+      {
+        "monotonic_s": 6.035467,
+        "time": "2026-10-22T19:55:55.760456",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 6.042042,
+        "time": "2026-10-22T19:55:55.767030",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB0"
+      },
+      {
+        "monotonic_s": 6.042476,
+        "time": "2026-10-22T19:55:55.767464",
+        "message": "cp210x 4-2:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 6.062435,
+        "time": "2026-10-22T19:55:55.787423",
+        "message": "usb 4-2: cp210x converter now attached to ttyUSB1"
+      },
+      {
+        "monotonic_s": 60.094036,
+        "time": "2026-10-30T15:30:16.602277",
+        "message": "usb 2-1: USB disconnect, device number 2"
+      },
+      {
+        "monotonic_s": 60.094739,
+        "time": "2026-10-30T15:30:16.602979",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 60.094813,
+        "time": "2026-10-30T15:30:16.603053",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 61.05103,
+        "time": "2026-10-30T15:30:17.559270",
+        "message": "usb 2-1: new full-speed USB device number 3 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 61.198023,
+        "time": "2026-10-30T15:30:17.706263",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 61.198503,
+        "time": "2026-10-30T15:30:17.706743",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 61.198806,
+        "time": "2026-10-30T15:30:17.707047",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 61.199089,
+        "time": "2026-10-30T15:30:17.707330",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 61.199364,
+        "time": "2026-10-30T15:30:17.707604",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 61.203013,
+        "time": "2026-10-30T15:30:17.711254",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 61.211016,
+        "time": "2026-10-30T15:30:17.719256",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB0"
+      },
+      {
+        "monotonic_s": 1121.674037,
+        "time": "2026-10-30T15:50:06.044454",
+        "message": "usb 2-1: USB disconnect, device number 3"
+      },
+      {
+        "monotonic_s": 1121.674665,
+        "time": "2026-10-30T15:50:06.045082",
+        "message": "cp210x ttyUSB0: failed set request 0x12 status: -19"
+      },
+      {
+        "monotonic_s": 1121.674735,
+        "time": "2026-10-30T15:50:06.045152",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -19"
+      },
+      {
+        "monotonic_s": 1121.67477,
+        "time": "2026-10-30T15:50:06.045187",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 1121.674801,
+        "time": "2026-10-30T15:50:06.045218",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1122.146034,
+        "time": "2026-10-30T15:50:06.516450",
+        "message": "usb 2-1: new full-speed USB device number 4 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1122.295025,
+        "time": "2026-10-30T15:50:06.665442",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 1122.295445,
+        "time": "2026-10-30T15:50:06.665862",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 1122.29566,
+        "time": "2026-10-30T15:50:06.666077",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 1122.295859,
+        "time": "2026-10-30T15:50:06.666276",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 1122.296079,
+        "time": "2026-10-30T15:50:06.666496",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 1122.300013,
+        "time": "2026-10-30T15:50:06.670429",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 1122.308028,
+        "time": "2026-10-30T15:50:06.678445",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 1137.419042,
+        "time": "2026-10-30T15:50:21.789459",
+        "message": "usb 2-1: USB disconnect, device number 4"
+      },
+      {
+        "monotonic_s": 1137.419792,
+        "time": "2026-10-30T15:50:21.790209",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1137.419864,
+        "time": "2026-10-30T15:50:21.790281",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1137.672022,
+        "time": "2026-10-30T15:50:22.042439",
+        "message": "usb 2-1: new full-speed USB device number 5 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1137.820028,
+        "time": "2026-10-30T15:50:22.190444",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 1137.820527,
+        "time": "2026-10-30T15:50:22.190944",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 1137.820797,
+        "time": "2026-10-30T15:50:22.191214",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 1137.821045,
+        "time": "2026-10-30T15:50:22.191462",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 1137.821282,
+        "time": "2026-10-30T15:50:22.191699",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 1137.826044,
+        "time": "2026-10-30T15:50:22.196461",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 1137.834184,
+        "time": "2026-10-30T15:50:22.204600",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 1249.677032,
+        "time": "2026-10-30T15:52:14.047449",
+        "message": "usb 2-1: USB disconnect, device number 5"
+      },
+      {
+        "monotonic_s": 1249.677738,
+        "time": "2026-10-30T15:52:14.048155",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1249.677807,
+        "time": "2026-10-30T15:52:14.048224",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1252.218037,
+        "time": "2026-10-30T15:52:16.588453",
+        "message": "usb 2-1: new full-speed USB device number 6 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1252.367239,
+        "time": "2026-10-30T15:52:16.737656",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 1252.367819,
+        "time": "2026-10-30T15:52:16.738236",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 1252.368171,
+        "time": "2026-10-30T15:52:16.738588",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 1252.368443,
+        "time": "2026-10-30T15:52:16.738859",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 1252.368705,
+        "time": "2026-10-30T15:52:16.739122",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 1252.375017,
+        "time": "2026-10-30T15:52:16.745433",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 1252.386244,
+        "time": "2026-10-30T15:52:16.756661",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 1254.518028,
+        "time": "2026-10-30T15:52:18.888445",
+        "message": "usb 2-1: USB disconnect, device number 6"
+      },
+      {
+        "monotonic_s": 1254.518664,
+        "time": "2026-10-30T15:52:18.889081",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1254.518722,
+        "time": "2026-10-30T15:52:18.889139",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1254.826255,
+        "time": "2026-10-30T15:52:19.196672",
+        "message": "usb 2-1: new full-speed USB device number 7 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1254.942028,
+        "time": "2026-10-30T15:52:19.312445",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1255.144242,
+        "time": "2026-10-30T15:52:19.514659",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1255.352031,
+        "time": "2026-10-30T15:52:19.722448",
+        "message": "usb 2-1: device not accepting address 7, error -71"
+      },
+      {
+        "monotonic_s": 1255.352221,
+        "time": "2026-10-30T15:52:19.722638",
+        "message": "usb 2-1: WARN: invalid context state for evaluate context command."
+      },
+      {
+        "monotonic_s": 1255.732026,
+        "time": "2026-10-30T15:52:20.102443",
+        "message": "usb 2-1: new full-speed USB device number 8 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1255.851029,
+        "time": "2026-10-30T15:52:20.221446",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1256.079031,
+        "time": "2026-10-30T15:52:20.449448",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1256.184061,
+        "time": "2026-10-30T15:52:20.554478",
+        "message": "usb usb2-port1: attempt power cycle"
+      },
+      {
+        "monotonic_s": 1256.572079,
+        "time": "2026-10-30T15:52:20.942496",
+        "message": "usb 2-1: new full-speed USB device number 9 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1256.572271,
+        "time": "2026-10-30T15:52:20.942688",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1256.776025,
+        "time": "2026-10-30T15:52:21.146442",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1256.984111,
+        "time": "2026-10-30T15:52:21.354528",
+        "message": "usb 2-1: device not accepting address 9, error -71"
+      },
+      {
+        "monotonic_s": 1256.984308,
+        "time": "2026-10-30T15:52:21.354725",
+        "message": "usb 2-1: WARN: invalid context state for evaluate context command."
+      },
+      {
+        "monotonic_s": 1257.098024,
+        "time": "2026-10-30T15:52:21.468441",
+        "message": "usb 2-1: new full-speed USB device number 10 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1257.098184,
+        "time": "2026-10-30T15:52:21.468601",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1257.304105,
+        "time": "2026-10-30T15:52:21.674522",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1257.512031,
+        "time": "2026-10-30T15:52:21.882448",
+        "message": "usb 2-1: device not accepting address 10, error -71"
+      },
+      {
+        "monotonic_s": 1257.512207,
+        "time": "2026-10-30T15:52:21.882624",
+        "message": "usb 2-1: WARN: invalid context state for evaluate context command."
+      },
+      {
+        "monotonic_s": 1257.512249,
+        "time": "2026-10-30T15:52:21.882666",
+        "message": "usb usb2-port1: unable to enumerate USB device"
+      },
+      {
+        "monotonic_s": 1266.642031,
+        "time": "2026-10-30T15:52:31.012448",
+        "message": "usb 2-1: new full-speed USB device number 11 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1266.78903,
+        "time": "2026-10-30T15:52:31.159447",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 1266.789488,
+        "time": "2026-10-30T15:52:31.159905",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 1266.789724,
+        "time": "2026-10-30T15:52:31.160141",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 1266.789958,
+        "time": "2026-10-30T15:52:31.160375",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 1266.790205,
+        "time": "2026-10-30T15:52:31.160622",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 1266.794018,
+        "time": "2026-10-30T15:52:31.164435",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 1266.802027,
+        "time": "2026-10-30T15:52:31.172444",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 1266.977025,
+        "time": "2026-10-30T15:52:31.347441",
+        "message": "usb 2-1: USB disconnect, device number 11"
+      },
+      {
+        "monotonic_s": 1266.981032,
+        "time": "2026-10-30T15:52:31.351449",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1266.981169,
+        "time": "2026-10-30T15:52:31.351586",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1267.28903,
+        "time": "2026-10-30T15:52:31.659447",
+        "message": "usb 2-1: new full-speed USB device number 12 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1267.407115,
+        "time": "2026-10-30T15:52:31.777532",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1267.836033,
+        "time": "2026-10-30T15:52:32.206449",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1268.059026,
+        "time": "2026-10-30T15:52:32.429442",
+        "message": "usb 2-1: new full-speed USB device number 13 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1268.178028,
+        "time": "2026-10-30T15:52:32.548445",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1268.399025,
+        "time": "2026-10-30T15:52:32.769442",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1268.504216,
+        "time": "2026-10-30T15:52:32.874633",
+        "message": "usb usb2-port1: attempt power cycle"
+      },
+      {
+        "monotonic_s": 1268.893029,
+        "time": "2026-10-30T15:52:33.263446",
+        "message": "usb 2-1: new full-speed USB device number 14 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1268.893224,
+        "time": "2026-10-30T15:52:33.263641",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1269.09603,
+        "time": "2026-10-30T15:52:33.466447",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1269.305043,
+        "time": "2026-10-30T15:52:33.675460",
+        "message": "usb 2-1: device not accepting address 14, error -71"
+      },
+      {
+        "monotonic_s": 1269.305239,
+        "time": "2026-10-30T15:52:33.675656",
+        "message": "usb 2-1: WARN: invalid context state for evaluate context command."
+      },
+      {
+        "monotonic_s": 1269.420031,
+        "time": "2026-10-30T15:52:33.790448",
+        "message": "usb 2-1: new full-speed USB device number 15 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1269.420194,
+        "time": "2026-10-30T15:52:33.790611",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1269.62524,
+        "time": "2026-10-30T15:52:33.995657",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1269.83203,
+        "time": "2026-10-30T15:52:34.202447",
+        "message": "usb 2-1: device not accepting address 15, error -71"
+      },
+      {
+        "monotonic_s": 1269.832206,
+        "time": "2026-10-30T15:52:34.202623",
+        "message": "usb 2-1: WARN: invalid context state for evaluate context command."
+      },
+      {
+        "monotonic_s": 1269.832245,
+        "time": "2026-10-30T15:52:34.202662",
+        "message": "usb usb2-port1: unable to enumerate USB device"
+      },
+      {
+        "monotonic_s": 1328.698027,
+        "time": "2026-10-30T15:53:33.068444",
+        "message": "usb 2-1: new full-speed USB device number 16 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1328.84703,
+        "time": "2026-10-30T15:53:33.217447",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 1328.847502,
+        "time": "2026-10-30T15:53:33.217919",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 1328.847758,
+        "time": "2026-10-30T15:53:33.218175",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 1328.848038,
+        "time": "2026-10-30T15:53:33.218455",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 1328.848283,
+        "time": "2026-10-30T15:53:33.218700",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 1328.852023,
+        "time": "2026-10-30T15:53:33.222439",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 1328.860015,
+        "time": "2026-10-30T15:53:33.230432",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 1332.576032,
+        "time": "2026-10-30T15:53:36.946449",
+        "message": "usb 2-1: USB disconnect, device number 16"
+      },
+      {
+        "monotonic_s": 1332.576614,
+        "time": "2026-10-30T15:53:36.947031",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1332.576671,
+        "time": "2026-10-30T15:53:36.947088",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1333.466044,
+        "time": "2026-10-30T15:53:37.836461",
+        "message": "usb 2-1: new full-speed USB device number 17 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1333.581028,
+        "time": "2026-10-30T15:53:37.951445",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1333.784171,
+        "time": "2026-10-30T15:53:38.154588",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1333.992025,
+        "time": "2026-10-30T15:53:38.362442",
+        "message": "usb 2-1: device not accepting address 17, error -71"
+      },
+      {
+        "monotonic_s": 1333.992174,
+        "time": "2026-10-30T15:53:38.362591",
+        "message": "usb 2-1: WARN: invalid context state for evaluate context command."
+      },
+      {
+        "monotonic_s": 1334.581028,
+        "time": "2026-10-30T15:53:38.951445",
+        "message": "usb 2-1: new full-speed USB device number 18 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1334.696027,
+        "time": "2026-10-30T15:53:39.066444",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1334.9042,
+        "time": "2026-10-30T15:53:39.274617",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1335.112028,
+        "time": "2026-10-30T15:53:39.482444",
+        "message": "usb 2-1: device not accepting address 18, error -71"
+      },
+      {
+        "monotonic_s": 1335.112198,
+        "time": "2026-10-30T15:53:39.482615",
+        "message": "usb 2-1: WARN: invalid context state for evaluate context command."
+      },
+      {
+        "monotonic_s": 1335.112239,
+        "time": "2026-10-30T15:53:39.482656",
+        "message": "usb usb2-port1: attempt power cycle"
+      },
+      {
+        "monotonic_s": 1338.722031,
+        "time": "2026-10-30T15:53:43.092448",
+        "message": "usb 2-1: new full-speed USB device number 20 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1338.842027,
+        "time": "2026-10-30T15:53:43.212444",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1339.065481,
+        "time": "2026-10-30T15:53:43.435898",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1339.283033,
+        "time": "2026-10-30T15:53:43.653450",
+        "message": "usb 2-1: new full-speed USB device number 21 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1339.403029,
+        "time": "2026-10-30T15:53:43.773446",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1339.631029,
+        "time": "2026-10-30T15:53:44.001445",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1339.736032,
+        "time": "2026-10-30T15:53:44.106449",
+        "message": "usb usb2-port1: attempt power cycle"
+      },
+      {
+        "monotonic_s": 1340.116033,
+        "time": "2026-10-30T15:53:44.486450",
+        "message": "usb 2-1: new full-speed USB device number 22 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1340.116223,
+        "time": "2026-10-30T15:53:44.486639",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1340.320026,
+        "time": "2026-10-30T15:53:44.690443",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1340.528028,
+        "time": "2026-10-30T15:53:44.898445",
+        "message": "usb 2-1: device not accepting address 22, error -71"
+      },
+      {
+        "monotonic_s": 1340.528192,
+        "time": "2026-10-30T15:53:44.898609",
+        "message": "usb 2-1: WARN: invalid context state for evaluate context command."
+      },
+      {
+        "monotonic_s": 1340.642024,
+        "time": "2026-10-30T15:53:45.012440",
+        "message": "usb 2-1: new full-speed USB device number 23 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1340.64218,
+        "time": "2026-10-30T15:53:45.012597",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1340.84803,
+        "time": "2026-10-30T15:53:45.218446",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 1341.056031,
+        "time": "2026-10-30T15:53:45.426448",
+        "message": "usb 2-1: device not accepting address 23, error -71"
+      },
+      {
+        "monotonic_s": 1341.05624,
+        "time": "2026-10-30T15:53:45.426657",
+        "message": "usb 2-1: WARN: invalid context state for evaluate context command."
+      },
+      {
+        "monotonic_s": 1341.056289,
+        "time": "2026-10-30T15:53:45.426706",
+        "message": "usb usb2-port1: unable to enumerate USB device"
+      },
+      {
+        "monotonic_s": 1342.415029,
+        "time": "2026-10-30T15:53:46.785446",
+        "message": "usb 2-1: new full-speed USB device number 24 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1342.53502,
+        "time": "2026-10-30T15:53:46.905437",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1342.760022,
+        "time": "2026-10-30T15:53:47.130439",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1342.978029,
+        "time": "2026-10-30T15:53:47.348446",
+        "message": "usb 2-1: new full-speed USB device number 25 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1347.947027,
+        "time": "2026-10-30T15:53:52.317444",
+        "message": "usb 2-1: new full-speed USB device number 26 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1348.094026,
+        "time": "2026-10-30T15:53:52.464443",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 1348.094511,
+        "time": "2026-10-30T15:53:52.464928",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 1348.094738,
+        "time": "2026-10-30T15:53:52.465155",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 1348.094949,
+        "time": "2026-10-30T15:53:52.465366",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 1348.095196,
+        "time": "2026-10-30T15:53:52.465613",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 1348.100018,
+        "time": "2026-10-30T15:53:52.470435",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 1348.108028,
+        "time": "2026-10-30T15:53:52.478445",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 1349.88304,
+        "time": "2026-10-30T15:53:54.253456",
+        "message": "usb 2-1: USB disconnect, device number 26"
+      },
+      {
+        "monotonic_s": 1349.883741,
+        "time": "2026-10-30T15:53:54.254158",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1349.883887,
+        "time": "2026-10-30T15:53:54.254304",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1350.220027,
+        "time": "2026-10-30T15:53:54.590444",
+        "message": "usb 2-1: new full-speed USB device number 27 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1350.37104,
+        "time": "2026-10-30T15:53:54.741457",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 1350.371538,
+        "time": "2026-10-30T15:53:54.741955",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 1350.371806,
+        "time": "2026-10-30T15:53:54.742223",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 1350.372068,
+        "time": "2026-10-30T15:53:54.742484",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 1350.372324,
+        "time": "2026-10-30T15:53:54.742741",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 1350.376016,
+        "time": "2026-10-30T15:53:54.746433",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 1350.385048,
+        "time": "2026-10-30T15:53:54.755465",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 1352.610031,
+        "time": "2026-10-30T15:53:56.980448",
+        "message": "usb 2-1: USB disconnect, device number 27"
+      },
+      {
+        "monotonic_s": 1352.610678,
+        "time": "2026-10-30T15:53:56.981095",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1352.610739,
+        "time": "2026-10-30T15:53:56.981156",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1358.154028,
+        "time": "2026-10-30T15:54:02.524445",
+        "message": "usb 2-1: new full-speed USB device number 28 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1358.302026,
+        "time": "2026-10-30T15:54:02.672442",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 1358.302498,
+        "time": "2026-10-30T15:54:02.672915",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 1358.302732,
+        "time": "2026-10-30T15:54:02.673149",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 1358.302949,
+        "time": "2026-10-30T15:54:02.673366",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 1358.30328,
+        "time": "2026-10-30T15:54:02.673697",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 1358.308026,
+        "time": "2026-10-30T15:54:02.678443",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 1358.315087,
+        "time": "2026-10-30T15:54:02.685504",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 1358.513506,
+        "time": "2026-10-30T15:54:02.883922",
+        "message": "usb 2-1: USB disconnect, device number 28"
+      },
+      {
+        "monotonic_s": 1358.513705,
+        "time": "2026-10-30T15:54:02.884122",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1358.513745,
+        "time": "2026-10-30T15:54:02.884162",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1359.209088,
+        "time": "2026-10-30T15:54:03.579505",
+        "message": "usb 2-1: new full-speed USB device number 29 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 1359.357027,
+        "time": "2026-10-30T15:54:03.727444",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 1359.357535,
+        "time": "2026-10-30T15:54:03.727952",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 1359.35779,
+        "time": "2026-10-30T15:54:03.728207",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 1359.358082,
+        "time": "2026-10-30T15:54:03.728499",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 1359.358331,
+        "time": "2026-10-30T15:54:03.728748",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 1359.362031,
+        "time": "2026-10-30T15:54:03.732448",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 1359.370031,
+        "time": "2026-10-30T15:54:03.740447",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 2641.959037,
+        "time": "2026-10-30T16:15:26.329454",
+        "message": "usb 2-1: USB disconnect, device number 29"
+      },
+      {
+        "monotonic_s": 2641.959617,
+        "time": "2026-10-30T16:15:26.330034",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 2641.959676,
+        "time": "2026-10-30T16:15:26.330093",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 2642.706038,
+        "time": "2026-10-30T16:15:27.076455",
+        "message": "usb 2-1: new full-speed USB device number 30 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 2642.857031,
+        "time": "2026-10-30T16:15:27.227448",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 2642.857477,
+        "time": "2026-10-30T16:15:27.227894",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 2642.857711,
+        "time": "2026-10-30T16:15:27.228128",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 2642.857939,
+        "time": "2026-10-30T16:15:27.228355",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 2642.858198,
+        "time": "2026-10-30T16:15:27.228615",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 2642.862012,
+        "time": "2026-10-30T16:15:27.232429",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 2642.870026,
+        "time": "2026-10-30T16:15:27.240443",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 2645.576031,
+        "time": "2026-10-30T16:15:29.946447",
+        "message": "usb 2-1: USB disconnect, device number 30"
+      },
+      {
+        "monotonic_s": 2645.579252,
+        "time": "2026-10-30T16:15:29.949669",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 2645.579328,
+        "time": "2026-10-30T16:15:29.949745",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 2648.338033,
+        "time": "2026-10-30T16:15:32.708450",
+        "message": "usb 2-1: new full-speed USB device number 31 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 2648.479029,
+        "time": "2026-10-30T16:15:32.849446",
+        "message": "usb 2-1: string descriptor 0 read error: -71"
+      },
+      {
+        "monotonic_s": 2648.479535,
+        "time": "2026-10-30T16:15:32.849951",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 2648.479811,
+        "time": "2026-10-30T16:15:32.850228",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 2648.481016,
+        "time": "2026-10-30T16:15:32.851433",
+        "message": "usb 2-1: can't set config #1, error -71"
+      },
+      {
+        "monotonic_s": 2648.653027,
+        "time": "2026-10-30T16:15:33.023444",
+        "message": "usb 2-1: USB disconnect, device number 31"
+      },
+      {
+        "monotonic_s": 2650.634052,
+        "time": "2026-10-30T16:15:35.004469",
+        "message": "usb 2-1: new full-speed USB device number 32 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 2650.78203,
+        "time": "2026-10-30T16:15:35.152447",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 2650.782466,
+        "time": "2026-10-30T16:15:35.152883",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 2650.782737,
+        "time": "2026-10-30T16:15:35.153154",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 2650.782977,
+        "time": "2026-10-30T16:15:35.153394",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 2650.783247,
+        "time": "2026-10-30T16:15:35.153664",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 2650.787045,
+        "time": "2026-10-30T16:15:35.157462",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 2650.795022,
+        "time": "2026-10-30T16:15:35.165439",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 2651.317034,
+        "time": "2026-10-30T16:15:35.687451",
+        "message": "usb 2-1: USB disconnect, device number 32"
+      },
+      {
+        "monotonic_s": 2651.317759,
+        "time": "2026-10-30T16:15:35.688175",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 2651.317832,
+        "time": "2026-10-30T16:15:35.688248",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 2651.898025,
+        "time": "2026-10-30T16:15:36.268442",
+        "message": "usb 2-1: new full-speed USB device number 33 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 2652.045288,
+        "time": "2026-10-30T16:15:36.415705",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 2652.045699,
+        "time": "2026-10-30T16:15:36.416116",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 2652.045951,
+        "time": "2026-10-30T16:15:36.416368",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 2652.046229,
+        "time": "2026-10-30T16:15:36.416645",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 2652.046474,
+        "time": "2026-10-30T16:15:36.416891",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 2652.051023,
+        "time": "2026-10-30T16:15:36.421440",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 2652.059014,
+        "time": "2026-10-30T16:15:36.429431",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 2653.68704,
+        "time": "2026-10-30T16:15:38.057457",
+        "message": "usb 2-1: USB disconnect, device number 33"
+      },
+      {
+        "monotonic_s": 2653.687677,
+        "time": "2026-10-30T16:15:38.058094",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 2653.687762,
+        "time": "2026-10-30T16:15:38.058179",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 2654.163025,
+        "time": "2026-10-30T16:15:38.533442",
+        "message": "usb 2-1: new full-speed USB device number 34 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 2826.378029,
+        "time": "2026-10-30T16:18:30.748446",
+        "message": "usb 2-1: new full-speed USB device number 35 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 2826.52604,
+        "time": "2026-10-30T16:18:30.896457",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 2826.526538,
+        "time": "2026-10-30T16:18:30.896955",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 2826.526797,
+        "time": "2026-10-30T16:18:30.897214",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 2826.527057,
+        "time": "2026-10-30T16:18:30.897474",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 2826.527312,
+        "time": "2026-10-30T16:18:30.897728",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 2826.532026,
+        "time": "2026-10-30T16:18:30.902443",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 2826.540027,
+        "time": "2026-10-30T16:18:30.910443",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB2"
+      },
+      {
+        "monotonic_s": 3575.538043,
+        "time": "2026-10-30T16:30:59.908459",
+        "message": "usb 2-1: USB disconnect, device number 35"
+      },
+      {
+        "monotonic_s": 3575.539019,
+        "time": "2026-10-30T16:30:59.909436",
+        "message": "cp210x ttyUSB2: failed set request 0x12 status: -19"
+      },
+      {
+        "monotonic_s": 3575.53915,
+        "time": "2026-10-30T16:30:59.909567",
+        "message": "cp210x ttyUSB2: failed set request 0x0 status: -19"
+      },
+      {
+        "monotonic_s": 3575.539193,
+        "time": "2026-10-30T16:30:59.909610",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 3575.539226,
+        "time": "2026-10-30T16:30:59.909642",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 3692.55504,
+        "time": "2026-10-30T16:32:56.925457",
+        "message": "usb 2-1: new full-speed USB device number 36 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 3692.705043,
+        "time": "2026-10-30T16:32:57.075460",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 3692.705538,
+        "time": "2026-10-30T16:32:57.075955",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 3692.70581,
+        "time": "2026-10-30T16:32:57.076227",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 3692.706071,
+        "time": "2026-10-30T16:32:57.076488",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 3692.706299,
+        "time": "2026-10-30T16:32:57.076716",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 3692.713027,
+        "time": "2026-10-30T16:32:57.083443",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 3692.722059,
+        "time": "2026-10-30T16:32:57.092476",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB0"
+      },
+      {
+        "monotonic_s": 3839.097027,
+        "time": "2026-10-30T16:35:23.467444",
+        "message": "usb 2-1: USB disconnect, device number 36"
+      },
+      {
+        "monotonic_s": 3839.097669,
+        "time": "2026-10-30T16:35:23.468085",
+        "message": "cp210x ttyUSB0: failed set request 0x12 status: -19"
+      },
+      {
+        "monotonic_s": 3839.097738,
+        "time": "2026-10-30T16:35:23.468155",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -19"
+      },
+      {
+        "monotonic_s": 3839.09777,
+        "time": "2026-10-30T16:35:23.468187",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 3839.097799,
+        "time": "2026-10-30T16:35:23.468216",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 4060.866024,
+        "time": "2026-10-30T16:39:05.236441",
+        "message": "usb 2-1: new full-speed USB device number 37 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 4060.982037,
+        "time": "2026-10-30T16:39:05.352454",
+        "message": "usb 2-1: Device not responding to setup address."
+      },
+      {
+        "monotonic_s": 4061.21603,
+        "time": "2026-10-30T16:39:05.586447",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 4061.216469,
+        "time": "2026-10-30T16:39:05.586886",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 4061.216688,
+        "time": "2026-10-30T16:39:05.587105",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 4061.216917,
+        "time": "2026-10-30T16:39:05.587334",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 4061.217163,
+        "time": "2026-10-30T16:39:05.587580",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 4061.222045,
+        "time": "2026-10-30T16:39:05.592462",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 4061.229019,
+        "time": "2026-10-30T16:39:05.599436",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB0"
+      },
+      {
+        "monotonic_s": 4123.786105,
+        "time": "2026-10-30T16:40:08.156521",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -71"
+      },
+      {
+        "monotonic_s": 4123.786737,
+        "time": "2026-10-30T16:40:08.157154",
+        "message": "cp210x ttyUSB0: cp210x_open - Unable to enable UART"
+      },
+      {
+        "monotonic_s": 4135.763102,
+        "time": "2026-10-30T16:40:20.133519",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -71"
+      },
+      {
+        "monotonic_s": 4135.763559,
+        "time": "2026-10-30T16:40:20.133975",
+        "message": "cp210x ttyUSB0: cp210x_open - Unable to enable UART"
+      },
+      {
+        "monotonic_s": 4147.764095,
+        "time": "2026-10-30T16:40:32.134512",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -71"
+      },
+      {
+        "monotonic_s": 4147.764542,
+        "time": "2026-10-30T16:40:32.134959",
+        "message": "cp210x ttyUSB0: cp210x_open - Unable to enable UART"
+      },
+      {
+        "monotonic_s": 4274.219092,
+        "time": "2026-10-30T16:42:38.589508",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -71"
+      },
+      {
+        "monotonic_s": 4274.219616,
+        "time": "2026-10-30T16:42:38.590033",
+        "message": "cp210x ttyUSB0: cp210x_open - Unable to enable UART"
+      },
+      {
+        "monotonic_s": 4345.338092,
+        "time": "2026-10-30T16:43:49.708509",
+        "message": "usb 2-1: USB disconnect, device number 37"
+      },
+      {
+        "monotonic_s": 4345.338349,
+        "time": "2026-10-30T16:43:49.708766",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 4345.338406,
+        "time": "2026-10-30T16:43:49.708823",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 4346.00469,
+        "time": "2026-10-30T16:43:50.375107",
+        "message": "usb 2-1: new full-speed USB device number 38 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 4346.155057,
+        "time": "2026-10-30T16:43:50.525474",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 4346.155763,
+        "time": "2026-10-30T16:43:50.526180",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 4346.156185,
+        "time": "2026-10-30T16:43:50.526602",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 4346.156423,
+        "time": "2026-10-30T16:43:50.526839",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 4346.156618,
+        "time": "2026-10-30T16:43:50.527035",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 4346.159034,
+        "time": "2026-10-30T16:43:50.529451",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 4346.167041,
+        "time": "2026-10-30T16:43:50.537458",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB0"
+      },
+      {
+        "monotonic_s": 4362.345033,
+        "time": "2026-10-30T16:44:06.715450",
+        "message": "usb 2-1: USB disconnect, device number 38"
+      },
+      {
+        "monotonic_s": 4362.345564,
+        "time": "2026-10-30T16:44:06.715981",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 4362.345621,
+        "time": "2026-10-30T16:44:06.716038",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 4362.568022,
+        "time": "2026-10-30T16:44:06.938439",
+        "message": "usb 2-1: new full-speed USB device number 39 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 4362.709031,
+        "time": "2026-10-30T16:44:07.079448",
+        "message": "usb 2-1: string descriptor 0 read error: -71"
+      },
+      {
+        "monotonic_s": 4362.709554,
+        "time": "2026-10-30T16:44:07.079971",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 4362.709819,
+        "time": "2026-10-30T16:44:07.080236",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 4362.712031,
+        "time": "2026-10-30T16:44:07.082447",
+        "message": "usb 2-1: can't set config #1, error -71"
+      },
+      {
+        "monotonic_s": 4362.720501,
+        "time": "2026-10-30T16:44:07.090918",
+        "message": "usb 2-1: USB disconnect, device number 39"
+      },
+      {
+        "monotonic_s": 4378.623032,
+        "time": "2026-10-30T16:44:22.993448",
+        "message": "usb 2-1: new full-speed USB device number 40 using xhci-hcd"
+      },
+      {
+        "monotonic_s": 4378.770028,
+        "time": "2026-10-30T16:44:23.140445",
+        "message": "usb 2-1: New USB device found, idVendor=10c4, idProduct=ea60, bcdDevice= 1.00"
+      },
+      {
+        "monotonic_s": 4378.770515,
+        "time": "2026-10-30T16:44:23.140932",
+        "message": "usb 2-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3"
+      },
+      {
+        "monotonic_s": 4378.770756,
+        "time": "2026-10-30T16:44:23.141172",
+        "message": "usb 2-1: Product: CP2102 USB to UART Bridge"
+      },
+      {
+        "monotonic_s": 4378.770984,
+        "time": "2026-10-30T16:44:23.141401",
+        "message": "usb 2-1: Manufacturer: Silicon Labs"
+      },
+      {
+        "monotonic_s": 4378.771239,
+        "time": "2026-10-30T16:44:23.141656",
+        "message": "usb 2-1: SerialNumber: 467ff0fae9766644a3df8de4a4e8cc7b"
+      },
+      {
+        "monotonic_s": 4378.777018,
+        "time": "2026-10-30T16:44:23.147435",
+        "message": "cp210x 2-1:1.0: cp210x converter detected"
+      },
+      {
+        "monotonic_s": 4378.785022,
+        "time": "2026-10-30T16:44:23.155439",
+        "message": "usb 2-1: cp210x converter now attached to ttyUSB0"
+      }
+    ],
+    "disconnect_intervals_s": [
+      1061.58,
+      15.745,
+      112.258,
+      4.841,
+      12.459,
+      65.599,
+      17.307,
+      2.727,
+      5.903,
+      1283.446,
+      3.617,
+      3.077,
+      2.664,
+      2.37,
+      921.851,
+      263.559,
+      506.241,
+      17.007,
+      0.375
+    ],
+    "important": [
+      {
+        "monotonic_s": 60.094036,
+        "time": "2026-10-30T15:30:16.602277",
+        "message": "usb 2-1: USB disconnect, device number 2"
+      },
+      {
+        "monotonic_s": 60.094739,
+        "time": "2026-10-30T15:30:16.602979",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 60.094813,
+        "time": "2026-10-30T15:30:16.603053",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1121.674037,
+        "time": "2026-10-30T15:50:06.044454",
+        "message": "usb 2-1: USB disconnect, device number 3"
+      },
+      {
+        "monotonic_s": 1121.674665,
+        "time": "2026-10-30T15:50:06.045082",
+        "message": "cp210x ttyUSB0: failed set request 0x12 status: -19"
+      },
+      {
+        "monotonic_s": 1121.674735,
+        "time": "2026-10-30T15:50:06.045152",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -19"
+      },
+      {
+        "monotonic_s": 1121.67477,
+        "time": "2026-10-30T15:50:06.045187",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 1121.674801,
+        "time": "2026-10-30T15:50:06.045218",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1137.419042,
+        "time": "2026-10-30T15:50:21.789459",
+        "message": "usb 2-1: USB disconnect, device number 4"
+      },
+      {
+        "monotonic_s": 1137.419792,
+        "time": "2026-10-30T15:50:21.790209",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1137.419864,
+        "time": "2026-10-30T15:50:21.790281",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1249.677032,
+        "time": "2026-10-30T15:52:14.047449",
+        "message": "usb 2-1: USB disconnect, device number 5"
+      },
+      {
+        "monotonic_s": 1249.677738,
+        "time": "2026-10-30T15:52:14.048155",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1249.677807,
+        "time": "2026-10-30T15:52:14.048224",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1254.518028,
+        "time": "2026-10-30T15:52:18.888445",
+        "message": "usb 2-1: USB disconnect, device number 6"
+      },
+      {
+        "monotonic_s": 1254.518664,
+        "time": "2026-10-30T15:52:18.889081",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1254.518722,
+        "time": "2026-10-30T15:52:18.889139",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1255.352031,
+        "time": "2026-10-30T15:52:19.722448",
+        "message": "usb 2-1: device not accepting address 7, error -71"
+      },
+      {
+        "monotonic_s": 1255.851029,
+        "time": "2026-10-30T15:52:20.221446",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1256.079031,
+        "time": "2026-10-30T15:52:20.449448",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1256.984111,
+        "time": "2026-10-30T15:52:21.354528",
+        "message": "usb 2-1: device not accepting address 9, error -71"
+      },
+      {
+        "monotonic_s": 1257.512031,
+        "time": "2026-10-30T15:52:21.882448",
+        "message": "usb 2-1: device not accepting address 10, error -71"
+      },
+      {
+        "monotonic_s": 1266.977025,
+        "time": "2026-10-30T15:52:31.347441",
+        "message": "usb 2-1: USB disconnect, device number 11"
+      },
+      {
+        "monotonic_s": 1266.981032,
+        "time": "2026-10-30T15:52:31.351449",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1266.981169,
+        "time": "2026-10-30T15:52:31.351586",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1267.407115,
+        "time": "2026-10-30T15:52:31.777532",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1267.836033,
+        "time": "2026-10-30T15:52:32.206449",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1268.178028,
+        "time": "2026-10-30T15:52:32.548445",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1268.399025,
+        "time": "2026-10-30T15:52:32.769442",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1269.305043,
+        "time": "2026-10-30T15:52:33.675460",
+        "message": "usb 2-1: device not accepting address 14, error -71"
+      },
+      {
+        "monotonic_s": 1269.83203,
+        "time": "2026-10-30T15:52:34.202447",
+        "message": "usb 2-1: device not accepting address 15, error -71"
+      },
+      {
+        "monotonic_s": 1332.576032,
+        "time": "2026-10-30T15:53:36.946449",
+        "message": "usb 2-1: USB disconnect, device number 16"
+      },
+      {
+        "monotonic_s": 1332.576614,
+        "time": "2026-10-30T15:53:36.947031",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1332.576671,
+        "time": "2026-10-30T15:53:36.947088",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1333.992025,
+        "time": "2026-10-30T15:53:38.362442",
+        "message": "usb 2-1: device not accepting address 17, error -71"
+      },
+      {
+        "monotonic_s": 1335.112028,
+        "time": "2026-10-30T15:53:39.482444",
+        "message": "usb 2-1: device not accepting address 18, error -71"
+      },
+      {
+        "monotonic_s": 1338.842027,
+        "time": "2026-10-30T15:53:43.212444",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1339.065481,
+        "time": "2026-10-30T15:53:43.435898",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1339.403029,
+        "time": "2026-10-30T15:53:43.773446",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1339.631029,
+        "time": "2026-10-30T15:53:44.001445",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1340.528028,
+        "time": "2026-10-30T15:53:44.898445",
+        "message": "usb 2-1: device not accepting address 22, error -71"
+      },
+      {
+        "monotonic_s": 1341.056031,
+        "time": "2026-10-30T15:53:45.426448",
+        "message": "usb 2-1: device not accepting address 23, error -71"
+      },
+      {
+        "monotonic_s": 1342.53502,
+        "time": "2026-10-30T15:53:46.905437",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1342.760022,
+        "time": "2026-10-30T15:53:47.130439",
+        "message": "usb 2-1: device descriptor read/64, error -71"
+      },
+      {
+        "monotonic_s": 1349.88304,
+        "time": "2026-10-30T15:53:54.253456",
+        "message": "usb 2-1: USB disconnect, device number 26"
+      },
+      {
+        "monotonic_s": 1349.883741,
+        "time": "2026-10-30T15:53:54.254158",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1349.883887,
+        "time": "2026-10-30T15:53:54.254304",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1352.610031,
+        "time": "2026-10-30T15:53:56.980448",
+        "message": "usb 2-1: USB disconnect, device number 27"
+      },
+      {
+        "monotonic_s": 1352.610678,
+        "time": "2026-10-30T15:53:56.981095",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1352.610739,
+        "time": "2026-10-30T15:53:56.981156",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 1358.513506,
+        "time": "2026-10-30T15:54:02.883922",
+        "message": "usb 2-1: USB disconnect, device number 28"
+      },
+      {
+        "monotonic_s": 1358.513705,
+        "time": "2026-10-30T15:54:02.884122",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 1358.513745,
+        "time": "2026-10-30T15:54:02.884162",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 2641.959037,
+        "time": "2026-10-30T16:15:26.329454",
+        "message": "usb 2-1: USB disconnect, device number 29"
+      },
+      {
+        "monotonic_s": 2641.959617,
+        "time": "2026-10-30T16:15:26.330034",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 2641.959676,
+        "time": "2026-10-30T16:15:26.330093",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 2645.576031,
+        "time": "2026-10-30T16:15:29.946447",
+        "message": "usb 2-1: USB disconnect, device number 30"
+      },
+      {
+        "monotonic_s": 2645.579252,
+        "time": "2026-10-30T16:15:29.949669",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 2645.579328,
+        "time": "2026-10-30T16:15:29.949745",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 2648.479029,
+        "time": "2026-10-30T16:15:32.849446",
+        "message": "usb 2-1: string descriptor 0 read error: -71"
+      },
+      {
+        "monotonic_s": 2648.481016,
+        "time": "2026-10-30T16:15:32.851433",
+        "message": "usb 2-1: can't set config #1, error -71"
+      },
+      {
+        "monotonic_s": 2648.653027,
+        "time": "2026-10-30T16:15:33.023444",
+        "message": "usb 2-1: USB disconnect, device number 31"
+      },
+      {
+        "monotonic_s": 2651.317034,
+        "time": "2026-10-30T16:15:35.687451",
+        "message": "usb 2-1: USB disconnect, device number 32"
+      },
+      {
+        "monotonic_s": 2651.317759,
+        "time": "2026-10-30T16:15:35.688175",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 2651.317832,
+        "time": "2026-10-30T16:15:35.688248",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 2653.68704,
+        "time": "2026-10-30T16:15:38.057457",
+        "message": "usb 2-1: USB disconnect, device number 33"
+      },
+      {
+        "monotonic_s": 2653.687677,
+        "time": "2026-10-30T16:15:38.058094",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 2653.687762,
+        "time": "2026-10-30T16:15:38.058179",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 3575.538043,
+        "time": "2026-10-30T16:30:59.908459",
+        "message": "usb 2-1: USB disconnect, device number 35"
+      },
+      {
+        "monotonic_s": 3575.539019,
+        "time": "2026-10-30T16:30:59.909436",
+        "message": "cp210x ttyUSB2: failed set request 0x12 status: -19"
+      },
+      {
+        "monotonic_s": 3575.53915,
+        "time": "2026-10-30T16:30:59.909567",
+        "message": "cp210x ttyUSB2: failed set request 0x0 status: -19"
+      },
+      {
+        "monotonic_s": 3575.539193,
+        "time": "2026-10-30T16:30:59.909610",
+        "message": "cp210x ttyUSB2: cp210x converter now disconnected from ttyUSB2"
+      },
+      {
+        "monotonic_s": 3575.539226,
+        "time": "2026-10-30T16:30:59.909642",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 3839.097027,
+        "time": "2026-10-30T16:35:23.467444",
+        "message": "usb 2-1: USB disconnect, device number 36"
+      },
+      {
+        "monotonic_s": 3839.097669,
+        "time": "2026-10-30T16:35:23.468085",
+        "message": "cp210x ttyUSB0: failed set request 0x12 status: -19"
+      },
+      {
+        "monotonic_s": 3839.097738,
+        "time": "2026-10-30T16:35:23.468155",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -19"
+      },
+      {
+        "monotonic_s": 3839.09777,
+        "time": "2026-10-30T16:35:23.468187",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 3839.097799,
+        "time": "2026-10-30T16:35:23.468216",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 4123.786105,
+        "time": "2026-10-30T16:40:08.156521",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -71"
+      },
+      {
+        "monotonic_s": 4135.763102,
+        "time": "2026-10-30T16:40:20.133519",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -71"
+      },
+      {
+        "monotonic_s": 4147.764095,
+        "time": "2026-10-30T16:40:32.134512",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -71"
+      },
+      {
+        "monotonic_s": 4274.219092,
+        "time": "2026-10-30T16:42:38.589508",
+        "message": "cp210x ttyUSB0: failed set request 0x0 status: -71"
+      },
+      {
+        "monotonic_s": 4345.338092,
+        "time": "2026-10-30T16:43:49.708509",
+        "message": "usb 2-1: USB disconnect, device number 37"
+      },
+      {
+        "monotonic_s": 4345.338349,
+        "time": "2026-10-30T16:43:49.708766",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 4345.338406,
+        "time": "2026-10-30T16:43:49.708823",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 4362.345033,
+        "time": "2026-10-30T16:44:06.715450",
+        "message": "usb 2-1: USB disconnect, device number 38"
+      },
+      {
+        "monotonic_s": 4362.345564,
+        "time": "2026-10-30T16:44:06.715981",
+        "message": "cp210x ttyUSB0: cp210x converter now disconnected from ttyUSB0"
+      },
+      {
+        "monotonic_s": 4362.345621,
+        "time": "2026-10-30T16:44:06.716038",
+        "message": "cp210x 2-1:1.0: device disconnected"
+      },
+      {
+        "monotonic_s": 4362.709031,
+        "time": "2026-10-30T16:44:07.079448",
+        "message": "usb 2-1: string descriptor 0 read error: -71"
+      },
+      {
+        "monotonic_s": 4362.712031,
+        "time": "2026-10-30T16:44:07.082447",
+        "message": "usb 2-1: can't set config #1, error -71"
+      },
+      {
+        "monotonic_s": 4362.720501,
+        "time": "2026-10-30T16:44:07.090918",
+        "message": "usb 2-1: USB disconnect, device number 39"
+      }
+    ]
+  },
+  "-2": {
+    "rows": [
+      {
+        "monotonic_s": 3.492181,
+        "time": "2026-10-22T19:55:52.174477",
+        "message": "usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 3.492437,
+        "time": "2026-10-22T19:55:52.174733",
+        "message": "usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 3.49267,
+        "time": "2026-10-22T19:55:52.174966",
+        "message": "usb usb1: Product: DWC OTG Controller"
+      },
+      {
+        "monotonic_s": 3.492898,
+        "time": "2026-10-22T19:55:52.175194",
+        "message": "usb usb1: Manufacturer: Linux 6.8.0-1065-raspi dwc2_hsotg"
+      },
+      {
+        "monotonic_s": 3.493175,
+        "time": "2026-10-22T19:55:52.175471",
+        "message": "usb usb1: SerialNumber: 1000480000.usb"
+      },
+      {
+        "monotonic_s": 3.495699,
+        "time": "2026-10-22T19:55:52.177995",
+        "message": "usb usb2: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 3.495993,
+        "time": "2026-10-22T19:55:52.178288",
+        "message": "usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 3.496272,
+        "time": "2026-10-22T19:55:52.178568",
+        "message": "usb usb2: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 3.496586,
+        "time": "2026-10-22T19:55:52.178882",
+        "message": "usb usb2: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 3.497138,
+        "time": "2026-10-22T19:55:52.179434",
+        "message": "usb usb2: SerialNumber: xhci-hcd.0"
+      },
+      {
+        "monotonic_s": 3.4979,
+        "time": "2026-10-22T19:55:52.180196",
+        "message": "usb usb3: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 3.498162,
+        "time": "2026-10-22T19:55:52.180458",
+        "message": "usb usb3: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 3.498415,
+        "time": "2026-10-22T19:55:52.180711",
+        "message": "usb usb3: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 3.498672,
+        "time": "2026-10-22T19:55:52.180968",
+        "message": "usb usb3: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 3.498898,
+        "time": "2026-10-22T19:55:52.181194",
+        "message": "usb usb3: SerialNumber: xhci-hcd.0"
+      },
+      {
+        "monotonic_s": 3.500932,
+        "time": "2026-10-22T19:55:52.183228",
+        "message": "usb usb4: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 3.501236,
+        "time": "2026-10-22T19:55:52.183531",
+        "message": "usb usb4: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 3.501501,
+        "time": "2026-10-22T19:55:52.183797",
+        "message": "usb usb4: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 3.501765,
+        "time": "2026-10-22T19:55:52.184061",
+        "message": "usb usb4: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 3.502053,
+        "time": "2026-10-22T19:55:52.184348",
+        "message": "usb usb4: SerialNumber: xhci-hcd.1"
+      },
+      {
+        "monotonic_s": 3.502832,
+        "time": "2026-10-22T19:55:52.185127",
+        "message": "usb usb5: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 6.08"
+      },
+      {
+        "monotonic_s": 3.503085,
+        "time": "2026-10-22T19:55:52.185380",
+        "message": "usb usb5: New USB device strings: Mfr=3, Product=2, SerialNumber=1"
+      },
+      {
+        "monotonic_s": 3.503364,
+        "time": "2026-10-22T19:55:52.185660",
+        "message": "usb usb5: Product: xHCI Host Controller"
+      },
+      {
+        "monotonic_s": 3.503586,
+        "time": "2026-10-22T19:55:52.185882",
+        "message": "usb usb5: Manufacturer: Linux 6.8.0-1065-raspi xhci-hcd"
+      },
+      {
+        "monotonic_s": 3.503802,
+        "time": "2026-10-22T19:55:52.186097",
+        "message": "usb usb5: SerialNumber: xhci-hcd.1"
+      }
+    ],
+    "disconnect_intervals_s": [],
+    "important": []
+  }
+}

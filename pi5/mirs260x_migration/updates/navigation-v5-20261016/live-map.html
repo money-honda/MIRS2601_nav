@@ -1,0 +1,98 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIRS2601 ライブ地図</title>
+<style>:root{color-scheme:light;--ink:#182b40;--paper:#f5f7fa;--line:#d6dfe9;--accent:#075bc5}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}header{padding:20px 24px;background:white;border-bottom:1px solid var(--line)}h1{font-size:24px;margin:0 0 8px}p{margin:0}main{padding:16px 24px}#toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}button{min-height:44px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:8px 16px;font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}label{min-height:44px;display:flex;align-items:center;gap:8px}#area{height:calc(100vh - 250px);min-height:340px;background:#e5eaf0;border:1px solid var(--line);border-radius:12px;overflow:hidden}canvas{width:100%;height:100%;display:block}footer{display:flex;gap:20px;flex-wrap:wrap;padding-top:12px;font-size:14px}.key{display:inline-block;width:12px;height:12px;margin-right:6px;border:1px solid #576575}#status{font-weight:600}#detail{font-size:14px;margin-top:5px}input{width:20px;height:20px}</style>
+<header><h1>MIRS2601 ライブ地図</h1><p id="status" role="status">接続を確認しています…</p><p id="detail">直線の壁を確認できれば、最初に地図の向きを合わせて固定します。</p></header>
+<main><div id="toolbar"><button id="fit">地図全体</button><button id="plus" aria-label="拡大">＋ 拡大</button><button id="minus" aria-label="縮小">− 縮小</button><label><input id="points" type="checkbox" checked>現在の点群</label><span id="pose">機体位置を確認中</span></div><div id="area"><canvas id="map" aria-label="リアルタイムの地図と機体位置"></canvas></div><footer><span><i class="key" style="background:#202c38"></i>障害物</span><span><i class="key" style="background:white"></i>通れる領域</span><span><i class="key" style="background:#c5ced8"></i>未確認</span><span>▲ 青：機体の位置・正面</span><span>● 赤：現在の点群</span></footer></main>
+<style>
+#goal-panel{background:white;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+#goal-panel p{flex-basis:100%;font-size:14px}#goal-panel input{width:96px;height:44px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit}
+#goal-panel label{gap:6px}#start{background:var(--accent);color:white;font-weight:700}#stop{background:#a31d2d;color:white;border-color:#a31d2d;font-weight:700;min-width:100px}
+button:disabled{opacity:.45;cursor:not-allowed}#goal-message{font-weight:600}#map{cursor:crosshair}#map:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}#area{height:calc(100vh - 430px);min-height:340px}#toolbar [role="group"]{display:inline-flex;gap:8px}
+@media(max-width:600px){main{padding:12px}header{padding:16px}#goal-panel{gap:8px}#goal-panel button{flex-grow:1}#goal-panel input{width:82px}}
+</style>
+<script src="/map_view.js"></script>
+<script>
+document.querySelector('#area').insertAdjacentHTML('beforebegin',`<section id="goal-panel" aria-label="目的地への移動"><p>クリックで目的地にピンを置き、経路を確認してから移動します。ドラッグ、またはキーボードの↑↓←→で地図の表示位置を動かせます。</p><label>X <input id="goal-x" type="number" step="0.1" aria-label="目的地のX座標（メートル）">m</label><label>Y <input id="goal-y" type="number" step="0.1" aria-label="目的地のY座標（メートル）">m</label><button id="preview">経路を確認</button><button id="start" disabled>移動開始</button><button id="stop">停止</button><p id="goal-message" role="status" aria-live="polite">地図上で目的地を選んでください。未知の領域は、進む直前にスキャンで確認します。</p></section>`);
+document.querySelector('#toolbar').insertAdjacentHTML('beforeend',`<span role="group" aria-label="地図の表示位置"><button id="pan-left" aria-label="地図の左側を見る">←</button><button id="pan-up" aria-label="地図の上側を見る">↑</button><button id="pan-down" aria-label="地図の下側を見る">↓</button><button id="pan-right" aria-label="地図の右側を見る">→</button></span>`);
+</script>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),status=document.querySelector('#status');let state=null,zoom=1,grid=null,gridTime=null,view=null,worldToPixel=null,pixelToWorld=null;
+let selected=null,planned=null,planTime=0,busy=false,requestVersion=0,lease=null,heartbeatBusy=false,apiToken=null,sawActive=false;
+const wallAlignment=new WallAlignment();let displayAngle=0,drag=null,suppressClick=false;
+canvas.style.touchAction='none';canvas.tabIndex=0;canvas.setAttribute('aria-description','クリックで目的地を選択。ドラッグまたは矢印キーで地図の表示位置を移動。座標入力でも目的地を指定できます。');
+const goalMessage=document.querySelector('#goal-message'),startButton=document.querySelector('#start');
+async function api(op,body){if(!apiToken){const response=await fetch('/api/session',{cache:'no-store'});apiToken=(await response.json()).token}const response=await fetch('/api/nav/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-MIRS-Token':apiToken},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});const result=await response.json();if(!response.ok||result.ok===false)throw Error(result.error||'操作を受け付けられません');return result}
+function navReady(){const n=state?.navigation;return n&&n.state!=='offline'&&n.map_fresh&&n.guard_fresh&&Date.now()/1000-state.received_at<2}
+function updateButtons(){const active=state?.navigation?.active||!!lease;startButton.disabled=busy||active||!planned||!navReady()||Date.now()-planTime>30000;document.querySelector('#preview').disabled=busy||active||!navReady()}
+async function selectGoal(x,y){if(state?.navigation?.active||lease)return;selected={x,y};planned=null;const shown=rotatePoint(x,y,displayAngle);document.querySelector('#goal-x').value=shown.x.toFixed(2);document.querySelector('#goal-y').value=shown.y.toFixed(2);const version=++requestVersion;if(!navReady()){busy=false;goalMessage.textContent='ピンを置きました。接続が戻ったら「経路を確認」を押してください。';updateButtons();draw();return}busy=true;goalMessage.textContent='経路を確認しています…';updateButtons();draw();try{const result=await api('preview',{x,y});if(version!==requestVersion)return;planned=result;planTime=Date.now();goalMessage.textContent=`目的地 X ${shown.x.toFixed(2)} m ／ Y ${shown.y.toFixed(2)} m。周囲と停止ボタンを確認して移動を開始してください。`}catch(error){if(version===requestVersion)goalMessage.textContent=error.message}finally{if(version===requestVersion){busy=false;updateButtons();draw()}}}
+canvas.addEventListener('click',event=>{if(suppressClick){suppressClick=false;return}if(!pixelToWorld||!view||!state?.map||state?.navigation?.active||lease)return;const rect=canvas.getBoundingClientRect();const p=pixelToWorld(event.clientX-rect.left,event.clientY-rect.top);selectGoal(p.x,p.y)});
+document.querySelector('#preview').onclick=()=>{const x=document.querySelector('#goal-x').value,y=document.querySelector('#goal-y').value;if(x===''||y===''||!Number.isFinite(Number(x))||!Number.isFinite(Number(y))){goalMessage.textContent='XとYを入力してください';return}const p=rotatePoint(Number(x),Number(y),-displayAngle);selectGoal(p.x,p.y)};
+for(const id of ['goal-x','goal-y'])document.querySelector('#'+id).addEventListener('input',()=>{planned=null;updateButtons()});
+startButton.onclick=async()=>{if(!planned||startButton.disabled)return;busy=true;updateButtons();try{const result=await api('start',{plan_id:planned.plan_id});lease={run_id:result.run_id,lease:result.lease,seq:0,created_at:Date.now()/1000};planned=null;goalMessage.textContent='移動を開始しています…'}catch(error){goalMessage.textContent=error.message}finally{busy=false;updateButtons()}};
+document.querySelector('#stop').onclick=async()=>{lease=null;planned=null;++requestVersion;busy=false;updateButtons();goalMessage.textContent='停止を要求しています…';try{await api('stop',{});goalMessage.textContent='停止を要求しました。機体が静止したことを確認してください。'}catch(error){goalMessage.textContent=error.message+'。停止ボタンで機体を止めてください'}};
+setInterval(async()=>{if(!lease||heartbeatBusy)return;heartbeatBusy=true;const current=lease;try{await api('heartbeat',{...current,seq:++current.seq})}catch(error){if(lease===current){lease=null;planned=null;goalMessage.textContent='接続が途切れたため停止します。'+error.message}}finally{heartbeatBusy=false;updateButtons()}},400);
+window.addEventListener('pagehide',()=>{lease=null});
+pixelToWorld=(x,y)=>{const rect=canvas.getBoundingClientRect(),ppm=view.ppm*zoom,p=rotatePoint((x-rect.width/2)/ppm,-(y-rect.height/2)/ppm,-displayAngle);return{x:view.x+p.x,y:view.y+p.y}};
+worldToPixel=(x,y)=>{const rect=canvas.getBoundingClientRect(),ppm=view.ppm*zoom,p=rotatePoint(x-view.x,y-view.y,displayAngle);return[rect.width/2+p.x*ppm,rect.height/2-p.y*ppm]};
+function panPixels(dx,dy){if(!view)return;const p=rotatePoint(dx/(view.ppm*zoom),-dy/(view.ppm*zoom),-displayAngle);view.x-=p.x;view.y-=p.y;draw()}
+canvas.addEventListener('pointerdown',event=>{if(event.button!==0||!view)return;suppressClick=false;drag={id:event.pointerId,x:event.clientX,y:event.clientY,lastX:event.clientX,lastY:event.clientY,moved:false};canvas.setPointerCapture(event.pointerId)});
+canvas.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;if(Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>6)drag.moved=true;if(drag.moved){panPixels(event.clientX-drag.lastX,event.clientY-drag.lastY);canvas.style.cursor='grabbing'}drag.lastX=event.clientX;drag.lastY=event.clientY});
+function endDrag(event){if(!drag||drag.id!==event.pointerId)return;suppressClick=drag.moved||event.type==='pointercancel';drag=null;canvas.style.cursor='crosshair';if(canvas.hasPointerCapture?.(event.pointerId))canvas.releasePointerCapture(event.pointerId)}
+canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);canvas.addEventListener('lostpointercapture',endDrag);
+const panKeys={ArrowLeft:[120,0],ArrowRight:[-120,0],ArrowUp:[0,120],ArrowDown:[0,-120]};
+window.addEventListener('keydown',event=>{
+  const target=event.target;
+  // Preserve native editing, numeric stepping and assistive key combinations.
+  if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.isComposing||
+     target?.isContentEditable||target?.closest?.('input,textarea,select,[role="textbox"],[role="spinbutton"],[role="slider"],[contenteditable]:not([contenteditable="false"])'))return;
+  if(panKeys[event.key]&&view){event.preventDefault();panPixels(...panKeys[event.key])}
+});
+for(const [id,delta] of Object.entries({'pan-left':[120,0],'pan-right':[-120,0],'pan-up':[0,120],'pan-down':[0,-120]}))document.querySelector('#'+id).onclick=()=>panPixels(...delta);
+const baseDraw=draw;
+draw=function(){
+  baseDraw();updateButtons();const n=state?.navigation;
+  if(n&&!busy){
+    if(n.active){
+      sawActive=true;
+      goalMessage.textContent=n.message+(Number.isFinite(n.distance_m)?` ／ 残り ${n.distance_m.toFixed(2)} m`:'');
+    }else if(!planned&&(sawActive||(lease&&n.bridge_received_at>=lease.created_at))&&['arrived','cancelled','error'].includes(n.state)){
+      goalMessage.textContent=n.message;lease=null;sawActive=false;
+    }else if(n.state==='offline'&&!planned&&!selected){goalMessage.textContent=n.message}
+    else if(n.state==='idle'&&!selected){goalMessage.textContent=n.message}
+  }
+  if(!view||!state?.map)return;
+  const path=n?.active?n.path:planned?.path;
+  if(path?.length){
+    ctx.save();ctx.lineWidth=3;ctx.strokeStyle='#15735c';ctx.setLineDash(n?.active?[]:[7,5]);ctx.beginPath();
+    for(let i=0;i<path.length;i++){const p=worldToPixel(path[i][0],path[i][1]);i?ctx.lineTo(...p):ctx.moveTo(...p)}
+    ctx.stroke();ctx.restore();
+  }
+  const goal=selected||(n?.goal?{x:n.goal[0],y:n.goal[1]}:null);
+  if(goal){
+    const[x,y]=worldToPixel(goal.x,goal.y);ctx.save();ctx.fillStyle=planned||n?.active?'#925100':'#626a73';ctx.strokeStyle='white';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y-16);ctx.arc(x,y-18,10,Math.PI*.95,Math.PI*2.05);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='white';ctx.beginPath();ctx.arc(x,y-18,3,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+};
+function yaw(q){return Math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))}
+function pose(frame){if(frame==='map')return {x:0,y:0,a:0};const t=state.transforms[frame];if(!t)return null;const p=pose(t.header.frame_id);if(!p)return null;const v=t.transform.translation,a=yaw(t.transform.rotation);return {x:p.x+Math.cos(p.a)*v.x-Math.sin(p.a)*v.y,y:p.y+Math.sin(p.a)*v.x+Math.cos(p.a)*v.y,a:p.a+a}}
+function draw(){
+const box=canvas.getBoundingClientRect(),dpr=devicePixelRatio;canvas.width=box.width*dpr;canvas.height=box.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,box.width,box.height);if(!state?.map)return;
+const oldSession=wallAlignment.session,canAlign=!state.navigation?.active&&!lease&&!selected&&!planned;
+const changed=wallAlignment.observe(state,!canAlign);
+if(oldSession!==null&&oldSession!==wallAlignment.session){selected=null;planned=null;busy=false;++requestVersion;document.querySelector('#goal-x').value='';document.querySelector('#goal-y').value='';zoom=1;view=null;displayAngle=0;gridTime=null}
+if(changed){displayAngle=wallAlignment.angle;view=null}
+document.querySelector('#detail').textContent=wallAlignment.locked?`壁に合わせた地図表示で固定（補正 ${(displayAngle*180/Math.PI).toFixed(1)}°）。表示枠も画面の縦横に合わせています。＋Y＝上 ／ ＋X＝右。↑↓←→・ドラッグで表示位置を移動できます。`:wallAlignment.moved?'地図の向きを固定しています。直線の壁を確認する前に機体が移動したため、開始時の向きを使用します。':'最初の直線の壁を確認中。確認できなければ開始時の正面を＋Yとして表示します。';
+const m=state.map,w=m.info.width,h=m.info.height,r=m.info.resolution;
+if(gridTime!==state.map_received_at){grid=document.createElement('canvas');grid.width=w;grid.height=h;const g=grid.getContext('2d'),im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=m.data[y*w+x],i=((h-1-y)*w+x)*4,c=v<0?[197,206,216]:v>=50?[32,44,56]:[255,255,255];im.data.set([...c,255],i)}g.putImageData(im,0,0);gridTime=state.map_received_at}
+const frame=mapDisplayFrame(m.info,displayAngle);
+if(!view)view={...frame.centre,ppm:Math.min((box.width-48)/frame.width,(box.height-48)/frame.height)};
+const ppm=view.ppm*zoom,s=ppm*r,origin=worldToPixel(frame.topLeft.x,frame.topLeft.y),rect=mapFramePixels(frame,view,zoom,box,displayAngle);
+// Pad the rotated raster with unknown space; retain every original cell without resampling.
+ctx.fillStyle='#c5ced8';ctx.fillRect(rect.x,rect.y,rect.width,rect.height);
+ctx.imageSmoothingEnabled=false;ctx.save();ctx.translate(...origin);ctx.rotate(-displayAngle-frame.originAngle);ctx.drawImage(grid,0,0,w*s,h*s);ctx.restore();
+ctx.strokeStyle='#8c9caa';ctx.lineWidth=1;ctx.strokeRect(rect.x,rect.y,rect.width,rect.height);const pixel=worldToPixel;
+const projected=state.scan_in_map,fresh=projected&&Date.now()/1000-state.scan_in_map_received_at<2;if(document.querySelector('#points').checked&&fresh){ctx.fillStyle='#c32931';for(const point of projected.points){const[x,y]=pixel(point[0],point[1]);ctx.fillRect(x-1.5,y-1.5,3,3)}}const robot=fresh?projected.robot_pose:pose('base_link');if(robot){const[x,y]=pixel(robot.x,robot.y),shown=rotatePoint(robot.x,robot.y,displayAngle);ctx.save();ctx.translate(x,y);ctx.rotate(-robot.a-displayAngle);ctx.fillStyle='#075bc5';ctx.strokeStyle='white';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-10,-9);ctx.lineTo(-6,0);ctx.lineTo(-10,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();document.querySelector('#pose').textContent=`位置 X ${shown.x.toFixed(2)} m ／ Y ${shown.y.toFixed(2)} m`}
+ctx.fillStyle='#182b40';ctx.font='bold 14px system-ui';ctx.fillText('↑ ＋Y',18,24);ctx.fillText('＋X →',box.width-75,24);const bar=Math.min(1,w*r/3),length=bar/r*s;ctx.strokeStyle='#182b40';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(20,box.height-25);ctx.lineTo(20+length,box.height-25);ctx.stroke();ctx.fillText(`${bar.toFixed(1)} m`,20,box.height-35)}
+document.querySelector('#fit').onclick=()=>{zoom=1;view=null;draw()};document.querySelector('#plus').onclick=()=>{zoom=Math.min(zoom*1.5,8);draw()};document.querySelector('#minus').onclick=()=>{zoom=Math.max(zoom/1.5,.25);draw()};document.querySelector('#points').onchange=draw;window.addEventListener('resize',draw);
+async function update(){try{const response=await fetch('/state',{cache:'no-store'});if(!response.ok)throw Error();state=await response.json();const age=Date.now()/1000-state.received_at;status.textContent=age>3?'接続が途切れています — 最後の地図を表示中':state.map?`受信中 · 地図更新 ${new Date(state.map_received_at*1000).toLocaleTimeString('ja-JP')} · ${state.scan_in_map&&Date.now()/1000-state.scan_in_map_received_at<2?'点群の時刻を同期済み':'姿勢に合う点群を待っています'}`:'地図データを待っています…';draw()}catch{status.textContent='接続できません — 中継の起動を確認してください'}finally{setTimeout(update,500)}}update();
+</script></html>

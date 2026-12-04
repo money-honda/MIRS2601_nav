@@ -1,0 +1,6749 @@
+{
+  "initial": {
+    "x": 0.34868865620953926,
+    "y": 0.601811436129084,
+    "a": 1.2532063267948663
+  },
+  "start_result": {
+    "ok": true
+  },
+  "failure": null,
+  "final": {
+    "state": "cancelled",
+    "message": "障害物停止OFF / 移動を中止しました",
+    "active": false,
+    "goal": [
+      0.3955303550030112,
+      0.7443100510491655
+    ],
+    "path": [
+      [
+        0.34868865620953926,
+        0.601811436129084
+      ],
+      [
+        0.3955303550030112,
+        0.7443100510491655
+      ]
+    ],
+    "pose": {
+      "x": 0.34868865620953926,
+      "y": 0.601811436129084,
+      "a": 1.2532063267948663
+    },
+    "distance_m": 0.15000000000000002,
+    "run_id": null,
+    "updated_at": 1793102405.0539002,
+    "map_fresh": true,
+    "guard_fresh": true,
+    "policy_version": 11,
+    "obstacle_stop_enabled": false,
+    "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+    "motion_settings_match": true,
+    "encoder_enabled": false,
+    "motor_control": "open_loop",
+    "front_limit_m": 0.5,
+    "other_limit_m": 0.5,
+    "turn_radius_m": 0.5,
+    "allow_unknown": true,
+    "geometry": "cylinder",
+    "max_linear_speed_mps": 0.1,
+    "avoid_distance_m": 2.0,
+    "min_linear_speed_mps": 0.1,
+    "max_goal_distance_m": 1.0,
+    "stall_timeout_s": 8.0,
+    "no_progress_s": 0.0,
+    "requested_linear_mps": 0.0,
+    "rear_limit_m": 0.5,
+    "reverse_limit_m": 0.0,
+    "reverse_enabled": false,
+    "travel_direction": "forward",
+    "pose_tf_age_s": 0.012960687,
+    "slam_pose_received_age_s": 1.8079224139983125
+  },
+  "final_zero": true,
+  "stops": [
+    {
+      "at": 31062.28959625,
+      "result": {
+        "ok": true
+      }
+    }
+  ],
+  "states": [
+    {
+      "at": 31059.594899357,
+      "status": {
+        "state": "starting",
+        "message": "障害物停止OFF / 画面からの接続確認を待っています",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": null,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102400.3640528,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 0.010445928000990534,
+        "requested_linear_mps": 0.0,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.022844249,
+        "slam_pose_received_age_s": 0.5401497740022023
+      }
+    },
+    {
+      "at": 31059.715087191,
+      "status": {
+        "state": "starting",
+        "message": "障害物停止OFF / 画面からの接続確認を待っています",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": null,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102400.4570131,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 0.1033857859983982,
+        "requested_linear_mps": 0.0,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013189808,
+        "slam_pose_received_age_s": 0.6330910400029097
+      }
+    },
+    {
+      "at": 31059.843879637,
+      "status": {
+        "state": "starting",
+        "message": "障害物停止OFF / 画面からの接続確認を待っています",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": null,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102400.5575092,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 0.20387696599937044,
+        "requested_linear_mps": 0.0,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013123121000000001,
+        "slam_pose_received_age_s": 0.7335797940031625
+      }
+    },
+    {
+      "at": 31059.964077768,
+      "status": {
+        "state": "starting",
+        "message": "障害物停止OFF / 画面からの接続確認を待っています",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": null,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102400.6601367,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 0.3065027299999201,
+        "requested_linear_mps": 0.0,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013046933,
+        "slam_pose_received_age_s": 0.836205557003268
+      }
+    },
+    {
+      "at": 31060.088875741,
+      "status": {
+        "state": "starting",
+        "message": "障害物停止OFF / 画面からの接続確認を待っています",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": null,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102400.8586826,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 0.5050488489978306,
+        "requested_linear_mps": 0.0,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013540337000000001,
+        "slam_pose_received_age_s": 1.0347518250018766
+      }
+    },
+    {
+      "at": 31060.212201448,
+      "status": {
+        "state": "starting",
+        "message": "障害物停止OFF / 画面からの接続確認を待っています",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": null,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102400.9587712,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 0.6051342760001717,
+        "requested_linear_mps": 0.0,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013126084000000001,
+        "slam_pose_received_age_s": 1.1348368440012564
+      }
+    },
+    {
+      "at": 31060.340103122,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102401.0571563,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 0.7035412609984633,
+        "requested_linear_mps": 0.009519431399894529,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013119194,
+        "slam_pose_received_age_s": 1.2332442920014728
+      }
+    },
+    {
+      "at": 31060.46017691,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102401.1575935,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 0.8039665459982643,
+        "requested_linear_mps": 0.019530879299782103,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013329608000000001,
+        "slam_pose_received_age_s": 1.3336696140031563
+      }
+    },
+    {
+      "at": 31060.582732977,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102401.3564785,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 1.0028509269977803,
+        "requested_linear_mps": 0.039514625899755636,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013011135,
+        "slam_pose_received_age_s": 1.53255356900263
+      }
+    },
+    {
+      "at": 31060.70961812,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102401.4568493,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 1.103220599998167,
+        "requested_linear_mps": 0.04951694390001649,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013031858,
+        "slam_pose_received_age_s": 1.6329233340002247
+      }
+    },
+    {
+      "at": 31060.829742595,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102401.5577822,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 1.2041495849989587,
+        "requested_linear_mps": 0.05951693229981175,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013061600000000001,
+        "slam_pose_received_age_s": 1.733852356999705
+      }
+    },
+    {
+      "at": 31060.950388641,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102401.6566777,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 1.3030468239994661,
+        "requested_linear_mps": 0.0695171446997847,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013048377000000002,
+        "slam_pose_received_age_s": 1.832750207002391
+      }
+    },
+    {
+      "at": 31061.078951409,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102401.7584836,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 1.4049483019989566,
+        "requested_linear_mps": 0.07952686289972918,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013260217000000001,
+        "slam_pose_received_age_s": 1.9346515550023469
+      }
+    },
+    {
+      "at": 31061.208136474,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102401.9588196,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 1.6051915389980422,
+        "requested_linear_mps": 0.09951858379972693,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013122861000000001,
+        "slam_pose_received_age_s": 0.13798955400125124
+      }
+    },
+    {
+      "at": 31061.329563262,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102402.056641,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 1.7030170030011504,
+        "requested_linear_mps": 0.1,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013124305000000001,
+        "slam_pose_received_age_s": 0.23581377600203268
+      }
+    },
+    {
+      "at": 31061.458105894,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102402.1588736,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 1.8052402079993044,
+        "requested_linear_mps": 0.1,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013397202,
+        "slam_pose_received_age_s": 0.33803714900204795
+      }
+    },
+    {
+      "at": 31061.58062427,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102402.3568745,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 2.003248443998018,
+        "requested_linear_mps": 0.1,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013301995,
+        "slam_pose_received_age_s": 0.5360466070014809
+      }
+    },
+    {
+      "at": 31061.709158976,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102402.4582348,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 2.104598937999981,
+        "requested_linear_mps": 0.1,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013047765000000001,
+        "slam_pose_received_age_s": 0.6373958040021535
+      }
+    },
+    {
+      "at": 31061.833956366,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102402.5545318,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 2.200897538998106,
+        "requested_linear_mps": 0.1,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013094452000000001,
+        "slam_pose_received_age_s": 0.7336942940019071
+      }
+    },
+    {
+      "at": 31061.961297295,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102402.656583,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 2.3029454620009346,
+        "requested_linear_mps": 0.1,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013139195000000001,
+        "slam_pose_received_age_s": 0.8357421799992153
+      }
+    },
+    {
+      "at": 31062.084580064,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102402.8567545,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 2.503120836998278,
+        "requested_linear_mps": 0.1,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.01309973,
+        "slam_pose_received_age_s": 1.0359177960017405
+      }
+    },
+    {
+      "at": 31062.2111401,
+      "status": {
+        "state": "moving",
+        "message": "障害物停止OFF / 目的地へ移動中",
+        "active": true,
+        "goal": [
+          0.3955303550030112,
+          0.7443100510491655
+        ],
+        "path": [
+          [
+            0.34868865620953926,
+            0.601811436129084
+          ],
+          [
+            0.3955303550030112,
+            0.7443100510491655
+          ]
+        ],
+        "pose": {
+          "x": 0.34868865620953926,
+          "y": 0.601811436129084,
+          "a": 1.2532063267948663
+        },
+        "distance_m": 0.15000000000000002,
+        "run_id": "IqC-Qa6IJHzdqWdJtII9-4e5",
+        "updated_at": 1793102402.959682,
+        "map_fresh": true,
+        "guard_fresh": true,
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "motion_settings_match": true,
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "front_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "allow_unknown": true,
+        "geometry": "cylinder",
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0,
+        "min_linear_speed_mps": 0.1,
+        "max_goal_distance_m": 1.0,
+        "stall_timeout_s": 8.0,
+        "no_progress_s": 2.6060516569996253,
+        "requested_linear_mps": 0.1,
+        "rear_limit_m": 0.5,
+        "reverse_limit_m": 0.0,
+        "reverse_enabled": false,
+        "travel_direction": "forward",
+        "pose_tf_age_s": 0.013052617,
+        "slam_pose_received_age_s": 1.1388496159997885
+      }
+    }
+  ],
+  "events": [
+    {
+      "at": 31058.840134356,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31058.840944103,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31058.841384728,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31058.84162205,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45976153519096613,
+        "scan_age_s": 0.035670287998073036,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31058.84209699,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45976153519096613,
+        "scan_age_s": 0.08575301399832824,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31058.842427537,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4541404277061935,
+        "scan_age_s": 0.04256199700103025,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31058.880580364,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31058.880735979,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4541404277061935,
+        "scan_age_s": 0.09257381399947917,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31058.937348941,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31058.937815288,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45456895136406145,
+        "scan_age_s": 0.04165456299961079,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31058.979566465,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31058.97972397,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45456895136406145,
+        "scan_age_s": 0.09173082500274177,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.035977809,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.036942061,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4667474975423605,
+        "scan_age_s": 0.04300100999898859,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.079201623,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.080062464,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4667474975423605,
+        "scan_age_s": 0.09294771400163881,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.136653851,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.1371657,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4495661489446855,
+        "scan_age_s": 0.04355871300140279,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.179266942,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.179726456,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4495661489446855,
+        "scan_age_s": 0.09374525699968217,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.23696664,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.237766016,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44744520958444195,
+        "scan_age_s": 0.04507620300137205,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.279142921,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.27958223,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44744520958444195,
+        "scan_age_s": 0.09513235299891676,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.335285366,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.335701341,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.464752789451227,
+        "scan_age_s": 0.04770280000229832,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.381473286,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.381912059,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.464752789451227,
+        "scan_age_s": 0.09784308099915506,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.394441106,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.594872597,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.688822412,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.689034696,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44967411979452077,
+        "scan_age_s": 0.047591425998689374,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.689653771,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.689822294,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.69003543,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44967411979452077,
+        "scan_age_s": 0.09794582500035176,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.690573576,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.690683617,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.690817213,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.46774486644963054,
+        "scan_age_s": 0.04678501300077187,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.691249597,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.69134384,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.691590792,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4665391898428586,
+        "scan_age_s": 0.0005514979966392275,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.691969526,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.692082918,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.692205885,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4665391898428586,
+        "scan_age_s": 0.050279044997296296,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.692529302,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.692631102,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.692767439,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4578410455581926,
+        "scan_age_s": 0.0005370350008888636,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.693112468,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.693403477,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.693693708,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.694020588,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.789327648,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.789453115,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.789547173,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4578410455581926,
+        "scan_age_s": 0.05041604899815866,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.789860868,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.789948852,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4667474975423605,
+        "scan_age_s": 0.0004250309975759592,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.829213396,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.829988271,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4667474975423605,
+        "scan_age_s": 0.04992258899801527,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.833490896,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.889560394,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.889764641,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4667474975423605,
+        "scan_age_s": 0.10022831999958726,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.927195481,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.943368787,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.943510588,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44984380564818316,
+        "scan_age_s": 0.04977351100023952,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31059.987099559,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31059.987239397,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44984380564818316,
+        "scan_age_s": 0.09854462099974626,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.013555214,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.03586478,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.036652341,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45456895136406145,
+        "scan_age_s": 0.04834424500222667,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.088844925,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.189418052,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.189540019,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.189637503,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4541404277061935,
+        "scan_age_s": 0.001688921998720616,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.189917512,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.18999257,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4541404277061935,
+        "scan_age_s": 0.05094530600035796,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.190263208,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.0010060860004159622,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.191618138,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.288776288,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.288901162,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.289022018,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.05084459900172078,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.289404363,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.289779059,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.0004294020000088494,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.329165568,
+      "topic": "safe",
+      "data": [
+        0.009519431399894529,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.329640749,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.049977848000708036,
+        "output_linear": 0.009519431399894529,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.391428845,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.392822813,
+      "topic": "safe",
+      "data": [
+        0.009519431399894529,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.396441108,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4526719622322587,
+        "scan_age_s": 0.0004013459983980283,
+        "output_linear": 0.009519431399894529,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.429209823,
+      "topic": "safe",
+      "data": [
+        0.019530879299782103,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.429357846,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4526719622322587,
+        "scan_age_s": 0.05011846399793285,
+        "output_linear": 0.019530879299782103,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.489080712,
+      "topic": "safe",
+      "data": [
+        0.019530879299782103,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.489207624,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.009519431740045547,
+        0.009519431740045547,
+        1.0,
+        2.8558295220136642,
+        2.7606352046132088,
+        2.0,
+        2.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.489307812,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.000998547999188304,
+        "output_linear": 0.019530879299782103,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.529238596,
+      "topic": "safe",
+      "data": [
+        0.0295264304997545,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.529684517,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.05083689299863181,
+        "output_linear": 0.0295264304997545,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.551807058,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.019530879333615303,
+        0.019530879333615303,
+        1.0,
+        5.859263800084591,
+        5.663955006748438,
+        5.0,
+        5.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.687663195,
+      "topic": "safe",
+      "data": [
+        0.0295264304997545,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.687809496,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.02952643111348152,
+        0.02952643111348152,
+        1.0,
+        8.857929334044456,
+        8.562665022909641,
+        8.0,
+        8.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.687952111,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4667474975423605,
+        "scan_age_s": 0.0006042780005373061,
+        "output_linear": 0.0295264304997545,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.688498535,
+      "topic": "safe",
+      "data": [
+        0.039514625899755636,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.68861878,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4667474975423605,
+        "scan_age_s": 0.050305339998885756,
+        "output_linear": 0.039514625899755636,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.68893316,
+      "topic": "safe",
+      "data": [
+        0.039514625899755636,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.689034052,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45584172813266755,
+        "scan_age_s": 0.001197091998619726,
+        "output_linear": 0.039514625899755636,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.788792631,
+      "topic": "safe",
+      "data": [
+        0.04951694390001649,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.788913043,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.03951462730765343,
+        0.03951462730765343,
+        1.0,
+        11.854388192296028,
+        11.459241919219494,
+        11.0,
+        11.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.789033417,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45584172813266755,
+        "scan_age_s": 0.051174087999243056,
+        "output_linear": 0.04951694390001649,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.789393853,
+      "topic": "safe",
+      "data": [
+        0.04951694390001649,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.789491004,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4667474975423605,
+        "scan_age_s": 0.002125434999470599,
+        "output_linear": 0.04951694390001649,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.829203301,
+      "topic": "safe",
+      "data": [
+        0.05951693229981175,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.829718131,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4667474975423605,
+        "scan_age_s": 0.052141655000014,
+        "output_linear": 0.05951693229981175,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.88905756,
+      "topic": "safe",
+      "data": [
+        0.05951693229981175,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.889183749,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0495169423520565,
+        0.0495169423520565,
+        1.0,
+        14.855082705616951,
+        14.359913282096386,
+        14.0,
+        14.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.889281863,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4604109123456439,
+        "scan_age_s": 0.0036618519989133347,
+        "output_linear": 0.05951693229981175,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.923954618,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.05951693281531334,
+        0.05951693281531334,
+        1.0,
+        17.855079844594,
+        17.25991051644087,
+        17.0,
+        17.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.929308113,
+      "topic": "safe",
+      "data": [
+        0.0695171446997847,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.929758386,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4604109123456439,
+        "scan_age_s": 0.053745425000670366,
+        "output_linear": 0.0695171446997847,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31060.991884677,
+      "topic": "safe",
+      "data": [
+        0.0695171446997847,
+        0.0
+      ]
+    },
+    {
+      "at": 31060.992154852,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4604109123456439,
+        "scan_age_s": 0.106413096000324,
+        "output_linear": 0.0695171446997847,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.011537421,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.06951714307069778,
+        0.06951714307069778,
+        1.0,
+        20.855142921209335,
+        20.159971490502357,
+        20.0,
+        20.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.037433965,
+      "topic": "safe",
+      "data": [
+        0.07952686289972918,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.037577636,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.04635594200226478,
+        "output_linear": 0.07952686289972918,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.088414215,
+      "topic": "safe",
+      "data": [
+        0.07952686289972918,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.088547052,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44744520958444195,
+        "scan_age_s": 0.0013205030008975882,
+        "output_linear": 0.07952686289972918,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.091849226,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0795268639922142,
+        0.0795268639922142,
+        1.0,
+        22.855142921209335,
+        22.159971490502357,
+        22.0,
+        22.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.129294843,
+      "topic": "safe",
+      "data": [
+        0.08956710799975555,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.129803803,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44744520958444195,
+        "scan_age_s": 0.051354852999793366,
+        "output_linear": 0.08956710799975555,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.184695189,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.08956710994243622,
+        0.08956710994243622,
+        1.0,
+        25.85805919766426,
+        25.06279055774212,
+        25.0,
+        25.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.187261396,
+      "topic": "safe",
+      "data": [
+        0.08956710799975555,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.187423364,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.47351757052257837,
+        "scan_age_s": 0.001734182002110174,
+        "output_linear": 0.08956710799975555,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.287384522,
+      "topic": "safe",
+      "data": [
+        0.09951858379972693,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.287530174,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.08956710994243622,
+        0.08956710994243622,
+        1.0,
+        26.870132982730865,
+        25.974461883306503,
+        26.0,
+        25.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.2876324,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.47351757052257837,
+        "scan_age_s": 0.05171662300199387,
+        "output_linear": 0.09951858379972693,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.287969928,
+      "topic": "safe",
+      "data": [
+        0.09951858379972693,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.288314828,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4551385462021204,
+        "scan_age_s": 0.000525811999978032,
+        "output_linear": 0.09951858379972693,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.329531539,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.386549672,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4551385462021204,
+        "scan_age_s": 0.05063134699958027,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.38724073,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.387397698,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.09951858222484589,
+        0.09951858222484589,
+        1.0,
+        29.855574667453766,
+        28.860388845205307,
+        29.0,
+        28.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.387526757,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4551385462021204,
+        "scan_age_s": 0.10107967099975212,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.43691216,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.437411416,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4515642161248416,
+        "scan_age_s": 0.04856173000007402,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.487672715,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.487807404,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.487912056,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4515642161248416,
+        "scan_age_s": 0.0988550119982392,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.536804573,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.53738522,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44884413203937523,
+        "scan_age_s": 0.04869988200152875,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.542835274,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.580589695,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.685963404,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44884413203937523,
+        "scan_age_s": 0.09926237600302557,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.686478845,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.686595126,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.686692815,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.46711611688640453,
+        "scan_age_s": 0.048378260999015765,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.688066449,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.688509684,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4551385462021204,
+        "scan_age_s": 0.0016316239998559467,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.784169655,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.785743739,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.785893114,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4551385462021204,
+        "scan_age_s": 0.05175738199977786,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.78638587,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.786492669,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4551385462021204,
+        "scan_age_s": 0.10282485400239239,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.82357094,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.889148314,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.889272318,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.46711611688640453,
+        "scan_age_s": 0.04730663599912077,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.889586253,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.88967733,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45456895136406145,
+        "scan_age_s": 0.0006257970017031766,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.915457407,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.930103276,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.930349691,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45456895136406145,
+        "scan_age_s": 0.05036472899882938,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.988314335,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31061.988466228,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44584517079713304,
+        "scan_age_s": 0.0004844779978157021,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31061.998765225,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.029384986,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.031066926,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44584517079713304,
+        "scan_age_s": 0.050220687000546604,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.189398071,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.189525297,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.189634652,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45144028902340533,
+        "scan_age_s": 0.0022084929987613577,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.189971607,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.190086073,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.190183095,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45144028902340533,
+        "scan_age_s": 0.05219995099832886,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.190479122,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.190566329,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.0057562110014259815,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.289546915,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.291740408,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.291908468,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.292042213,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.05569718600236229,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.292442132,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.005703876002371544,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.33019044,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.330994317,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4661179983904776,
+        "scan_age_s": 0.055739760002325056,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.356562497,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.388990422,
+      "topic": "safe",
+      "data": [
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.398163866,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45456895136406145,
+        "scan_age_s": 0.0031145009997999296,
+        "output_linear": 0.1,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.429407774,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.435496791,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45456895136406145,
+        "scan_age_s": 0.05320049700094387,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.448545574,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.10000000149011612,
+        0.10000000149011612,
+        1.0,
+        30.000000447034836,
+        29.000000432133675,
+        30.0,
+        29.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.486846418,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.487668702,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45276512575248806,
+        "scan_age_s": 0.0041947200006688945,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.52936674,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.530031816,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45276512575248806,
+        "scan_age_s": 0.05424582600244321,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.532140602,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.586550191,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.587038928,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4621254649135055,
+        "scan_age_s": 0.0051417480026429985,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.628871638,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.629418654,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.62959653,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4621254649135055,
+        "scan_age_s": 0.05508433200157015,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.68719716,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.68745802,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45144028902340533,
+        "scan_age_s": 0.0070652510003128555,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.719479359,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.729045185,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.730216591,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45144028902340533,
+        "scan_age_s": 0.05691872099851025,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.786365474,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.787139349,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45276512575248806,
+        "scan_age_s": 0.010284330001013586,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.81045522,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.829178157,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.830040424,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45276512575248806,
+        "scan_age_s": 0.06023317300059716,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.886259438,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.886429888,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45276512575248806,
+        "scan_age_s": 0.010634710000886116,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.892201099,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.929231923,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.929716937,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45276512575248806,
+        "scan_age_s": 0.060544497002410935,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31062.983134182,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.986911759,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31062.987397718,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4526719622322587,
+        "scan_age_s": 0.0057999159980681725,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.029285948,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.029804464,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4526719622322587,
+        "scan_age_s": 0.05580603999987943,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.074636615,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.091319675,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.091467272,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44984380564818316,
+        "scan_age_s": 0.005637226000544615,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.129230192,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.129737337,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44984380564818316,
+        "scan_age_s": 0.055590235999261495,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.163320723,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.18663502,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.187256446,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.46711611688640453,
+        "scan_age_s": 0.005687023000064073,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.229186418,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.229643876,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.46711611688640453,
+        "scan_age_s": 0.05570855400219443,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.252312542,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.286505223,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.286962199,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45176562166868334,
+        "scan_age_s": 0.005266102998575661,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.329243846,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.329874291,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45176562166868334,
+        "scan_age_s": 0.05532894800126087,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.344052145,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.387115705,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.387274136,
+      "topic": "guard",
+      "data": {
+        "allowed": true,
+        "latched": false,
+        "reason": "clear",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45756698186746425,
+        "scan_age_s": 0.007748771000478882,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.429230791,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.430093225,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45756698186746425,
+        "scan_age_s": 0.05777009600205929,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.433964323,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.48684779,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.487340305,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4541404277061935,
+        "scan_age_s": 0.005921993000811199,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.529133456,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.529664102,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4541404277061935,
+        "scan_age_s": 0.055777609999495326,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.531947893,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.587110225,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.587581832,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4581329314365334,
+        "scan_age_s": 0.003822208000201499,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.616992998,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.629253053,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.629740661,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4581329314365334,
+        "scan_age_s": 0.05381505100012873,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.686641527,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.686835625,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4551385462021204,
+        "scan_age_s": 0.005079635000583949,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.712468862,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.729375873,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.73003993,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4551385462021204,
+        "scan_age_s": 0.055053421998309204,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.789381648,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.789576987,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4551385462021204,
+        "scan_age_s": 0.004623676999472082,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.792099174,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.829423931,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.829890741,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4551385462021204,
+        "scan_age_s": 0.05456507399867405,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.887771544,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.887929808,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44884413203937523,
+        "scan_age_s": 0.002742267999565229,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.88837934,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.930067007,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.930508835,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.44884413203937523,
+        "scan_age_s": 0.05264890499893227,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31063.975408765,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.986670438,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31063.986827017,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45176562166868334,
+        "scan_age_s": 0.004165700000157813,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31064.029134683,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31064.030039044,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45176562166868334,
+        "scan_age_s": 0.0540871330013033,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31064.063841657,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31064.088589089,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31064.088811578,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4478444882226581,
+        "scan_age_s": 0.008394735003093956,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31064.129333005,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31064.129892392,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.4478444882226581,
+        "scan_age_s": 0.05834329900244484,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31064.155027355,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31064.187148473,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31064.187619154,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45276512575248806,
+        "scan_age_s": 0.010809418999997433,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31064.229189427,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31064.229916949,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45276512575248806,
+        "scan_age_s": 0.06085391099986737,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    },
+    {
+      "at": 31064.245313284,
+      "topic": "diag",
+      "data": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31064.287412961,
+      "topic": "safe",
+      "data": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "at": 31064.288210041,
+      "topic": "guard",
+      "data": {
+        "allowed": false,
+        "latched": false,
+        "reason": "command_stale",
+        "scan_reason": "front_obstacle",
+        "motion_reason": "obstacle_stop_disabled",
+        "nearest_front_x_m": -0.45376460004925406,
+        "scan_age_s": 0.011092834000010043,
+        "output_linear": 0.0,
+        "output_angular": 0.0,
+        "front_limit_m": 0.5,
+        "rear_limit_m": 0.5,
+        "other_limit_m": 0.5,
+        "turn_radius_m": 0.5,
+        "geometry": "cylinder",
+        "policy_version": 11,
+        "obstacle_stop_enabled": false,
+        "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+        "encoder_enabled": false,
+        "motor_control": "open_loop",
+        "reverse_enabled": false,
+        "reverse_limit_m": 0.0,
+        "min_linear_speed_mps": 0.1,
+        "max_linear_speed_mps": 0.1,
+        "avoid_distance_m": 2.0
+      }
+    }
+  ],
+  "max_pwm": {
+    "6": 30.000000447034836,
+    "7": 29.000000432133675,
+    "8": 30.0,
+    "9": 29.0
+  }
+}

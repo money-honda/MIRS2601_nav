@@ -1,0 +1,28 @@
+{
+  "scan_count": 58,
+  "scan_receive_age_min_max_s": [
+    0.10422968864440918,
+    0.18697738647460938
+  ],
+  "scan_tf_results": {
+    "tf_ok": 30
+  },
+  "pose_samples": 2,
+  "last_pose_stamp_age_s": 4.054267644882202,
+  "last_pose_received_age_s": 1.2724716663360596,
+  "camera": {
+    "native_width": 3840,
+    "native_height": 2160,
+    "head_box": [
+      2140,
+      1309,
+      2351,
+      1520
+    ],
+    "face_detected": false,
+    "facing_robot": null,
+    "processing_ms": 437,
+    "capture_stamp": 1794560091.1430492
+  },
+  "target_wait": "新しい顔向き判定を待っています"
+}

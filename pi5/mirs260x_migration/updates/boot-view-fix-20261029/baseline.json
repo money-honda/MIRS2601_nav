@@ -1,0 +1,10 @@
+{
+  "tools/mirs_command.py": "511746fe73da7ed3445b1d308c77f88db870f893c09117f9ca4af9ccc00a7c62",
+  "tools/live_view_recovery.py": "5bf19dff69c667c8303dea36d8df777617d1d39ad9c0885e7013c6ce41b9dc37",
+  "tools/start_native_map_http.py": "5b74695e33eabf641c00c4e8b06949a8b8779433484b47bcbe264eee173dba29",
+  "tools/live_map_http.py": "3cb4cb29edc08f115e9d449e18006b5d09b811f46111bdf4a72566ebbc7c8eb3",
+  "tools/mirs-command.sh": "fde7e90deafa9146e3808290f775944eb7256dee280969d45681eb1e4a1c487c",
+  "tools/motion_settings.py": "6866c1a51fa9851de069abbd5e756511e34c6e617e21e4f04256ce0f5d9a45a5",
+  "tools/encoder_runtime.json": "1345826e8b42451702c10e8ec79790d8ba67080ade0739f8ee86dcc4b2a845d9",
+  "Makefile": "9601fbab49851993d9fca701ba987e721511a9929e9f24009ed335829e04a43a"
+}

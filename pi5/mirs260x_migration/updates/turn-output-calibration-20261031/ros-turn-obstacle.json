@@ -1,0 +1,29 @@
+{
+  "case": "obstacle",
+  "domain": 119,
+  "hardware_connected": false,
+  "real_robot_goal_started": false,
+  "checks": [
+    "near_obstacle_stops_pure_turn",
+    "turn_completes_then_forward_is_allowed",
+    "no_forward_before_post_stop_lidar_confirmation",
+    "coarse_stop_and_fine_phases_seen",
+    "final_heading_within_fine_tolerance",
+    "obstacle_test_ran",
+    "final_output_zero",
+    "publisher_destroyed_at_rest",
+    "speed_limits_preserved"
+  ],
+  "success": true,
+  "phases": [
+    "coarse",
+    "done",
+    "fine",
+    "idle",
+    "settling"
+  ],
+  "maximum_slam_age_during_coarse_s": 0.10255260901135244,
+  "coarse_count": 0,
+  "fine_count": 0,
+  "final_zero": true
+}

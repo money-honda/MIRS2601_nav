@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #edf6f5; color: #133231; font: 1.075rem/1.65 system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: clamp(12px, 3vw, 32px); }
+header { display: flex; gap: .8rem; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 18px; font-weight: 700; }
+#mode { color: #365955; font-size: .95rem; }
+.panel { background: white; border: 1px solid #a8c7c3; border-radius: 16px; padding: clamp(12px, 3vw, 30px); }
+h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.15rem); line-height: 1.25; }
+p { margin: .75rem 0; }
+#actions { display: flex; flex-wrap: wrap; gap: 10px; }
+button { min-height: 44px; padding: 8px 14px; border: 1px solid #245f59; border-radius: 8px; background: white; color: #133231; font: inherit; cursor: pointer; }
+button:first-child { background: #13685f; color: white; }
+button:disabled { opacity: .6; cursor: wait; }
+button:focus-visible, iframe:focus-visible { outline: 3px solid #b34c06; outline-offset: 3px; }
+iframe { display: block; margin-top: 16px; width: 100%; height: min(65vh, 540px); min-height: 230px; border: 1px solid #a8c7c3; border-radius: 10px; }
+#error { color: #9a260e; }
+#error:empty, #message:empty { display: none; }

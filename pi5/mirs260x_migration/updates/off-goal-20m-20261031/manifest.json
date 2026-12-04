@@ -1,0 +1,28 @@
+{
+  "files": {
+    "navigation_policy.py": {
+      "before": "41991d5272caa75ee3cad2aa7378f755741edd2daca58e0f3ed9ba6999640be9",
+      "after": "d26fbe945b51a7a3318ca445820d89a97b74100c596c0b184d128b2f71ccfbef"
+    },
+    "pin_nav_core.py": {
+      "before": "c507860466e6a97e89b629ee177d7bfc83086d535b9cf8ad3cd069ea4bef1ae9",
+      "after": "7ffb933fe4d0774f495f2ba78ae873426812b1ad58a641554ce91ab67af443d3"
+    },
+    "pin_navigation.py": {
+      "before": "9ebf239ddf0d1625117d796d753dfd324390dc175b294e8d8c38fe98785241eb",
+      "after": "10b874cc5611997b779b637aa5ebe13d55489e6c263309dde1ed74ebed398c6c"
+    }
+  },
+  "unchanged": {
+    "encoder_runtime.json": "1345826e8b42451702c10e8ec79790d8ba67080ade0739f8ee86dcc4b2a845d9",
+    "encoder_runtime.py": "3a99877cc5c747465515a80a4b13c4c214968cf3696800f0b4e0fdf433851fe2",
+    "front_obstacle_logic.py": "e4c40355f637301b631a0195b799e774a7c1e298a412bf3fd309708b65fc7e72",
+    "front_obstacle_stop.py": "b6c1c85b7ea97a29e84554c1edc2d45c6d7f0356449259c6837823db89802fd8",
+    "live_scan_safety.py": "c93a0700df3e276e0cb453db2ce22c9616278c40ddf55dceb429e9b1743ab491",
+    "motion_settings.py": "c7da9d972220362a524d6fb8a2152dd4c85b1c13b0d2649fff9225983e72db3a",
+    "robot_geometry.py": "eb854b7ff8989c2978dc2a2bc0a5fc13a86b0a5afc1e28ada5101d95024eda6f",
+    "scan_pairing.py": "b68d6fe50b2d626f1a5f95c20a71bb0a215f165e0ebfa5b12478e39d934fa04a",
+    "self_filter_config.json": "b339829d181587f0aaeb9afd22f2f58b5c84b2a0d02e1819f87bfadd00c99261",
+    "self_filter_model.py": "2b2e31ba40a969af9dce5f69adeff339c118c362a0960b252b8193d64f1d3fbd"
+  }
+}

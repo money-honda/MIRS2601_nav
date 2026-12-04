@@ -1,0 +1,30 @@
+{
+  "opencv_zoo_commit": "47534e27c9851bb1128ccc0102f1145e27f23f98",
+  "files": {
+    "nanodet.py": {
+      "url": "https://raw.githubusercontent.com/opencv/opencv_zoo/47534e27c9851bb1128ccc0102f1145e27f23f98/models/object_detection_nanodet/nanodet.py",
+      "sha256": "5ba84922eaefdc48d0066cffdfb721d0d434c5f3b92213563161e00da26cea1b",
+      "bytes": 4874
+    },
+    "LICENSE-NANODET": {
+      "url": "https://raw.githubusercontent.com/opencv/opencv_zoo/47534e27c9851bb1128ccc0102f1145e27f23f98/models/object_detection_nanodet/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    "assets/nanodet.onnx": {
+      "url": "https://media.githubusercontent.com/media/opencv/opencv_zoo/47534e27c9851bb1128ccc0102f1145e27f23f98/models/object_detection_nanodet/object_detection_nanodet_2022nov.onnx",
+      "sha256": "4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186",
+      "bytes": 3800954
+    },
+    "assets/test-basketball.png": {
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/basketball1.png",
+      "sha256": "ba06f6701f7260998b430c39b6557f775497e6ce7b1a74f0b7ea6af371bf54a6",
+      "bytes": 132826
+    },
+    "assets/LICENSE-TEST-IMAGE": {
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    }
+  }
+}

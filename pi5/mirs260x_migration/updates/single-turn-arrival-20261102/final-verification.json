@@ -1,0 +1,20 @@
+{
+  "applied": true,
+  "active": false,
+  "zero_output": true,
+  "arrival_radius_map_m": 0.12,
+  "coarse_threshold_deg": 90,
+  "remainder_fraction": 1.0,
+  "remainder_max_seconds": 3.0,
+  "max_remainder_corrections": 1,
+  "forward_minimum_pwm": 40,
+  "slow_turn_minimum_pwm": 35,
+  "fast_turn_minimum_pwm": 60,
+  "requested_linear_speed_mps": 0.1,
+  "actual_motion_tested": false,
+  "turn_settings_id": "91917d1cc01de77833c97d9b98ab8fc4730d1d34b9aa6e1ed90a13f23a7209f5",
+  "firmware_sha256": "9e24633e8e8655739daea870c8c9515047a59bb215fca2ffa3d5a4fe3dfef1f6",
+  "backup": "/home/mirs2601/mirs260x_migration/backups/before-remaining-turn-20261102-185757.zip",
+  "other_processes_unchanged": true,
+  "web_service": "active"
+}

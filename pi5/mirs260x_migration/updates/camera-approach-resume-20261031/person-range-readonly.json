@@ -1,0 +1,76 @@
+{
+  "measurements": [
+    {
+      "distance_m": 1.4155236155563906,
+      "points": 3,
+      "candidates": 2,
+      "camera_age_s": 0.4207432270050049,
+      "camera_scan_skew_s": 0.15241503715515137,
+      "person_id": "P01"
+    },
+    {
+      "distance_m": 1.649065346679463,
+      "points": 19,
+      "candidates": 2,
+      "camera_age_s": 0.2080080509185791,
+      "camera_scan_skew_s": 0.031154870986938477,
+      "person_id": "P01"
+    },
+    {
+      "distance_m": 1.4055236995613811,
+      "points": 3,
+      "candidates": 2,
+      "camera_age_s": 0.19420933723449707,
+      "camera_scan_skew_s": 0.027941465377807617,
+      "person_id": "P01"
+    },
+    {
+      "distance_m": 1.4205393342283017,
+      "points": 4,
+      "candidates": 2,
+      "camera_age_s": 0.4790623188018799,
+      "camera_scan_skew_s": 0.07108664512634277,
+      "person_id": "P01"
+    },
+    {
+      "distance_m": 1.7152967417584302,
+      "points": 33,
+      "candidates": 1,
+      "camera_age_s": 0.2522749900817871,
+      "camera_scan_skew_s": 0.005391120910644531,
+      "person_id": "P01"
+    },
+    {
+      "distance_m": 1.7123130903760764,
+      "points": 34,
+      "candidates": 1,
+      "camera_age_s": 0.20885157585144043,
+      "camera_scan_skew_s": 0.040837764739990234,
+      "person_id": "P01"
+    },
+    {
+      "distance_m": 1.4105236574268996,
+      "points": 3,
+      "candidates": 2,
+      "camera_age_s": 0.1950232982635498,
+      "camera_scan_skew_s": 0.00445103645324707,
+      "person_id": "P01"
+    },
+    {
+      "distance_m": 1.4185551348209942,
+      "points": 3,
+      "candidates": 2,
+      "camera_age_s": 0.20312094688415527,
+      "camera_scan_skew_s": 0.006297588348388672,
+      "person_id": "P01"
+    }
+  ],
+  "errors": {
+    "camera_not_fresh_or_unconfirmed": 65,
+    "waiting_for_same_time_scan": 7,
+    "人物方向の距離が複数あり特定できません": 25
+  },
+  "motion_command_publishers": 0,
+  "motion_started": false,
+  "map_readiness_bypassed_for_readonly_measurement_only": true
+}

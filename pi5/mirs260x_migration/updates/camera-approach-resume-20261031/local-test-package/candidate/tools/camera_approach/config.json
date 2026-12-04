@@ -1,0 +1,13 @@
+{
+  "_note": "Translation measured by user: lens 0.25 m forward of LiDAR. Intrinsics/yaw remain provisional until stationary calibration.",
+  "calibrated": false,
+  "camera_x_m": 0.255,
+  "camera_y_m": -0.005,
+  "camera_yaw_deg": 0.0,
+  "fx_px": 914.0147243149534,
+  "cx_px": 640.0,
+  "image_width": 1280,
+  "image_height": 720,
+  "stand_off_m": 1.0,
+  "max_approach_speed_mps": 0.1
+}

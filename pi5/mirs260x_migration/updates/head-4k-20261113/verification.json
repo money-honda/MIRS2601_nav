@@ -1,0 +1,17 @@
+{
+  "samples": 12,
+  "fresh_samples": 12,
+  "native_size": [
+    3840,
+    2160
+  ],
+  "analysis_fps": 1.8,
+  "max_analysis_fps": 2.0,
+  "processing_ms_median": 174.5,
+  "max_frame_age_s": 0.51,
+  "face_detected_samples": 0,
+  "cpu_one_core_percent": 81,
+  "resident_mb": 420,
+  "temperature_c": 53.45,
+  "motion_enabled": false
+}

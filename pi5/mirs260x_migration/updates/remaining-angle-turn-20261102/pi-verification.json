@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "firmware_uploaded": false,
+  "robot_motion_command_sent": false,
+  "python_tests": 11,
+  "firmware_host_test": true,
+  "firmware_binary": "/home/mirs2601/mirs260x_migration/updates/remaining-angle-turn-20261102/build-project/.pio/build/esp32dev/firmware.bin",
+  "firmware_binary_sha256": "41b366316bd9687a1e93ec9887bca57b24e1388a8e2a7df6988051e1d3382b56",
+  "live_sources_unchanged": true,
+  "elapsed_s": 82.30100274085999
+}

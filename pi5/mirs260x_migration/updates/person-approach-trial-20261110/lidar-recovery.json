@@ -1,0 +1,12 @@
+{
+  "raw": {
+    "fresh": true,
+    "scans": 12,
+    "finite": 912
+  },
+  "filtered": {
+    "fresh": true,
+    "scans": 19,
+    "finite": 846
+  }
+}

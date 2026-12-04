@@ -1,0 +1,7 @@
+{
+  "candidate_sha256": "bda38e927e01ef5d034ef92287b3ed89bcf27e387bf15195722c8943fefb1d79",
+  "mean_observed_degrees": 343.5,
+  "proposed_duration_s": 6.584997701847602,
+  "status": "pending_pi_deployment",
+  "tests_passed": 5
+}

@@ -1,0 +1,115 @@
+"""Exercise the local coordinator and stress relay without hardware."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from server import InvalidEvent, SessionStore, load_record_answers
+import stress_relay as relay
+
+
+class FlowTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.start()
+
+    def start(self, *, record_answers=False):
+        self.state = SessionStore(self.root, 'bench', True, True, record_answers=record_answers)
+        self.session_id = self.state.apply('start', {})['id']
+
+    def event(self, action, **data):
+        return self.state.apply(action, {'id': self.session_id, **data})
+
+    def saved(self):
+        return json.loads((self.root / f'{self.session_id}.json').read_text(encoding='utf-8'))
+
+    def test_jetson_failure_still_allows_all_answers_and_game_decline(self):
+        self.assertEqual(self.state.view()['phase'], 'consent')
+        self.event('consent', allow=True)
+        self.event('stress-result', status='unavailable')
+        answers = [1, 2, 3, 4] * 5
+        self.assertEqual(self.event('survey', answers=answers)['phase'], 'offer')
+        self.assertEqual(self.event('game-choice', play=False)['phase'], 'finished')
+        self.assertNotIn('survey', self.saved())
+        self.assertTrue(self.saved()['survey_completed'])
+        self.assertEqual(self.saved()['stress']['status'], 'unavailable')
+
+    def test_late_result_does_not_replace_cancellation(self):
+        self.event('consent', allow=True)
+        self.event('skip')
+        with self.assertRaises(InvalidEvent):
+            self.event('stress-result', status='completed', index=30, samples=8)
+        self.assertEqual(self.saved()['stress']['status'], 'cancelled')
+
+    def test_duplicate_submit_and_accepted_game(self):
+        self.event('consent', allow=False)
+        answers = [4] * 20
+        with self.assertRaises(InvalidEvent):
+            self.event('survey', answers=[0] + answers[1:])
+        self.event('survey', answers=answers)
+        self.event('survey', answers=answers)
+        self.event('game-choice', play=True)
+        self.event('game-end')
+        self.assertNotIn('survey', self.saved())
+        self.assertEqual([e['event'] for e in self.saved()['events']].count('survey_completed'), 1)
+
+    def test_enabled_saves_all_answers_and_rejects_changed_duplicate(self):
+        self.start(record_answers=True)
+        self.event('consent', allow=False)
+        answers = [1, 2, 3, 4] * 5
+        view = self.event('survey', answers=answers)
+        self.assertTrue(view['survey_completed'])
+        self.assertTrue(view['survey_saved'])
+        self.assertEqual(self.saved()['survey']['answers'], answers)
+        self.assertIsNone(self.saved()['survey']['score'])
+        with self.assertRaises(InvalidEvent):
+            self.event('survey', answers=[3] * 20)
+
+    def test_setting_defaults_off_and_requires_json_boolean(self):
+        path = self.root / 'settings.json'
+        self.assertFalse(load_record_answers(path))
+        for enabled in (False, True):
+            path.write_text(json.dumps({'record_answers': enabled}), encoding='utf-8')
+            self.assertIs(load_record_answers(path), enabled)
+        path.write_text('{"record_answers":"false"}', encoding='utf-8')
+        with self.assertRaises(ValueError):
+            load_record_answers(path)
+
+    def test_deadline_returns_to_self_check(self):
+        self.event('consent', allow=True)
+        with patch('server.time.time', return_value=self.state.current['deadline'] + 1):
+            self.state.expire()
+        self.assertEqual(self.saved()['phase'], 'survey')
+        self.assertEqual(self.saved()['stress']['status'], 'timeout')
+
+    def test_without_stress_starts_at_survey_without_an_audio_step(self):
+        self.state = SessionStore(self.root, 'bench', False, False)
+        view = self.state.apply('start', {})
+        self.session_id = view['id']
+        self.assertEqual(view['phase'], 'survey')
+        self.assertNotIn('voice', self.saved())
+        self.assertEqual(self.event('survey', answers=[2] * 20)['phase'], 'finished')
+
+
+class RelayTests(unittest.TestCase):
+    def test_inconsistent_camera_frame_rejected(self):
+        image = b'\xff\xd8demo\xff\xd9'
+        row = {'fresh': True, 'capture_stamp': 100, 'session_id': 'stream', 'analysis_seq': 1}
+        newer = dict(row, analysis_seq=2)
+        with patch('stress_relay.time.time', return_value=100.1), patch('stress_relay.read', return_value=image):
+            with patch('stress_relay.query', side_effect=[row, newer]):
+                self.assertIsNone(relay.fresh_frame('http://127.0.0.1:8772', 0, None))
+            with patch('stress_relay.query', side_effect=[row, row]):
+                self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0, None), (100, 'stream', image))
+
+    def test_measurement_closes_on_session_change(self):
+        with patch('stress_relay.time.time', return_value=100), patch('stress_relay.query', return_value={'phase': 'survey'}):
+            args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794'})
+            self.assertIsNone(relay.measure(args, 'mock', 'mock', 'session', 110))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,67 @@
+"""Explicitly armed, bounded left-wheel direction check. Never start without physical readiness."""
+import argparse,json,math,time
+from pathlib import Path
+import rclpy
+from geometry_msgs.msg import Twist
+from std_msgs.msg import Int32MultiArray,Float64MultiArray
+
+def main():
+    a=argparse.ArgumentParser();a.add_argument('--armed',action='store_true');args=a.parse_args()
+    if not args.armed:raise SystemExit('Requires explicit --armed after physical safety confirmation')
+    rclpy.init();n=rclpy.create_node('left_direction_check')
+    enc=[];diag=[];pub=None;sent=False;result={'status':'preflight'};trace_start=time.monotonic();drive_begin=None
+    scale=2*math.pi*.04/4096
+    def ec(m):
+        if len(m.data)>=2:enc.append((time.monotonic(),list(m.data[:2])))
+    def dc(m):
+        if len(m.data)>=12:diag.append((time.monotonic(),list(m.data)))
+    n.create_subscription(Int32MultiArray,'/encoder',ec,10)
+    n.create_subscription(Float64MultiArray,'/rc_debug',dc,10)
+    try:
+        start=time.monotonic()
+        while time.monotonic()-start<3:rclpy.spin_once(n,timeout_sec=.05)
+        now=time.monotonic()
+        if len(enc)<10 or not diag or now-enc[-1][0]>.5 or now-diag[-1][0]>.5:raise RuntimeError('Missing fresh encoder/diagnostic data')
+        if n.count_publishers('/cmd_vel')!=0:raise RuntimeError('Another cmd_vel publisher exists')
+        if diag[-1][1][5]!=1 or any(diag[-1][1][i]!=0 for i in (3,4,6,7,8,9)):raise RuntimeError('Controller not idle in ROS mode')
+        if any(max(x[1][i] for x in enc)-min(x[1][i] for x in enc)>50 for i in (0,1)):raise RuntimeError('Stationary encoder range too large')
+        pub=n.create_publisher(Twist,'/cmd_vel',10)
+        deadline=time.monotonic()+3
+        while pub.get_subscription_count()<1 and time.monotonic()<deadline:rclpy.spin_once(n,timeout_sec=.05)
+        if pub.get_subscription_count()!=1 or n.count_publishers('/cmd_vel')!=1:raise RuntimeError('Unexpected command endpoints')
+        if time.monotonic()-enc[-1][0]>.5:raise RuntimeError('Encoder stale before drive')
+        base=enc[-1][1];begin=time.monotonic();drive_begin=begin;v=Twist();v.linear.x=.05;v.angular.z=-.1/.397
+        reason='time_limit';previous=enc[-1]
+        while time.monotonic()-begin<2:
+            rclpy.spin_once(n,timeout_sec=.02);now=time.monotonic()
+            if now-enc[-1][0]>.5 or now-diag[-1][0]>.5:reason='feedback_timeout';break
+            if n.count_publishers('/cmd_vel')!=1:reason='unexpected_publisher';break
+            latest=enc[-1];distance=[(latest[1][i]-base[i])*scale for i in (0,1)]
+            if abs(distance[1])>.006:reason='unexpected_right_counts';break
+            if abs(distance[0])>=.03:reason='left_distance_limit';break
+            if latest[0]!=previous[0] and max(abs(latest[1][i]-previous[1][i]) for i in (0,1))>1000:reason='count_jump';break
+            previous=latest
+            if max(abs(x) for x in distance)>.04:reason='distance_limit';break
+            # Direction check accepts either encoder sign and records it.
+            if now-begin>1.8 and abs(distance[0])<.003:reason='no_progress';break
+            pub.publish(v);sent=True
+        result={'status':reason,'duration_s':time.monotonic()-begin,'baseline':base,'last_counts':enc[-1][1],'distance_m':[(enc[-1][1][i]-base[i])*scale for i in (0,1)]}
+    except Exception as e:result={'status':'aborted','reason':str(e)}
+    finally:
+        if pub is not None and sent:
+            stop=Twist();until=time.monotonic()+1
+            while time.monotonic()<until:
+                pub.publish(stop);rclpy.spin_once(n,timeout_sec=.05)
+            until=time.monotonic()+1.5
+            while time.monotonic()<until:rclpy.spin_once(n,timeout_sec=.05)
+            result['diag_after_stop']=diag[-1][1] if diag else None
+        result['motion_command_sent']=sent
+        result['drive_begin_relative_s']=drive_begin-trace_start if drive_begin is not None else None
+        result['encoder_trace']=[[round(t-trace_start,4),x] for t,x in enc]
+        result['diagnostic_trace']=[[round(t-trace_start,4),x] for t,x in diag]
+        log=Path('logs')/('left-direction-result-'+time.strftime('%Y%m%d-%H%M%S')+'.json')
+        log.write_text(json.dumps(result,indent=2))
+        result.pop('encoder_trace',None);result.pop('diagnostic_trace',None);result['log']=str(log)
+        print(json.dumps(result),flush=True)
+        n.destroy_node();rclpy.shutdown()
+if __name__=='__main__':main()

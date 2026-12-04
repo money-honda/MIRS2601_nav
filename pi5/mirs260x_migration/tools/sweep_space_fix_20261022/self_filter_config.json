@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "frame_id": "laser",
+  "laser_pose": [
+    0.005,
+    -0.005,
+    3.141592653589793
+  ],
+  "tolerance_m": 0.015,
+  "posts": [
+    {
+      "name": "front_left_webcam_post",
+      "x": 0.25,
+      "y": 0.14,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "box",
+      "mask_size_m": 0.12
+    },
+    {
+      "name": "front_right_webcam_post",
+      "x": 0.25,
+      "y": -0.152,
+      "width": 0.02,
+      "depth": 0.02,
+      "orientation_unknown": true,
+      "mask_shape": "box",
+      "mask_size_m": 0.12
+    }
+  ],
+  "calibration_note": "2026-10-19 evening: explicit user request for a 120mm square exclusion around each of two 20mm webcam posts. Keep physical dimensions and registered physical positions; mask_size_m is separate from physical size. Entire 120mm boxes are excluded, including any other returns inside them. Removed returns and shadows remain unobserved."
+}

@@ -1,0 +1,105 @@
+{
+  "before": {
+    "state": "cancelled",
+    "message": "障害物停止OFF / 移動を中止しました",
+    "active": false,
+    "goal": [
+      0.23,
+      0.34
+    ],
+    "path": [
+      [
+        -0.09151835655242516,
+        -0.05774062544965572
+      ],
+      [
+        0.23,
+        0.34
+      ]
+    ],
+    "pose": {
+      "x": -0.10055674947727569,
+      "y": 0.055627067889088985,
+      "a": 1.4521363267948886
+    },
+    "distance_m": 0.51144076757065,
+    "run_id": null,
+    "updated_at": 1793263263.3141415,
+    "map_fresh": true,
+    "guard_fresh": true,
+    "policy_version": 11,
+    "obstacle_stop_enabled": false,
+    "motion_settings_id": "6fdefaa986e234d0224e4911a92a9f60370eb1220e6edce613e1dac1ac3bcc5e",
+    "motion_settings_match": true,
+    "encoder_enabled": false,
+    "motor_control": "open_loop",
+    "front_limit_m": 0.5,
+    "other_limit_m": 0.5,
+    "turn_radius_m": 0.5,
+    "allow_unknown": true,
+    "geometry": "cylinder",
+    "max_linear_speed_mps": 0.1,
+    "avoid_distance_m": 2.0,
+    "min_linear_speed_mps": 0.1,
+    "max_goal_distance_m": 1.0,
+    "stall_timeout_s": 8.0,
+    "no_progress_s": 0.0,
+    "requested_linear_mps": 0.0,
+    "rear_limit_m": 0.5,
+    "reverse_limit_m": 0.0,
+    "reverse_enabled": false,
+    "travel_direction": "forward",
+    "pose_tf_age_s": 0.009394676000000001,
+    "slam_pose_received_age_s": 1.7860501929999373
+  },
+  "after": {
+    "state": "idle",
+    "message": "障害物停止OFF / 地図上で目的地を選んでください",
+    "active": false,
+    "goal": null,
+    "path": [],
+    "pose": {
+      "x": -0.10055674947727564,
+      "y": 0.05562706788908898,
+      "a": 1.4521363267948886
+    },
+    "distance_m": null,
+    "run_id": null,
+    "updated_at": 1793263280.6046047,
+    "map_fresh": true,
+    "guard_fresh": true,
+    "policy_version": 11,
+    "obstacle_stop_enabled": false,
+    "motion_settings_id": "e221bcd3a0d8cc6634bfbcc8d45759af6c4eec039bb2225d83000603b2daf740",
+    "motion_settings_match": true,
+    "encoder_enabled": false,
+    "motor_control": "open_loop",
+    "front_limit_m": 0.5,
+    "other_limit_m": 0.5,
+    "turn_radius_m": 0.5,
+    "allow_unknown": true,
+    "geometry": "cylinder",
+    "max_linear_speed_mps": 0.2,
+    "avoid_distance_m": 2.0,
+    "min_linear_speed_mps": 0.1,
+    "max_goal_distance_m": 1.0,
+    "stall_timeout_s": 8.0,
+    "no_progress_s": 0.0,
+    "requested_linear_mps": 0.0,
+    "rear_limit_m": 0.5,
+    "reverse_limit_m": 0.0,
+    "reverse_enabled": false,
+    "travel_direction": "forward",
+    "pose_tf_age_s": 0.049739645000000006,
+    "slam_pose_received_age_s": 0.11096760899999936
+  },
+  "zero_output_verified": true,
+  "motion_requested": false,
+  "settings_sha256": "f37414960a0b946a6119db9b0f3c145f33dfd4fc7f1c7dada8b77a6a8a16a4be",
+  "firmware_changed": false,
+  "firmware_pwm_limit": 60,
+  "predicted_straight_pwm_at_max": [
+    60.0,
+    58.0
+  ]
+}

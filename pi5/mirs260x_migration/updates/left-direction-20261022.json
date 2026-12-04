@@ -1,0 +1,9 @@
+{
+  "backup": "/home/mirs2601/mirs260x_migration/backups/left-direction-20261022-210555-819918.zip",
+  "source_before": "f70ab9cc74d269ac444ddac7d98ad2986c93ad843a45f711a95f1cff0892fbb4",
+  "source_after": "3afa6227637f5446b53c60045592bd167f4287414e84b8841c45d94f1e551b51",
+  "change": "left DIR positive HIGH, negative LOW; encoder and right motor unchanged",
+  "motor_battery_disconnected_confirmed": true,
+  "upload_exit": 0,
+  "serial_port": "/dev/serial/by-id/usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_44dcbf303dfbeb1193273ca4c6d924ec-if00-port0"
+}

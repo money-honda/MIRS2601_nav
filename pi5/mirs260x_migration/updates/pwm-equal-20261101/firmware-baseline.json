@@ -1,0 +1,17 @@
+{
+  "firmware/mirs_esp_pio/include/open_loop_control.hpp": "90b6257e6c9593e8df7f24462739f9f03fbb75a8cca7f2f1c8f562c1336557e5",
+  "firmware/mirs_esp_pio/include/hardware_config.hpp": "0040752a36be694be01b9ccbff3254789d570f3f5961344f10d2c5cd9b84dcf1",
+  "firmware/mirs_esp_pio/src/main.cpp": "80a98a6d0b1e69541db48a0abbb5a2548ac53cc63eac2bffbaa0ed4aabf272ae",
+  "firmware/mirs_esp_pio/platformio.ini": "f8736cb6eb8fa6beb8f05b9f28fa5e59826dd1e88bdb4f2fc2c61bac97ba044c",
+  "tools/motion_settings.py": "79d4081bcddd973a164fa09e27bb456935ae522aed4db13c83d172787de06660",
+  "tools/distance_settings.py": "bd59214eddd2b80c55b9f7d9fc96dc57c2f99ea4705e15c49833321f0babbb71",
+  "tools/turn_settings.py": "1157381e11f82a5bb2b1d917e5a2eae8100d2b29a993f3949cae8015edb70a94",
+  "tools/encoder_runtime.json": "1345826e8b42451702c10e8ec79790d8ba67080ade0739f8ee86dcc4b2a845d9",
+  "tools/self_filter_config.json": "e1ba311ef3f195e260b1b52c3f4e8e451899534bf0dab9276ca5415013ce47bb",
+  "tools/self_filter_model.py": "8e340464d205c36e065f777bc93cfe6063f96db1be8d1d3e5f9628521ba2f6b6",
+  "tools/navigation_policy.py": "6373f4fd964bc0663a5f11bca1727e080c8cade4acb5c4f081eec92b8d9f9875",
+  "tools/pin_navigation.py": "e26a2d9e54f10c161e3b0e20425d578921add0de4a5f6c0274f839d7261afda9",
+  "tools/front_obstacle_stop.py": "b6c1c85b7ea97a29e84554c1edc2d45c6d7f0356449259c6837823db89802fd8",
+  "tools/camera_approach/local_approach_settings.py": "bacb72ccf5e0df5f7df0fa43470e51bcaf02931c73f196cbf7771ecb21aa8bea",
+  "tools/scan_self_filter.py": "9dc717f5435ac0a4cbc4e3bc6debf9e1f31b8a4ba12a5aa09a5476267c676103"
+}
