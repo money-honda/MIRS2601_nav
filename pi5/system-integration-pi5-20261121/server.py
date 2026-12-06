@@ -155,13 +155,14 @@ class SessionStore:
 
 ASSETS = {
     '/games/Reversi': ('content/Reversi_mirs_ver1.html', 'text/html; charset=utf-8'),
-    '/games/Tetrinu': ('content/Tetrinu_mirs_ver1.1.html', 'text/html; charset=utf-8'),
+    '/games/Tetrinu': ('content/Tetrinu_mirs_ver1.3.html', 'text/html; charset=utf-8'),
     '/games/Morio': ('content/Morio_mirs_ver1.1.html', 'text/html; charset=utf-8'),
     '/': ('web/index.html', 'text/html; charset=utf-8'),
     '/app.js': ('web/app.js', 'text/javascript; charset=utf-8'),
     '/app.css': ('web/app.css', 'text/css; charset=utf-8'),
     '/survey-bridge.js': ('web/survey-bridge.js', 'text/javascript; charset=utf-8'),
     '/ui3': ('content/ui3.html', 'text/html; charset=utf-8'),
+    '/standby': ('content/standby.html', 'text/html; charset=utf-8'),
     '/game': ('content/select.html', 'text/html; charset=utf-8'),
 }
 UI_ACTIONS = {'start', 'consent', 'skip', 'survey', 'cancel', 'game-choice', 'game-end'}
@@ -233,6 +234,8 @@ class Handler(BaseHTTPRequestHandler):
                 # The parent embeds the game with an opaque origin and Gamepad permission.
                 csp = csp.replace("script-src 'self' ", "script-src ").replace("img-src 'self' ", "img-src ")
                 csp = csp.replace("media-src 'self' ", "media-src ").replace("font-src 'self' ", "font-src ")
+        elif path == '/standby':
+            csp = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'"
         elif path == '/':
             csp = "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
         self.reply(200, data, mime, csp)
