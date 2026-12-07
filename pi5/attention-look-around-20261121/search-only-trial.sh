@@ -18,6 +18,15 @@ source install/setup.bash
 export ROS_DOMAIN_ID=90 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 export FASTRTPS_DEFAULT_PROFILES_FILE="$root/tools/lidar-tailscale/fastdds.xml"
 
+# The LiDAR can stall after a USB glitch while its process keeps running. Check before changing any setting.
+lidar_ok() { timeout 10 ros2 topic echo --once --field header.stamp.sec /scan_raw >/dev/null 2>&1; }
+if ! lidar_ok; then
+    echo 'LiDARの出力が止まっています。復旧します。'
+    bash tools/mirs-command.sh recover-view || true
+    lidar_ok || { echo 'LiDARを復旧できません。配線・電源・USBを確認してください。' >&2; exit 1; }
+fi
+echo 'LiDARの出力を確認しました。'
+
 mkdir -p "$root/logs" "$root/backups"
 exec 9>"$root/logs/search-only-trial.lock"
 flock -n 9 || { echo '別の探索試験が実行中です。' >&2; exit 1; }
