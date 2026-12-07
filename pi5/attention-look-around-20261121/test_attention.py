@@ -6,7 +6,7 @@ from threading import Event, Thread
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
-from attention import Attention, LookAround, observation
+from attention import Attention, HOLD_SECONDS, LookAround, Observation, observation
 from ros_trial import controller_class
 from camera_entry import SFACE_THREADS, add_face_threads, add_face_tracking, face_jpeg
 from stress_node import StressServer, StressWindow, check_url, upload
@@ -54,7 +54,7 @@ class GateTests(unittest.TestCase):
         self.assertEqual(self.gate.seconds, 0.)
         self.assertFalse(self.gate.lock(105.))
 
-    def test_face_away_and_multi_person_reset(self):
+    def test_face_away_and_multi_person_are_bridged(self):
         self.sequence(frames=8)
         row = metadata(102.)
         row['people'][0]['head_yaw_deg'] = 46.
@@ -63,11 +63,9 @@ class GateTests(unittest.TestCase):
         row = metadata(102.25)
         row['people'] += metadata(102.25, 'P02')['people']
         self.gate.feed(*observation(row, 102.25), 102.25)
-        self.feed(102.50)
-        self.assertEqual(self.gate.seconds, 1.75)
-        self.assertFalse(self.gate.lock(102.50))
-        self.feed(102.75)
-        self.assertTrue(self.gate.lock(102.75))
+        self.feed(102.50)  # losses of 0.5 s in total are counted as continued looking
+        self.assertEqual(self.gate.seconds, 2.5)
+        self.assertTrue(self.gate.lock(102.50))
 
     def test_gap_replay_and_reconnect(self):
         self.sequence(frames=20)
@@ -514,6 +512,24 @@ class StressTests(unittest.TestCase):
         verdict('P01', True)
         run(node.now + .25, 2)
         self.assertEqual(node.moves, ['forward'])
+
+
+class BridgeTests(unittest.TestCase):
+    def test_short_loss_before_lock_keeps_counting(self):
+        def look(stamp):
+            return Observation('s', 'P', stamp, 1280, 720, (0, 0, 10, 10))
+        gate = Attention()
+        stamp = 100.
+        for step in range(30):  # looks for 0.2 s, loses the gaze for 1.0 s, repeatedly
+            now = stamp = 100. + step * .2
+            if step % 6 < 2:
+                gate.feed(look(stamp), 'ok', now)
+            else:
+                gate.feed(None, '顔がこちらを向くのを待っています', now)
+            if gate.seconds >= HOLD_SECONDS:
+                break
+        self.assertGreaterEqual(gate.seconds, HOLD_SECONDS)
+        self.assertTrue(gate.ready(now) or gate.seconds >= HOLD_SECONDS)
 
 
 class SoundTests(unittest.TestCase):

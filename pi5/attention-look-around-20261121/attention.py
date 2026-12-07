@@ -117,6 +117,11 @@ class Attention:
             if self.locked is None and seen is None and reason in (WAITING_IMAGE, STALE_IMAGE):
                 self.waiting_image = True
                 return
+            if self.locked is None:
+                # Before the lock a short loss (gaze off, unconfirmed, several people) is bridged: the next frame
+                # of the same person within ACQUISITION_GAP keeps counting. expire() ends a longer loss.
+                self.reason = reason
+                return
             self.reset(reason)
             return
         if self.high_water and seen.session == self.high_water.session and seen.stamp <= self.high_water.stamp:
