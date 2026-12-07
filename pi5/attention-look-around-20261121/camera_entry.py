@@ -45,11 +45,13 @@ def add_face_tracking(detector):
             self.stress_lock = None
             self.identity.release()
         people = detect(self, frame)
-        if len(people) == 1 and usable(people):
-            person = people[0]
+        # Several people in view: evaluate and approach the biggest (nearest) face only.
+        person = max(usable(people), key=lambda p: p['face_bbox_xywh'][2] * p['face_bbox_xywh'][3], default=None)
+        if person:
             self.identity.select(person['person_id'])
             self.stress_lock = dict(person=person['person_id'], box=person['face_bbox_xywh'],
                                     seen=time.monotonic(), misses=0)
+            return [person]
         return people
 
     detector.PersonDetector.detect = follow

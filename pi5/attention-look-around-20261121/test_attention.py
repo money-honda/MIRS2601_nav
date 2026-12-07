@@ -446,8 +446,8 @@ class StressTests(unittest.TestCase):
             self.assertEqual(cv2.imdecode(numpy.frombuffer(data, numpy.uint8), 1).shape, (720, 720, 3))
 
     def test_chosen_face_is_followed_until_lost(self):
-        def person(pid, x):
-            return dict(person_id=pid, identity_state='confirmed', face_bbox_xywh=[x, 0, 40, 40])
+        def person(pid, x, size=40):
+            return dict(person_id=pid, identity_state='confirmed', face_bbox_xywh=[x, 0, size, size])
 
         calls = []
 
@@ -468,13 +468,18 @@ class StressTests(unittest.TestCase):
         add_face_tracking(NS(PersonDetector=Detector))
         node = Detector()
         with patch('camera_entry.time.monotonic', return_value=10.):
-            node.full = [person('P01', 1), person('P02', 2)]
-            node.detect(None)                        # two people: nobody is chosen
+            node.full = [person('P01', 1), person('P02', 2, 60)]
+            self.assertEqual([p['person_id'] for p in node.detect(None)], ['P02'])  # biggest face is chosen
+            node.face = [person('P02', 9)]
+            self.assertEqual([p['person_id'] for p in node.detect(None)], ['P02'])  # P01 is no longer reported
+            self.assertEqual(calls, ['full', 'select P02', 'face P02 2'])
+            calls.clear()
+            node.stress_lock = None
             node.full = [person('P01', 5)]
             node.detect(None)
             node.face = [person('P01', 9)]
             node.detect(None)
-            self.assertEqual(calls, ['full', 'full', 'select P01', 'face P01 5'])
+            self.assertEqual(calls, ['full', 'select P01', 'face P01 5'])
             calls.clear()
             node.face, node.full = [], [person('P02', 2)]
             self.assertEqual([node.detect(None) for _ in range(5)], [[]] * 5)  # never switches person

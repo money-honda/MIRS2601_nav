@@ -5,9 +5,10 @@ case "${1-}" in
     --approach) trial_args=() ;;
     *) exit 2 ;;
 esac
+shift $(( $# ? 1 : 0 ))  # remaining arguments (e.g. --stress-url ...) go to run.py
 
 root=/home/mirs2601/mirs260x_migration
-trial=/home/mirs2601/attention-look-around-20261121/run.py
+trial=${TRIAL:-/home/mirs2601/attention-look-around-20261121/run.py}
 settings="$root/tools/motion_settings.py"
 cd "$root"
 test -f "$trial"
@@ -124,4 +125,4 @@ if [[ -f "$enabled" ]]; then
     bash tools/mirs-command.sh reload-motion
 fi
 
-python3 "$trial" --drive "${trial_args[@]}"
+python3 "$trial" --drive "${trial_args[@]}" "$@"
