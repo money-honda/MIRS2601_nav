@@ -100,6 +100,8 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             return 0., track.image_error(self.config)
 
         def finish(self, state, message):
+            if getattr(self, 'lidar_range', None) is not None:
+                print(f'LiDAR距離 {self.lidar_range:.2f}m / 停止距離 {self.settings.stop_distance_m:.2f}m (中心間)', flush=True)
             self.attention.stop(message)
             super().finish(state, message)
 
