@@ -20,7 +20,7 @@ PERSON_HOLD = 3.
 def chime():
     """Short sound on the Pi 4 speaker (LAN sink, SETUP.README.md) when a person is recognized. Never blocks."""
     try:
-        subprocess.Popen(['paplay', '-d', 'mirs_pi4', '/usr/share/sounds/freedesktop/stereo/message.oga'],
+        subprocess.Popen(['paplay', '-d', 'mirs_pi4', '/usr/share/sounds/freedesktop/stereo/complete.oga'],
                          stdin=subprocess.DEVNULL)
     except OSError as exc:
         print(f'認識音を鳴らせません: {exc}', flush=True)
