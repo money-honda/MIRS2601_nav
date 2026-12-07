@@ -200,6 +200,8 @@ def main():
     cli.add_argument('--stress-ca', type=Path, help='自己署名のサーバー証明書(cert.pem)')
     cli.add_argument('--skip-stress', action='store_true',
                      help='ストレス評価を使わず、顔向き確認だけで接近する(複数人から最大の顔を選ぶ処理は使う)')
+    cli.add_argument('--stop-clearance', type=float, default=1.10,
+                     help='接近を止める、ロボット外縁から対象までの距離[m](0.5～5)。既存の設定がこれより大きければそちらを使う')
     cli.add_argument('--require-arrival', action='store_true')
     args = cli.parse_args()
     if args.stress_url:
@@ -210,6 +212,8 @@ def main():
             cli.error(str(exc))
     if not (1 <= args.stress_seconds <= 600 and 0 <= args.stress_threshold <= 100):
         cli.error('--stress-seconds は1～600、--stress-threshold は0～100を指定してください')
+    if not 0.5 <= args.stop_clearance <= 5:
+        cli.error('--stop-clearance は0.5～5(m)を指定してください')
     if args.require_arrival and (not args.drive or args.search_only):
         cli.error('--require-arrival には接近走行を指定してください')
     if not 1024 <= args.camera_port <= 65535:
