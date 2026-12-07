@@ -1,6 +1,7 @@
 """Use the existing LiDAR controller and stop guard after attention qualifies."""
 import json
 import math
+import subprocess
 from queue import Empty, Full, Queue
 import sys
 import threading
@@ -16,6 +17,15 @@ VERDICT_AGE = 10.
 PERSON_HOLD = 3.
 
 
+def chime():
+    """Short sound on the Pi 4 speaker (LAN sink, SETUP.README.md) when a person is recognized. Never blocks."""
+    try:
+        subprocess.Popen(['paplay', '-d', 'mirs_pi4', '/usr/share/sounds/freedesktop/stereo/message.oga'],
+                         stdin=subprocess.DEVNULL)
+    except OSError as exc:
+        print(f'認識音を鳴らせません: {exc}', flush=True)
+
+
 def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
     class Controller(legacy.GazeApproach):
         def __init__(self, config, settings, packets, overflow):
@@ -29,6 +39,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             self.last_line = ''
             self.verdict = None
             self.person_seen = -math.inf
+            self.recognized_at = -math.inf
             super().__init__(config, settings, enable_motion=True, obstacle_stop=True)
             if stress_type is not None:
                 self.create_subscription(stress_type, '/stress/result', self.on_stress, 10)
@@ -192,6 +203,10 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                 except Empty:
                     break
                 self.look.feed(seen)
+                if isinstance(seen, Observation) or reason == '顔がこちらを向くのを待っています':
+                    if now - self.recognized_at > PERSON_HOLD:  # a confirmed person is in view
+                        chime()
+                    self.recognized_at = now
                 if isinstance(seen, Observation):
                     self.person_seen = seen.stamp
                 if search_only and isinstance(seen, Observation) and -.1 <= now - seen.stamp <= MAX_AGE:
