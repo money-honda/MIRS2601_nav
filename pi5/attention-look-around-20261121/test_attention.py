@@ -532,6 +532,47 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(gate.ready(now) or gate.seconds >= HOLD_SECONDS)
 
 
+class MapEvidenceTests(unittest.TestCase):
+    def node_and_calls(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mirs260x_migration' / 'tools'))
+        calls = []
+        def fresh_live():  # the real code builds a new LiveScan for every scan
+            return NS(allows=lambda linear, angular, known_free=None, post_gap_free=None:
+                      calls.append((known_free, post_gap_free)) or (True, 'clear'))
+
+        class Legacy(SimulatedLegacy):
+            buffer = NS(lookup_transform=lambda *_a: NS(transform=NS(
+                translation=NS(x=0., y=0., z=0.), rotation=NS(x=0., y=0., z=0., w=1.))))
+
+            def verified_scan(self, scan):
+                return fresh_live(), 'laser'
+        base = NS(rclpy=NS(time=NS(Time=NS(from_msg=lambda stamp: stamp))), TransformException=RuntimeError)
+        factory = controller_class(NS(GazeApproach=Legacy, base=base), NS(Request=NS, Response=NS))
+        return factory(NS(image_width=1280, image_height=720), None, Queue(), Event()), calls
+
+    def test_fresh_map_is_passed_to_allows_and_stale_one_is_not(self):
+        import time
+        node, calls = self.node_and_calls()
+        scan = NS(header=NS(stamp=None))
+        node.verified_scan(scan)[0].allows(.1, 0.)
+        self.assertEqual(calls[-1], (None, None))          # no map yet: as strict as before
+        info = NS(resolution=.05, width=80, height=80, origin=NS(orientation=NS(z=0., w=1.), position=NS(x=-2., y=-2.)))
+        node.free_map = (info, numpy.zeros((80, 80), int), time.monotonic())
+        node.verified_scan(scan)[0].allows(.1, 0.)
+        known_free, post_gap_free = calls[-1]
+        self.assertTrue(known_free(.30, -.246) and post_gap_free())   # an all-free map vouches for the shadow
+        info_busy = numpy.zeros((80, 80), int)
+        info_busy[40, 46] = 100                             # an occupied cell next to the sample
+        node.free_map = (info, info_busy, time.monotonic())
+        node.verified_scan(scan)[0].allows(.1, 0.)
+        self.assertFalse(calls[-1][0](.30, -.246))
+        node.free_map = (info, numpy.zeros((80, 80), int), time.monotonic() - 6)
+        node.verified_scan(scan)[0].allows(.1, 0.)
+        self.assertEqual(calls[-1], (None, None))          # a stale map is ignored
+
+
 class WaitTests(unittest.TestCase):
     def test_transient_obstacle_wait_is_tolerated_then_aborts(self):
         factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))

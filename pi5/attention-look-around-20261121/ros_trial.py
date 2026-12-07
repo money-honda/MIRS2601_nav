@@ -140,6 +140,41 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             self.attention.stop(message)
             super().finish(state, message)
 
+        def subscribe_map(self):
+            """Keep the latest /map_dynamic, as the independent guard does (real runs only)."""
+            from nav_msgs.msg import OccupancyGrid
+            from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+            import numpy
+            self.free_map = None
+
+            def on_map(message):
+                if len(message.data) == message.info.width * message.info.height:
+                    values = numpy.asarray(message.data).reshape(message.info.height, message.info.width)
+                    self.free_map = (message.info, values, time.monotonic())
+            self.create_subscription(OccupancyGrid, '/map_dynamic', on_map, QoSProfile(
+                depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL, reliability=ReliabilityPolicy.RELIABLE))
+
+        def verified_scan(self, scan):
+            live, laser = super().verified_scan(scan)
+            current = getattr(self, 'free_map', None)
+            if current is None or time.monotonic() - current[2] > 5:
+                return live, laser
+            # Same map evidence as the output guard: a frame-post shadow in the travel corridor is accepted only
+            # where the fresh map shows the whole area free. Without it allows() is as strict as before.
+            from live_scan_safety import guard_map_free, swept_protection_known_free
+            from scan_projection import planar_pose
+            try:
+                pose = planar_pose(self.buffer.lookup_transform(
+                    'map', 'base_link', legacy.base.rclpy.time.Time.from_msg(scan.header.stamp)).transform)
+            except legacy.base.TransformException:
+                return live, laser
+            info, values, _ = current
+            allows = live.allows
+            live.allows = lambda linear, angular, known_free=None, post_gap_free=None: allows(
+                linear, angular, known_free=lambda x, y: guard_map_free(info, values, pose, x, y),
+                post_gap_free=lambda: swept_protection_known_free(info, values, pose, linear))
+            return live, laser
+
         def search_space(self, angular):
             now = self.clock()
             for scan, received in reversed(self.scans):
@@ -413,6 +448,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
     try:
         controller = controller_class(legacy, trigger, search_only=search_only, stress_type=stress_type)
         node = controller(config, settings, packets, overflow)
+        node.subscribe_map()
         worker.start()
         rearm = None
         while base.rclpy.ok():
