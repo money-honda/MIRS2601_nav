@@ -19,7 +19,7 @@ from urllib.request import ProxyHandler, build_opener
 HTTP = build_opener(ProxyHandler({}))
 WINDOW_SEC = 1.8  # verdict this long after the first frame was captured (team target: within 2s)
 INTERVAL = .1     # about 10 fps, as the server expects
-TIMEOUT = 2.0  # give up on a stalled upload before it costs the window
+TIMEOUT = 1.0  # give up on a stalled upload before it costs the window (a 1 s outlier was seen; 2 s verdict target)
 
 
 class StressWindow:
@@ -125,7 +125,7 @@ def main():
     ca_file = get('ca_file', '')
     port = get('camera_port', 8786)
     window = StressWindow(get('window_sec', WINDOW_SEC), get('threshold', 66.0), get('min_samples', 3))
-    parallel = get('parallel', 3)
+    parallel = get('parallel', 5)  # one slow upload must not starve the 1.8 s window
     publisher = node.create_publisher(String, '/stress/result', 10)
     stop = threading.Event()
     pace, lock = threading.Lock(), threading.Lock()
