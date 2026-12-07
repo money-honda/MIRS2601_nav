@@ -301,7 +301,7 @@ def load_record_answers(path=SETTINGS):
     return data['record_answers']
 
 
-def run_robot_flow(state, stopping):
+def run_robot_flow(state, stopping, fake_approach=False):
     root = Path.home() / 'mirs260x_migration'
     trial = Path(__file__).resolve().parents[1] / 'attention-look-around-20261121/run.py'  # this repository's copy
     commands = {
@@ -311,7 +311,8 @@ def run_robot_flow(state, stopping):
                      'source /opt/ros/jazzy/setup.bash && source install/setup.bash && '
                      'export ROS_DOMAIN_ID=90 RMW_IMPLEMENTATION=rmw_fastrtps_cpp '
                      'FASTRTPS_DEFAULT_PROFILES_FILE="$PWD/tools/lidar-tailscale/fastdds.xml" && '
-                     'exec python3 "$1" --drive --require-arrival', 'approach', str(trial)],
+                     'exec python3 "$1" --drive --require-arrival "${@:2}"', 'approach', str(trial)]
+                    + (['--fake-approach'] if fake_approach else []),
     }
     while not stopping.wait(.2):
         with state.lock:
@@ -378,9 +379,13 @@ def main():
     parser.add_argument('--data-dir', type=Path, default=ROOT / 'data')
     parser.add_argument('--enable-stress', action='store_true')
     parser.add_argument('--enable-approach', action='store_true')
+    parser.add_argument('--fake-approach', action='store_true',
+                        help='接近は走行せずに到着したものとして扱い、アンケートへ進む(--enable-approach と併用)')
     args = parser.parse_args()
     if args.enable_approach and not args.enable_stress:
         parser.error('--enable-approach には --enable-stress が必要です')
+    if args.fake_approach and not args.enable_approach:
+        parser.error('--fake-approach には --enable-approach が必要です')
     try:
         record_answers = load_record_answers()
     except (OSError, ValueError) as error:
@@ -418,7 +423,7 @@ def main():
                                     args.enable_stress, record_answers=record_answers,
                                     approach_enabled=args.enable_approach)
         stopping = threading.Event()
-        worker = threading.Thread(target=run_robot_flow, args=(server.state, stopping))
+        worker = threading.Thread(target=run_robot_flow, args=(server.state, stopping, args.fake_approach))
         if args.enable_approach:
             worker.start()
         print(f'http://127.0.0.1:{server.server_port}/ ({args.mode}, record_answers={record_answers})', flush=True)

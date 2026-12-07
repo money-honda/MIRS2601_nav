@@ -59,7 +59,7 @@ def chime(times=1, low=False):
         print(f'認識音を鳴らせません: {exc}', flush=True)
 
 
-def controller_class(legacy, trigger, *, search_only=False, stress_type=None, require_high=True):
+def controller_class(legacy, trigger, *, search_only=False, stress_type=None, require_high=True, fake_approach=False):
     class Controller(legacy.GazeApproach):
         def __init__(self, config, settings, packets):
             self.attention = Attention()
@@ -503,6 +503,10 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                 self.attention.reason = (f'{HOLD_SECONDS:g}秒確認済み・ストレス評価がしきい値以上になるのを待っています'
                                          if require_high else f'{HOLD_SECONDS:g}秒確認済み・この人のストレス評価を待っています')
                 return
+            if fake_approach:  # skip LiDAR ranging and driving; everything around it runs as usual
+                if self.attention.lock(self.clock(), hold):
+                    self.finish('arrived', '接近は成功したものとして扱いました(走行なし)')
+                return
             self.last_preview = now
             current = self.attention.current
             x, y, width, height = current.scaled_box(self.config.image_width, self.config.image_height)
@@ -556,6 +560,8 @@ def drive(args, camera, angles):
         config = legacy.base.Configuration.load(CODE/'tools/camera_approach/config.json')
         if args.search_only:
             print('実機試験: 人物探索の旋回', flush=True)
+        elif getattr(args, 'fake_approach', False):
+            print('実機試験: 接近走行は行わず、条件成立で到着したものとして扱います', flush=True)
         else:
             print(f'走行を許可した試験・外縁からの停止判定 {center_distance - shape.robot_radius_m:.2f}m', flush=True)
         stress_type = None
@@ -568,6 +574,7 @@ def drive(args, camera, angles):
         with camera(args) as child, stress_node(args):
             outcome = run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,
                      search_only=args.search_only, stress_type=stress_type, require_high=require_high,
+                     fake_approach=getattr(args, 'fake_approach', False),
                      repeat=not (args.search_only or args.require_arrival))
         if args.require_arrival:
             if outcome not in ('arrived', 'at_standoff'):
@@ -576,7 +583,7 @@ def drive(args, camera, angles):
 
 
 def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False,
-             stress_type=None, require_high=True, repeat=False):
+             stress_type=None, require_high=True, repeat=False, fake_approach=False):
     packets = Queue(maxsize=32)
     stop = threading.Event()
 
@@ -612,7 +619,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
     worker = threading.Thread(target=poll_camera, daemon=True)
     try:
         controller = controller_class(legacy, trigger, search_only=search_only, stress_type=stress_type,
-                                      require_high=require_high)
+                                      require_high=require_high, fake_approach=fake_approach)
         node = controller(config, settings, packets)
         node.subscribe_map()
         worker.start()

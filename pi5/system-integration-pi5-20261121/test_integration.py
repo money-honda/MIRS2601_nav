@@ -2,10 +2,11 @@
 import json
 from pathlib import Path
 import tempfile
+import threading
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
-from server import InvalidEvent, SessionStore, load_record_answers
+from server import InvalidEvent, SessionStore, load_record_answers, run_robot_flow
 import stress_relay as relay
 
 
@@ -62,10 +63,31 @@ class FlowTests(unittest.TestCase):
             self.event('survey', answers=[0] + answers[1:])
         self.event('survey', answers=answers)
         self.event('survey', answers=answers)
-        self.event('game-choice', play=True)
+        self.event('game-choice', play=True, game='Reversi')
         self.event('game-end')
         self.assertNotIn('survey', self.saved())
         self.assertEqual([e['event'] for e in self.saved()['events']].count('survey_completed'), 1)
+
+    def test_fake_approach_arrival_opens_survey(self):
+        self.state = SessionStore(self.root, 'bench', True, True, approach_enabled=True)
+        self.session_id = self.state.apply('start', {})['id']
+        self.event('consent', allow=True)
+        self.event('stress-result', status='completed', index=70, samples=8)
+        self.assertEqual(self.state.view()['phase'], 'approach')
+        child = MagicMock(returncode=0, pid=1)
+        child.poll.return_value = 0
+        child.__enter__.return_value = child
+        stopping = threading.Event()
+
+        def popen(command, **_):
+            stopping.set()  # one pass is enough
+            self.command = command
+            return child
+        with patch('server.subprocess.Popen', side_effect=popen), patch.object(stopping, 'is_set', return_value=False):
+            run_robot_flow(self.state, stopping, fake_approach=True)
+        self.assertEqual(self.command[-1], '--fake-approach')
+        self.assertEqual(self.state.view()['phase'], 'survey')
+        self.assertEqual(self.saved()['approach'], 'arrived')
 
     def test_enabled_saves_all_answers_and_rejects_changed_duplicate(self):
         self.start(record_answers=True)

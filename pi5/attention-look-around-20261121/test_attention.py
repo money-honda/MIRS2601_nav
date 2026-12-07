@@ -1,5 +1,6 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import math
 import unittest
 from queue import Queue
 from threading import Event, Thread
@@ -334,6 +335,22 @@ class DecisionTests(unittest.TestCase):
         node.control()
         self.assertTrue(node.resume_search)
         self.assertFalse(node.armed)
+
+
+    def test_fake_approach_arrives_without_ranging_or_driving(self):
+        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS), fake_approach=True)
+        packets = Queue()
+        node = factory(NS(image_width=1280, image_height=720), None, packets)
+        with patch('ros_trial.chime') as chime:
+            for i in range(21):
+                now = 100. + i * .25
+                packets.put(observation(metadata(now), now))
+                node.now = now
+                node.control()
+        self.assertEqual(node.state, 'arrived')
+        self.assertTrue(node.attention.ended)
+        self.assertNotIn('forward', node.moves)
+        chime.assert_any_call(2)
 
 
 class SearchLegacy(SimulatedLegacy):
@@ -851,6 +868,85 @@ class FieldStopTests(unittest.TestCase):
         node.control()
         self.assertEqual(updates, [(100., 0., 0.)])
         self.assertTrue(node.armed)
+
+
+class ProductionTests(unittest.TestCase):
+    def test_full_flow_starts_server_and_relay_and_stops_them(self):
+        import run
+        started = []
+
+        def popen(command, **_):
+            child = NS(pid=len(started) + 1, wait=lambda timeout=None: 0, command=command)
+            relay = len(started) == 1
+            child.poll = lambda: 0 if relay and len(started) >= 3 else None  # relay exits after the browser opened
+            started.append(child)
+            return child
+        ports = iter([False, False, True])  # 8794 free, Jetson forward missing, then server up
+        with patch('run.subprocess.run') as make, patch('run.subprocess.Popen', side_effect=popen),                 patch('run.reachable', side_effect=lambda port: next(ports, True)),                 patch('run.os.killpg', create=True) as kill, patch('run.time.sleep'),                 patch('run.wait_pose', return_value={'x': 0., 'y': 0., 'a': 0.}), patch('run.session_state', return_value={}),                 patch('run.shutil.which', return_value='chromium'), patch.dict('run.os.environ', {'DISPLAY': ':0', 'STRESS_TOKEN': 'x' * 24}):
+            with self.assertRaises(RuntimeError):
+                run.production(NS(root=run.Path('/r'), fake_approach=True))
+        self.assertEqual(make.call_args[0][0][-1], 'up')
+        self.assertEqual(started[0].command[-2:], ['--enable-approach', '--fake-approach'])
+        self.assertEqual(started[1].command[-1], 'stress_relay.py')
+        self.assertEqual(kill.call_args[0][0], 1)  # the still-running server is stopped
+
+
+class FakeNav:
+    """The navigation gateway: preview/start/heartbeat, finishing a run on the next status poll."""
+    def __init__(self, pose, turn_gain=1.):
+        self.pose, self.turn_gain, self.runs, self.pending = dict(pose), turn_gain, [], None
+
+    def __call__(self, op, body=None):
+        if op == 'status':
+            if self.pending:
+                body, self.pending = self.pending, None
+                if 'rotation_deg' in body:
+                    self.pose['a'] += math.radians(body['rotation_deg']) * self.turn_gain
+                    return dict(active=False, state='rotation_complete', pose=dict(self.pose))
+                self.pose.update(x=body['x'], y=body['y'])
+                return dict(active=False, state='arrived', pose=dict(self.pose))
+            return dict(active=False, state='idle', pose=dict(self.pose))
+        if op == 'preview':
+            self.plan = body
+            return dict(ok=True, plan_id='p')
+        if op == 'start':
+            self.runs.append(self.plan)
+            self.pending = self.plan
+            return dict(ok=True, run_id='r', lease='l')
+        raise AssertionError(op)
+
+
+class HomeTests(unittest.TestCase):
+    def go(self, nav, home):
+        import home as module
+        with patch.object(module, 'call', nav), patch.object(module.time, 'sleep'):
+            module.go_home(home)
+
+    def test_drives_back_then_turns_to_start_heading(self):
+        nav = FakeNav({'x': 1., 'y': 2., 'a': math.radians(170)}, turn_gain=.8)  # turns fall short
+        self.go(nav, {'x': 0., 'y': 0., 'a': math.radians(-170)})
+        self.assertEqual(nav.runs[0], {'x': 0., 'y': 0.})
+        self.assertGreater(nav.runs[1]['rotation_deg'], 0)  # 170 -> -170 is +20 deg (left), not -340
+        self.assertLessEqual(abs(math.remainder(nav.pose['a'] - math.radians(-170), math.tau)), math.radians(10))
+
+    def test_already_home_does_nothing(self):
+        nav = FakeNav({'x': .1, 'y': 0., 'a': .05})
+        self.go(nav, {'x': 0., 'y': 0., 'a': 0.})
+        self.assertEqual(nav.runs, [])
+
+    def test_failed_run_is_reported(self):
+        import home as module
+        nav = FakeNav({'x': 3., 'y': 0., 'a': 0.})
+        nav.pending = None
+        original = nav.__call__
+        def failing(op, body=None):
+            reply = original(op, body)
+            if op == 'status' and reply['state'] == 'arrived':
+                reply.update(state='error', message='blocked')
+            return reply
+        with patch.object(module, 'call', failing), patch.object(module.time, 'sleep'):
+            with self.assertRaises(RuntimeError):
+                module.go_home({'x': 0., 'y': 0., 'a': 0.})
 
 
 if __name__ == '__main__':

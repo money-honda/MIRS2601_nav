@@ -1,7 +1,12 @@
-"""Independent camera and approach trial. Starts in observation-only mode."""
+"""MIRS2601 entry point. With no mode it runs the full flow (stress -> search/approach -> survey -> games,
+then back to the start pose); --drive/--demo/--observe run the camera and approach trial on its own."""
 import argparse
+from getpass import getpass
+import secrets
+import shutil
 from contextlib import contextmanager
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -11,6 +16,7 @@ import sys
 import time
 from urllib.request import ProxyHandler, build_opener
 
+from home import go_home, wait_pose
 from attention import Attention, HOLD_SECONDS, LookAround, observation
 from stress_node import StressServer, check_url
 
@@ -222,11 +228,91 @@ def demo(search_only=False):
     print(f'模擬: 停止 — {gate.reason}')
 
 
+INTEGRATION = Path(__file__).resolve().parent.parent / 'system-integration-pi5-20261121'
+SERVER_URL = 'http://127.0.0.1:8794/'
+
+
+def reachable(port):
+    with socket.socket() as probe:
+        probe.settimeout(.5)
+        return probe.connect_ex(('127.0.0.1', port)) == 0
+
+
+def session_state():
+    try:
+        with HTTP.open(SERVER_URL + 'api/status', timeout=1) as response:
+            return json.loads(response.read(65536))
+    except (OSError, ValueError):
+        return {}
+
+
+def production(args):
+    """Start the drive stack, the integration server and the stress relay, then open the screen."""
+    if not (INTEGRATION / 'server.py').is_file():
+        raise RuntimeError(f'統合サーバーがありません: {INTEGRATION}')
+    if reachable(8794):
+        raise RuntimeError('8794番ポートが使用中です。先に起動した統合サーバーを終了してください')
+    subprocess.run(['make', '-C', str(args.root), 'up'], check=True, stdin=subprocess.DEVNULL)
+    home = wait_pose()
+    print(f"初期位置を記録しました: x={home['x']:.2f} y={home['y']:.2f} 向き{math.degrees(home['a']):.0f}°", flush=True)
+    stress_token = os.environ.get('STRESS_TOKEN') or getpass('STRESS_TOKEN(Jetson側と同じ値): ')
+    if len(stress_token) < 24:
+        raise ValueError('STRESS_TOKENは24文字以上が必要です')
+    if not reachable(8800):
+        print('注意: Jetsonへの転送(127.0.0.1:8800)がつながっていません。ストレス推定は失敗扱いになり、'
+              '接近せずにアンケートへ進みます。', flush=True)
+    # The server and the relay only talk to each other, so a fresh token per run is enough.
+    env = dict(os.environ, MIRS_WORKER_TOKEN=secrets.token_urlsafe(32), STRESS_TOKEN=stress_token)
+    server_command = [sys.executable, 'server.py', '--mode', 'bench', '--enable-stress', '--enable-approach']
+    if args.fake_approach:
+        server_command.append('--fake-approach')
+    children = []
+    try:
+        for command in (server_command, [sys.executable, 'stress_relay.py']):
+            children.append(subprocess.Popen(command, cwd=INTEGRATION, env=env, stdin=subprocess.DEVNULL,
+                                             start_new_session=True))
+        server = children[0]
+        for _ in range(100):
+            if server.poll() is not None:
+                raise RuntimeError('統合サーバーが起動できませんでした')
+            if reachable(8794):
+                break
+            time.sleep(.1)
+        browser = shutil.which('chromium') or shutil.which('chromium-browser') or (
+            '/snap/bin/chromium' if os.access('/snap/bin/chromium', os.X_OK) else None)
+        if browser and (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
+            subprocess.Popen([browser, '--new-tab', SERVER_URL], stdin=subprocess.DEVNULL, start_new_session=True)
+        print(f'本番の流れを開始しました。画面: {SERVER_URL}  終了は Ctrl+C', flush=True)
+        returned = None
+        while all(child.poll() is None for child in children):
+            time.sleep(.5)
+            session = session_state()
+            if session.get('phase') == 'finished' and session.get('id') not in (None, returned):
+                returned = session['id']  # once per session, whether it worked or not
+                print('セッションが終了しました。初期位置・向きへ戻ります。', flush=True)
+                try:
+                    go_home(home)
+                    print('初期位置・向きに戻りました。', flush=True)
+                except (OSError, ValueError, RuntimeError) as exc:
+                    print(f'初期位置へ戻れませんでした: {exc}', flush=True)
+        raise RuntimeError('統合サーバーまたは中継が終了しました')
+    finally:
+        for child in children:
+            if child.poll() is None:
+                os.killpg(child.pid, signal.SIGINT)
+        for child in children:
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(child.pid, signal.SIGKILL)
+
+
 def main():
     cli = argparse.ArgumentParser()
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument('--demo', action='store_true', help='機器を使わず、模擬データで試す')
     mode.add_argument('--drive', action='store_true', help='実機で人物探索の旋回と、条件成立後の接近を行う')
+    mode.add_argument('--observe', action='store_true', help='走行せず、カメラの顔向き判定(またはストレス判定)だけを確認する')
     cli.add_argument('--search-only', action='store_true', help='--demo または --drive で探索旋回だけを試す')
     cli.add_argument('--root', type=Path, default=DEFAULT_ROOT, help='既存のROS2作業フォルダー')
     cli.add_argument('--camera-port', type=int, default=8786)
@@ -241,6 +327,8 @@ def main():
     cli.add_argument('--stop-clearance', type=float, default=0.70,
                      help='接近を止める、ロボット外縁から対象までの距離[m](0.5～5)。既存の設定がこれより大きければそちらを使う')
     cli.add_argument('--require-arrival', action='store_true')
+    cli.add_argument('--fake-approach', action='store_true',
+                     help='接近条件が成立したら走行せずに到着したものとして扱う(接近以外の確認用。本番の流れか --drive で使う)')
     args = cli.parse_args()
     if not args.demo:
         apply_stress_settings(args, approach_settings())
@@ -256,6 +344,8 @@ def main():
         cli.error('--stop-clearance は0.5～5(m)を指定してください')
     if args.require_arrival and (not args.drive or args.search_only):
         cli.error('--require-arrival には接近走行を指定してください')
+    if args.fake_approach and (args.demo or args.observe or args.search_only):
+        cli.error('--fake-approach は本番の流れか --drive で使ってください(--search-only とは併用不可)')
     if not 1024 <= args.camera_port <= 65535:
         cli.error('カメラ用ポートは1024～65535を指定してください')
     if args.search_only and not (args.demo or args.drive):
@@ -263,6 +353,8 @@ def main():
     if args.demo:
         return demo(args.search_only)
     args.root = args.root.resolve()
+    if not (args.drive or args.observe):
+        return production(args)
     angles = settings(CODE)
     startup_sound()
     if args.drive:
