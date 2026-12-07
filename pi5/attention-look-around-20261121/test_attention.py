@@ -664,6 +664,20 @@ class PortTests(unittest.TestCase):
             port = busy.getsockname()[1]
             self.assertNotEqual(free_port(port), port)
 
+    def test_time_wait_from_the_last_run_does_not_move_the_port(self):
+        import socket
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from run import free_port
+        server = ThreadingHTTPServer(('127.0.0.1', 0), BaseHTTPRequestHandler)
+        port = server.server_address[1]
+        Thread(target=server.handle_request, daemon=True).start()
+        with socket.create_connection(('127.0.0.1', port)) as client:
+            client.sendall(b'GET / HTTP/1.0\r\n\r\n')
+            while client.recv(4096):                 # read to EOF: the server closed first
+                pass
+        server.server_close()                       # the server side closed first: its port is in TIME-WAIT
+        self.assertEqual(free_port(port), port)
+
 
 class FieldStopTests(unittest.TestCase):
     """Stops seen in the 2026-12-07 field logs."""

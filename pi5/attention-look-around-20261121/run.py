@@ -53,6 +53,9 @@ def free_port(start, tries=20):
     """First port from start that can be bound on localhost."""
     for port in range(start, min(start + tries, 65536)):
         with socket.socket() as probe:
+            # Same rule as the camera server (ThreadingHTTPServer reuses the address): TIME-WAIT connections
+            # left by the last run's status polling must not move the camera off its usual port.
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 probe.bind(('127.0.0.1', port))
                 return port
