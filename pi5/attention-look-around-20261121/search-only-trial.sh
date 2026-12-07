@@ -27,6 +27,17 @@ if ! lidar_ok; then
 fi
 echo 'LiDARの出力を確認しました。'
 
+# While the trial runs, keep checking. recover-view refuses to act while the robot is moving.
+stop_watchdog() { [[ -n "${watchdog-}" ]] && kill "$watchdog" 2>/dev/null || true; }
+trap stop_watchdog EXIT
+(
+    while sleep 15; do
+        lidar_ok || { echo 'LiDARの出力が止まりました。復旧を試みます。'
+                      bash tools/mirs-command.sh recover-view || echo 'いまは復旧できません(走行中など)。次の確認で再試行します。'; }
+    done
+) &
+watchdog=$!
+
 mkdir -p "$root/logs" "$root/backups"
 exec 9>"$root/logs/search-only-trial.lock"
 flock -n 9 || { echo '別の探索試験が実行中です。' >&2; exit 1; }
@@ -109,6 +120,7 @@ PY
 if [[ -f "$enabled" ]]; then
     restore() {
         local result=$?
+        stop_watchdog
         trap - EXIT
         if cmp -s -- "$settings" "$enabled"; then
             if cp -p -- "$original" "$settings.search-only-restore" &&

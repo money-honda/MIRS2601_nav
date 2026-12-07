@@ -18,6 +18,7 @@ TARGET_GRACE_SECONDS = 10.0
 
 VERDICT_AGE = 10.
 PERSON_HOLD = 3.
+RESTART_SECONDS = 10.  # pause after a finished attempt before the next search (also expires old verdicts)
 
 
 LOW_TONE = '/tmp/mirs_lost_tone.wav'
@@ -359,7 +360,8 @@ def drive(args, camera, angles):
             from std_msgs.msg import String as stress_type
         with camera(args) as child, stress_node(args):
             outcome = run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,
-                     search_only=args.search_only, stress_type=stress_type)
+                     search_only=args.search_only, stress_type=stress_type,
+                     repeat=not (args.search_only or args.require_arrival))
         if args.require_arrival:
             if outcome not in ('arrived', 'at_standoff'):
                 raise RuntimeError('対象への到着を確認できませんでした')
@@ -367,7 +369,7 @@ def drive(args, camera, angles):
 
 
 def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False,
-             stress_type=None):
+             stress_type=None, repeat=False):
     packets = Queue(maxsize=32)
     stop = threading.Event()
     overflow = threading.Event()
@@ -398,11 +400,19 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
         controller = controller_class(legacy, trigger, search_only=search_only, stress_type=stress_type)
         node = controller(config, settings, packets, overflow)
         worker.start()
+        rearm = None
         while base.rclpy.ok():
             base.rclpy.spin_once(node, timeout_sec=.05)
             if node.attention.ended and node.publisher is None and not node.resume_search:
-                print('試行を終了しました。再実行するまで待機します。', flush=True)
-                return node.state
+                if not repeat:
+                    print('試行を終了しました。再実行するまで待機します。', flush=True)
+                    return node.state
+                if rearm is None:
+                    rearm = time.monotonic() + RESTART_SECONDS
+                    print(f'試行を終了しました。{RESTART_SECONDS:g}秒後に人物探索へ戻ります。', flush=True)
+                elif time.monotonic() >= rearm:
+                    node.resume_search = True  # control() starts a fresh search and attention gate
+                    rearm = None
     except (KeyboardInterrupt, base.ExternalShutdownException):
         pass
     finally:
