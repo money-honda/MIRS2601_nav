@@ -70,6 +70,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             self.recognized_at = -math.inf
             self.waiting_since = None
             self.mismatch_since = None
+            self.locked_at = None
             self.lost_notified = False
             super().__init__(config, settings, enable_motion=True, obstacle_stop=True)
             if stress_type is not None:
@@ -286,7 +287,8 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                 self.resume_search = False
             if self.overflow.is_set():
                 self.attention.stop('カメラ判定を処理しきれないため停止')
-            elif self.motion_active and self.attention.ended:
+            elif self.armed and self.attention.ended:
+                # Locked and armed (measuring or moving): a camera dropout only pauses; the grace below decides.
                 previous_attention = self.attention
                 self.attention = Attention()
                 self.attention.locked = previous_attention.locked
@@ -307,7 +309,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                 if search_only and isinstance(seen, Observation) and -.1 <= now - seen.stamp <= MAX_AGE:
                     self.finish('search_complete', '人物を確認したため探索を終了しました')
                     break
-                if (self.motion_active and self.attention.current is None
+                if (self.armed and self.attention.current is None
                         and isinstance(seen, Observation) and seen.identity == self.attention.locked
                         and -.1 <= now - seen.stamp <= MAX_AGE
                         and seen.stamp > self.attention.high_water.stamp):
@@ -334,11 +336,12 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                     track.hint = self.camera_bearing(current, math.hypot(track.x, track.y))
             if self.motion_active and getattr(self, "output", None) == (0., 0.):
                 self.progress_at = time.monotonic()  # time spent stopped (obstacle/re-check) is not "no progress"
-            if self.motion_active and (self.attention.ended or self.attention.current is None):
+            if self.armed and (self.attention.ended or self.attention.current is None):
                 self.zero()
+                since = self.started if self.motion_active else self.locked_at
                 if self.overflow.is_set():
                     self.finish('error', self.attention.reason)
-                elif time.monotonic() - self.started >= TARGET_GRACE_SECONDS:
+                elif time.monotonic() - since >= TARGET_GRACE_SECONDS:
                     self.finish('timeout', '対象を追跡できなくなったため停止し、人物探索に戻ります')
                     self.resume_search = True
                 else:
@@ -403,6 +406,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             if not self.attention.lock(self.clock()):
                 self.finish('error', '開始直前に顔向きの判定が古くなりました')
             else:
+                self.locked_at = time.monotonic()
                 self.message = f'{HOLD_SECONDS:g}秒確認済み・LiDARで同じ方向の反射を確認中'
 
     return Controller

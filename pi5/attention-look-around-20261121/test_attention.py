@@ -177,6 +177,36 @@ class DecisionTests(unittest.TestCase):
         self.assertFalse(node.attention.ended)
 
 
+    def test_camera_dropout_between_lock_and_start_waits(self):
+        # Field log 2026-12-07: one stale camera reply right after the lock ended the attempt before moving.
+        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
+        packets = Queue()
+        node = factory(NS(image_width=1280, image_height=720), None, packets, Event())
+        node.allow_range = True
+        now = 100.
+        while not node.attention.locked:
+            packets.put(observation(metadata(now), now))
+            node.now = now
+            node.control()
+            now += .25
+        self.assertTrue(node.armed and not node.motion_active)
+        packets.put((None, '新しいカメラ画像を待っています'))
+        node.now += .25
+        node.control()
+        self.assertTrue(node.armed)
+        self.assertNotIn('forward', node.moves)
+        packets.put(observation(metadata(node.now + .25), node.now + .25))
+        node.now += .25
+        node.control()
+        node.control()
+        self.assertIn('forward', node.moves)
+        node.started = float('-inf')  # grace expired while still lost: stop and search again
+        packets.put((None, 'look away'))
+        node.control()
+        self.assertTrue(node.resume_search)
+        self.assertFalse(node.armed)
+
+
 class SearchLegacy(SimulatedLegacy):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
