@@ -532,6 +532,31 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(gate.ready(now) or gate.seconds >= HOLD_SECONDS)
 
 
+class WaitTests(unittest.TestCase):
+    def test_transient_obstacle_wait_is_tolerated_then_aborts(self):
+        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
+        node = factory(NS(image_width=1280, image_height=720), None, Queue(), Event())
+        node.allow_range = True
+
+        def run(first, count):
+            for i in range(count):
+                node.now = first + i * .25
+                node.packets.put(observation(metadata(node.now), node.now))
+                node.control()
+        run(100., 12)
+        self.assertTrue(node.motion_active)
+        node.state = 'waiting_obstacle'
+        run(node.now + .25, 4)    # 1 s stopped and waiting: still on
+        self.assertTrue(node.motion_active)
+        node.state = 'approaching'
+        run(node.now + .25, 2)    # cleared: the timer starts over
+        node.state = 'waiting_obstacle'
+        run(node.now + .25, 8)    # 2 s
+        self.assertTrue(node.motion_active)
+        run(node.now + .25, 6)    # beyond WAIT_SECONDS
+        self.assertFalse(node.motion_active)
+
+
 class RestartTests(unittest.TestCase):
     def test_camera_queue_is_drained_while_waiting_to_restart(self):
         factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))

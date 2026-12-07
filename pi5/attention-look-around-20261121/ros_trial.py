@@ -18,6 +18,7 @@ TARGET_GRACE_SECONDS = 10.0
 
 VERDICT_AGE = 10.
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
+WAIT_SECONDS = 3.  # stopped, waiting for a transient obstacle/unobserved frame to clear before giving up
 RESTART_SECONDS = 10.  # pause after a finished attempt before the next search (also expires old verdicts)
 
 
@@ -66,6 +67,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             self.verdict = None
             self.person_seen = -math.inf
             self.recognized_at = -math.inf
+            self.waiting_since = None
             self.lost_notified = False
             super().__init__(config, settings, enable_motion=True, obstacle_stop=True)
             if stress_type is not None:
@@ -287,7 +289,13 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                     self.observer_heartbeat_at = time.monotonic()
                 super().control()
             if self.motion_active and self.state in ('waiting_obstacle', 'waiting_distance'):
-                self.finish('error', '接近を中断しました: ' + self.message)
+                # The robot is stopped while waiting; a brief unobserved/obstacle frame may clear. Give up after a while.
+                if self.waiting_since is None:
+                    self.waiting_since = now
+                if now - self.waiting_since > WAIT_SECONDS:
+                    self.finish('error', '接近を中断しました: ' + self.message)
+            else:
+                self.waiting_since = None
             if self.attention.ended:
                 line = '停止: ' + self.attention.reason
             elif self.attention.locked:
