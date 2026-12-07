@@ -159,13 +159,13 @@ class Attention:
         self.current = seen
         self.reason = reason
 
-    def ready(self, now):
+    def ready(self, now, hold=HOLD_SECONDS):
         return (not self.ended and not self.waiting_image and self.current is not None
-                and -.1 <= now - self.current.stamp <= MAX_AGE and self.seconds >= HOLD_SECONDS)
+                and -.1 <= now - self.current.stamp <= MAX_AGE and self.seconds >= hold)
 
-    def lock(self, now):
+    def lock(self, now, hold=HOLD_SECONDS):
         self.expire(now)
-        if not self.ready(now):
+        if not self.ready(now, hold):
             return False
         self.locked = self.current.identity
         return True

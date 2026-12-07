@@ -103,6 +103,15 @@ class StressTargetTests(unittest.TestCase):
         node.on_stress(self.verdict('B', True))
         self.assertFalse(node.stress_passed(101.))           # A is counted, B was measured
 
+    def test_verdict_starts_the_approach_before_the_gaze_total(self):
+        relaxed, strict = self.node(False), self.node(True)
+        for node in (relaxed, strict):
+            node.allow_range = True
+            node.on_stress(self.verdict('A', False))
+            node.advance(100.2)                             # gaze total is still 0 s
+        self.assertEqual(relaxed.attention.locked, ('camera', 'A'))
+        self.assertIsNone(strict.attention.locked)           # low stress with require_high: keep waiting
+
     def test_measured_face_is_preferred_among_several_people(self):
         node = self.node(False)
         node.attention.current = None

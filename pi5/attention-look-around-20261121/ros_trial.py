@@ -493,9 +493,12 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                     if not result.success:
                         self.finish('error', result.message)
                 return
-            if not self.attention.ready(now) or now - self.last_preview < .25:
+            measured = self.stress_passed(now)
+            # A stress verdict for this face (its window already took ~2 s of this face) starts the approach at once.
+            hold = 0. if stress_type is not None and measured else HOLD_SECONDS
+            if not self.attention.ready(now, hold) or now - self.last_preview < .25:
                 return
-            if not self.stress_passed(now):
+            if not measured:
                 self.attention.reason = (f'{HOLD_SECONDS:g}秒確認済み・ストレス評価がしきい値以上になるのを待っています'
                                          if require_high else f'{HOLD_SECONDS:g}秒確認済み・この人のストレス評価を待っています')
                 return
@@ -510,7 +513,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             if not result.success:
                 self.attention.reason = f'{HOLD_SECONDS:g}秒確認済み・距離確認待ち: ' + result.message
                 return
-            if not self.attention.lock(self.clock()):
+            if not self.attention.lock(self.clock(), hold):
                 self.finish('error', '開始直前に顔向きの判定が古くなりました')
             else:
                 self.locked_at = time.monotonic()
