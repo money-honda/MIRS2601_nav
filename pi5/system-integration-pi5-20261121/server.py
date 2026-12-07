@@ -313,7 +313,7 @@ def load_record_answers(path=SETTINGS):
     return data['record_answers']
 
 
-def run_robot_flow(state, stopping):
+def run_robot_flow(state, stopping, approach_runner=None):
     root = Path.home() / 'mirs260x_migration'
     trial = Path.home() / 'attention-look-around-20261121/run.py'
     commands = {
@@ -325,6 +325,8 @@ def run_robot_flow(state, stopping):
                      'FASTRTPS_DEFAULT_PROFILES_FILE="$PWD/tools/lidar-tailscale/fastdds.xml" && '
                      'exec python3 "$1" --drive --require-arrival', 'approach', str(trial)],
     }
+    if approach_runner is not None:
+        commands['approach'] = [str(approach_runner)]
     while not stopping.wait(.2):
         with state.lock:
             state.expire()
@@ -339,7 +341,8 @@ def run_robot_flow(state, stopping):
                 current = state.view()
                 if stopping.is_set() or (current['id'], current['phase']) != (identifier, phase):
                     continue
-                process = subprocess.Popen(commands[phase], cwd=root, stdin=subprocess.DEVNULL,
+                cwd = approach_runner.parent if phase == 'approach' and approach_runner else root
+                process = subprocess.Popen(commands[phase], cwd=cwd, stdin=subprocess.DEVNULL,
                                            start_new_session=True)
             with process as child:
                 try:
@@ -390,9 +393,18 @@ def main():
     parser.add_argument('--data-dir', type=Path, default=ROOT / 'data')
     parser.add_argument('--enable-stress', action='store_true')
     parser.add_argument('--enable-approach', action='store_true')
+    parser.add_argument('--approach-runner', type=Path, metavar='PATH',
+                        help='到着・停止を確認できたときだけ終了コード0を返す実行ファイル')
     args = parser.parse_args()
     if args.enable_approach and args.mode != 'bench':
         parser.error('--enable-approach には --mode bench が必要です')
+    runner = args.approach_runner
+    if runner is not None:
+        if not args.enable_approach:
+            parser.error('--approach-runner には --enable-approach が必要です')
+        runner = runner.expanduser().resolve()
+        if not runner.is_file() or not os.access(runner, os.X_OK):
+            parser.error('--approach-runner に実行可能なファイルを指定してください')
     try:
         record_answers = load_record_answers()
     except (OSError, ValueError) as error:
@@ -419,7 +431,8 @@ def main():
             existing and existing.get('mode') == args.mode
             and existing.get('stress_enabled') is args.enable_stress
             and existing.get('record_answers') is record_answers
-            and existing.get('approach_enabled') is args.enable_approach
+            and not args.enable_approach
+            and existing.get('approach_enabled') is False
             and not args.enable_stress and args.data_dir == ROOT / 'data'
         ):
             print(f'統合試験版は起動済みです。ブラウザーで http://127.0.0.1:{args.port}/ を開いてください。')
@@ -431,7 +444,7 @@ def main():
                                     args.enable_stress, record_answers=record_answers,
                                     approach_enabled=args.enable_approach)
         stopping = threading.Event()
-        worker = threading.Thread(target=run_robot_flow, args=(server.state, stopping))
+        worker = threading.Thread(target=run_robot_flow, args=(server.state, stopping, runner))
         if args.enable_approach:
             worker.start()
         print(f'http://127.0.0.1:{server.server_port}/ ({args.mode}, record_answers={record_answers})', flush=True)

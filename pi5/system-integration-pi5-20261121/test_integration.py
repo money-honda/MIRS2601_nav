@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from server import InvalidEvent, SessionStore, load_record_answers
+from server import InvalidEvent, SessionStore, load_record_answers, run_robot_flow
 import stress_relay as relay
 
 
@@ -36,6 +36,27 @@ class FlowTests(unittest.TestCase):
         with self.assertRaises(InvalidEvent):
             self.event('survey', answers=[1] * 20)
         self.assertEqual(self.event('cancel')['phase'], 'approach_stopping')
+
+    def test_external_approach_runner_gates_survey_and_game(self):
+        runner = self.root / 'approach-runner.sh'
+        for returncode, expected_phase in ((0, 'survey'), (1, 'finished')):
+            with self.subTest(returncode=returncode):
+                self.state = SessionStore(self.root, 'bench', True, False, approach_enabled=True)
+                self.session_id = self.state.apply('start', {})['id']
+                stopping = Mock()
+                stopping.wait.side_effect = [False, False, True]
+                stopping.is_set.return_value = False
+                with patch('server.subprocess.Popen') as launch:
+                    child = launch.return_value.__enter__.return_value
+                    child.poll.return_value = returncode
+                    child.returncode = returncode
+                    run_robot_flow(self.state, stopping, runner)
+                self.assertEqual(launch.call_args.args[0], [str(runner)])
+                self.assertEqual(launch.call_args.kwargs['cwd'], runner.parent)
+                self.assertEqual(self.state.view()['phase'], expected_phase)
+                if returncode == 0:
+                    self.assertEqual(self.event('survey', answers=[1] * 20)['phase'], 'offer')
+                    self.assertEqual(self.event('game-choice', play=True, game='Morio')['phase'], 'game')
 
     def test_completed_stress_waits_for_approach_before_accepting_answers(self):
         self.state.approach_enabled = True
