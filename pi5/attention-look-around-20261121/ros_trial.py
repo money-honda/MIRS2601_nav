@@ -17,7 +17,7 @@ TARGET_GRACE_SECONDS = 10.0
 
 
 VERDICT_AGE = 10.
-PERSON_HOLD = 3.
+PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
 RESTART_SECONDS = 10.  # pause after a finished attempt before the next search (also expires old verdicts)
 
 
@@ -356,7 +356,7 @@ def drive(args, camera, angles):
         else:
             print(f'走行を許可した試験・外縁からの停止判定 {center_distance - shape.robot_radius_m:.2f}m', flush=True)
         stress_type = None
-        if args.stress_url and not args.search_only:
+        if args.stress_url and not args.search_only and not getattr(args, 'skip_stress', False):
             from std_msgs.msg import String as stress_type
         with camera(args) as child, stress_node(args):
             outcome = run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,

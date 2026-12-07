@@ -12,8 +12,8 @@ import time
 FACE_SIZE = 720        # fixed output so the estimator sees a constant image size
 FACE_SCALE = 2.2       # crop side / face size
 MAX_BYTES = 1_000_000
-LOST_SECONDS = 3.0     # release the evaluated person after this long without their face
-FULL_SEARCH_EVERY = 5  # every n-th miss also searches the whole frame
+LOST_SECONDS = 5.0     # release the evaluated person after this long without their face
+FULL_SEARCH_EVERY = 2  # every n-th miss also searches the whole frame
 SFACE_THREADS = 2      # Pi 5, face ID alone: 1=71ms, 2=44ms, 3=39ms
 
 

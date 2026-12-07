@@ -83,13 +83,13 @@ class GateTests(unittest.TestCase):
         self.assertFalse(self.gate.lock(105.6))
         self.feed(106.2)
         self.assertTrue(self.gate.lock(106.2))
-        self.gate.expire(106.8)
+        self.gate.expire(107.1)
         self.assertTrue(self.gate.ended)
 
     def test_after_lock_stale_frame_ends_trial(self):
         self.sequence()
         self.assertTrue(self.gate.lock(105.))
-        self.gate.expire(105.6)
+        self.gate.expire(105.9)
         self.assertTrue(self.gate.ended)
         self.sequence(start=106)
         self.assertFalse(self.gate.lock(111.))
@@ -248,7 +248,7 @@ class SearchTests(unittest.TestCase):
         for now in (101., 101.35, 101.75):
             look.feed(blank(now)[0])
         self.assertTrue(look.ready(101.75))
-        self.assertFalse(look.ready(102.30))
+        self.assertFalse(look.ready(102.60))
         look.feed(observation(dict(metadata(101.8), people=None), 101.8)[0])
         self.assertFalse(look.ready(101.8))
 
@@ -297,7 +297,7 @@ class SearchTests(unittest.TestCase):
                         scan.side_effect = ValueError('rotation obstructed')
                         self.step(node, 101.25, blank(101.25))
                     elif failure == 'camera':
-                        self.step(node, 101.75, None)
+                        self.step(node, 102.05, None)
                     else:
                         node.guard['obstacle_stop_enabled'] = False
                         self.step(node, 101.25, blank(101.25))
@@ -481,11 +481,11 @@ class StressTests(unittest.TestCase):
             calls.clear()
             node.face, node.full = [], [person('P02', 2)]
             self.assertEqual([node.detect(None) for _ in range(5)], [[]] * 5)  # never switches person
-            self.assertEqual(calls, ['face P01 9'] * 5 + ['full'])
+            self.assertEqual(calls, ['face P01 9', 'face P01 9', 'full', 'face P01 9', 'face P01 9', 'full', 'face P01 9'])
         calls.clear()
-        with patch('camera_entry.time.monotonic', return_value=14.):
+        with patch('camera_entry.time.monotonic', return_value=16.):
             self.assertEqual(node.detect(None), node.full)
-        self.assertEqual(calls, ['face P01 9', 'release', 'full', 'select P02'])
+        self.assertEqual(calls, ['face P01 9', 'full', 'release', 'full', 'select P02'])
 
     def test_approach_waits_for_high_stress_of_same_person(self):
         class Legacy(SimulatedLegacy):

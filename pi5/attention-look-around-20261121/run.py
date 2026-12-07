@@ -83,7 +83,7 @@ def camera(args):
     env = dict(os.environ, MIRS_SFACE_BACKEND='onnxruntime', MIRS_SELECTED_FACE_TRACKING='0',
                MIRS_SFACE_PROVENANCE=str(args.root/'updates/camera-approach-resume-20261031/sface-runtime-provenance.json'))
     env.pop('MIRS_STRESS_CAPTURE', None)
-    if args.stress_url and not args.search_only:
+    if (args.stress_url or getattr(args, 'skip_stress', False)) and not args.search_only:
         env['MIRS_STRESS_CAPTURE'] = args.stress_capture  # also follows the evaluated face
     entry = Path(__file__).with_name('camera_entry.py')
     child = subprocess.Popen([str(python), str(entry), str(preview.parent), '--width', '1280', '--height', '720',
@@ -104,7 +104,7 @@ def camera(args):
 @contextmanager
 def stress_node(args):
     """Run the stress evaluation ROS 2 node alongside the camera when requested."""
-    if not args.stress_url or args.search_only:
+    if not args.stress_url or args.search_only or getattr(args, 'skip_stress', False):
         yield
         return
     params = dict(url=args.stress_url, camera_port=args.camera_port,
@@ -198,6 +198,8 @@ def main():
     cli.add_argument('--stress-capture', default='1920x1080', choices=('1920x1080', '1280x720'),
                      help='ストレス評価時のカメラ取得解像度')
     cli.add_argument('--stress-ca', type=Path, help='自己署名のサーバー証明書(cert.pem)')
+    cli.add_argument('--skip-stress', action='store_true',
+                     help='ストレス評価を使わず、顔向き確認だけで接近する(複数人から最大の顔を選ぶ処理は使う)')
     cli.add_argument('--require-arrival', action='store_true')
     args = cli.parse_args()
     if args.stress_url:

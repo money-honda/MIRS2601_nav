@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import math
 
 
-MAX_AGE = 0.5
+MAX_AGE = 0.8  # measured detection latency is 0.2-0.5 s on the Pi 5
 MAX_GAP = 0.65
 ACQUISITION_GAP = 1.5
 WAITING_IMAGE = '新しいカメラ画像を待っています'
