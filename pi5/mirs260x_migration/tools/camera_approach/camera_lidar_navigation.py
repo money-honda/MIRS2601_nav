@@ -169,7 +169,10 @@ class CameraLidarApproach(Node):
             if time.monotonic()-received>.5 or not -.1<=now-stamp<=.5:continue
             if self.one_look.last_stamp is not None and stamp<self.one_look.last_stamp:continue
             try:live,laser=self.verified_scan(scan)
-            except (TransformException,RawScanPending):continue
+            except (TransformException,RawScanPending) as e:
+                self.get_logger().warning(f'GAPLOG scan skipped stamp={stamp:.3f} {type(e).__name__}');continue
+            last=self.one_look.last_stamp
+            if last is not None and stamp-last>.3:self.get_logger().warning(f'GAPLOG update gap {stamp-last:.3f}s now-stamp={now-stamp:.3f}')
             detail=self.one_look.update(live.points,stamp,now,*self.output)
             self.live=live;self.lidar_stamp=stamp;self.lidar_range=detail['distance_m'];self.range_details=detail
             break
@@ -251,6 +254,8 @@ class CameraLidarApproach(Node):
         if self.clock()-self.lidar_stamp>.5:raise ValueError('人物の距離データが古くなりました')
         msg=Twist();msg.linear.x=linear;msg.angular.z=angular;self.publisher.publish(msg);self.output=(linear,angular)
     def tick(self):
+        t0=time.monotonic();prev=getattr(self,'_tick_t0',None);self._tick_t0=t0
+        if prev is not None and t0-prev>.2:self.get_logger().warning(f'GAPLOG tick delayed {t0-prev:.3f}s (period .05)')
         try:self.control()
         except WaitingForScan:
             self.zero();self.requested=(0.,0.)

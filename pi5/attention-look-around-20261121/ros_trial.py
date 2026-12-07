@@ -18,6 +18,7 @@ TARGET_GRACE_SECONDS = 10.0
 
 VERDICT_AGE = 10.
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
+MISMATCH_SECONDS = 1.  # LiDAR/camera position disagreement must persist this long to stop
 WAIT_SECONDS = 3.  # stopped, waiting for a transient obstacle/unobserved frame to clear before giving up
 RESTART_SECONDS = 10.  # pause after a finished attempt before the next search (also expires old verdicts)
 
@@ -68,6 +69,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             self.person_seen = -math.inf
             self.recognized_at = -math.inf
             self.waiting_since = None
+            self.mismatch_since = None
             self.lost_notified = False
             super().__init__(config, settings, enable_motion=True, obstacle_stop=True)
             if stress_type is not None:
@@ -124,9 +126,29 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             if abs(relative) >= math.radians(45):
                 raise ValueError('LiDARの追跡位置がカメラの範囲外です')
             projected = self.config.cx_px - self.config.fx_px * math.tan(relative)
-            if abs(projected - (x + width / 2)) > width / 2 + self.config.image_width * .06:
-                raise ValueError('人物とLiDARの追跡位置が一致しません')
+            # Camera latency and turning shift the projection: only a mismatch that persists stops the run.
+            if abs(projected - (x + width / 2)) > width / 2 + self.config.image_width * .10:
+                self.mismatch_since = self.mismatch_since or time.monotonic()
+                if time.monotonic() - self.mismatch_since > MISMATCH_SECONDS:
+                    raise ValueError('人物とLiDARの追跡位置が一致しません')
+            else:
+                self.mismatch_since = None
             return 0., track.image_error(self.config)
+
+        def camera_bearing(self, observation, distance):
+            """Direction (base_link, rad) of the camera's person at the given range; same geometry as preview()."""
+            try:
+                x, _, width, _ = observation.scaled_box(self.config.image_width, self.config.image_height)
+            except ValueError:
+                return None
+            ray = math.atan2(self.config.cx_px - (x + width / 2), self.config.fx_px) + math.radians(self.config.camera_yaw_deg)
+            cx, cy = self.config.camera_x_m, self.config.camera_y_m
+            dot = cx * math.cos(ray) + cy * math.sin(ray)
+            disc = dot * dot + distance * distance - cx * cx - cy * cy
+            if disc < 0:
+                return None
+            length = -dot + math.sqrt(disc)
+            return math.atan2(cy + length * math.sin(ray), cx + length * math.cos(ray))
 
         def finish(self, state, message):
             if state == 'arrived':
@@ -302,6 +324,16 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                     except Empty:
                         break
             self.attention.expire(now)
+            track = self.one_look
+            if track is not None and not track.failed:
+                # The camera keeps estimating where the locked person is; LiDAR looks there first.
+                current = self.attention.current
+                track.hint = None
+                if (current is not None and current.identity == self.attention.locked
+                        and -.1 <= now - current.stamp <= MAX_AGE):
+                    track.hint = self.camera_bearing(current, math.hypot(track.x, track.y))
+            if self.motion_active and self.output == (0., 0.):
+                self.progress_at = time.monotonic()  # time spent stopped (obstacle/re-check) is not "no progress"
             if self.motion_active and (self.attention.ended or self.attention.current is None):
                 self.zero()
                 if self.overflow.is_set():

@@ -1,0 +1,31 @@
+import math,unittest
+from gaze_surface_track import SurfaceTrack,ReflectionPending
+
+def pts(r,b=0.):return [(r*math.cos(b+i*.01-.05),r*math.sin(b+i*.01-.05)) for i in range(11)]
+
+class CameraHint(unittest.TestCase):
+    def track(self):
+        t=SurfaceTrack('s','p',100.,3.,0.);t.update(pts(3.),100.,100.);return t
+    def test_short_gap_still_matches(self):
+        t=self.track();self.assertEqual(t.update(pts(3.05),101.,101.)['frames'],2)
+    def test_no_hint_keeps_fail_closed(self):
+        t=self.track()
+        with self.assertRaises(ValueError):t.update(pts(3.5),102.,102.)
+    def test_gap_reacquires_in_camera_direction(self):
+        t=self.track();t.hint=0.
+        self.assertEqual(t.update(pts(3.3),102.,102.)['frames'],0)
+        self.assertEqual(t.reacquired,1)
+    def test_lost_reacquires_instead_of_pending(self):
+        t=self.track();t.hint=0.
+        d=t.update(pts(3.6),100.1,100.1);self.assertAlmostEqual(d['distance_m'],3.6,1)
+    def test_other_direction_is_ignored(self):
+        t=self.track();t.hint=math.radians(30)
+        with self.assertRaises(ReflectionPending):t.update(pts(3.4),100.1,100.1)
+    def test_wall_is_not_a_person(self):
+        wall=[(3.3,y/100) for y in range(-45,46,3)];t=self.track();t.hint=0.
+        with self.assertRaises(ReflectionPending):t.update(wall,100.1,100.1)
+    def test_ambiguous_resolved_by_camera(self):
+        t=self.track();t.hint=math.radians(1.5)
+        d=t.update(pts(3.,math.radians(1.5))+pts(3.12,math.radians(-1.5)),100.1,100.1)
+        self.assertGreater(d['bearing_rad'],0)
+if __name__=='__main__':unittest.main()
