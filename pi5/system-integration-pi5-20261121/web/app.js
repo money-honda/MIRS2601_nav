@@ -4,9 +4,12 @@ const message = document.getElementById('message');
 const error = document.getElementById('error');
 const actions = document.getElementById('actions');
 const content = document.getElementById('content');
+const standalone = new URLSearchParams(location.search).get('standalone') === '1';
+if (standalone) document.body.classList.add('standalone');
 let state = {};
 let activeKey = '';
 let busy = false;
+let surveyTransitionTimer;
 const connectionError = 'セルフチェックのサーバーに再接続しています。';
 
 async function post(action, args) {
@@ -52,15 +55,35 @@ function frame(url, label, game = false) {
 }
 
 function render(next) {
+  if (state.phase === 'survey' && next.id === state.id && next.survey_completed && next.phase !== 'survey') {
+    if (surveyTransitionTimer === undefined) {
+      surveyTransitionTimer = setTimeout(() => {
+        state = next;
+        surveyTransitionTimer = undefined;
+        render(next);
+      }, 1000);
+    }
+    return;
+  }
   state = next;
   const key = String(state.id) + ':' + state.phase;
   if (activeKey === key) return;
   activeKey = key;
+  if (state.phase === 'game' && state.game === 'Morio') {
+    location.replace('/games/Morio');
+    return;
+  }
   document.getElementById('mode').textContent = state.mode === 'demo' ? 'PCデモ・走行模擬' : '停止状態での統合試験';
   actions.replaceChildren();
   content.replaceChildren();
   message.textContent = '';
   error.textContent = '';
+  if (standalone) {
+    if (state.phase === 'survey') frame('/ui3?id=' + encodeURIComponent(state.id), 'セルフチェック');
+    if (state.phase === 'offer') frame('/game', 'ゲームを選択', true);
+    if (state.phase === 'game') frame('/games/' + encodeURIComponent(state.game), state.game, true);
+    return;
+  }
   switch (state.phase) {
     case 'idle':
       title.textContent = 'セルフチェック';
@@ -79,6 +102,13 @@ function render(next) {
       message.textContent = '顔を映した状態でお待ちください。測定が終わるとセルフチェックへ進みます。';
       button('測定を中止して次へ', () => post('skip', {}));
       break;
+    case 'approach':
+      title.textContent = '人物探索・接近';
+      frame('/standby', '待機画面');
+      break;
+    case 'approach_stopping':
+      title.textContent = '接近を中止しています';
+      break;
     case 'survey':
       title.textContent = 'セルフチェック';
       message.textContent = '画面を選択し、コントローラーで20問に回答して送信してください。';
@@ -90,16 +120,17 @@ function render(next) {
     case 'offer':
       title.textContent = 'ゲームを遊びますか？';
       message.textContent = state.survey_saved ? 'セルフチェックの回答を保存しました。' : 'セルフチェックが完了しました。';
-      button('遊ぶ', () => post('game-choice', {play: true}));
+      frame('/game', 'ゲームを選択', true);
       button('今回は終了', () => post('game-choice', {play: false}));
       break;
     case 'game':
       title.textContent = 'ゲーム';
       button('ゲームを終了', () => post('game-end', {}));
-      frame('/game', 'ミニゲーム', true);
+      frame('/games/' + encodeURIComponent(state.game), state.game, true);
       break;
     case 'finished':
       title.textContent = state.survey_completed ? 'セルフチェックが完了しました' : 'チェックを終了しました';
+      if (state.approach === 'failed') message.textContent = '機体の到着を確認できませんでした。端末のログを確認してください。';
       if (state.survey_saved) message.textContent = '回答を保存しました。';
       button('新しいチェックを開始', () => post('start', {}));
       break;
@@ -121,7 +152,16 @@ async function poll() {
 }
 
 window.addEventListener('message', event => {
-  if (state.phase !== 'game' || event.origin !== 'null' || event.source !== content.querySelector('iframe')?.contentWindow) return;
-  if (event.data?.type === 'mirs-game-finished') run(() => post('game-end', {}));
+  if (event.origin !== 'null' || event.source !== content.querySelector('iframe')?.contentWindow) return;
+  if (state.phase === 'offer' && event.data?.type === 'mirs-game-selected') {
+    const game = event.data.game;
+    if (game === null || ['Reversi', 'Tetrinu', 'Morio'].includes(game)) {
+      run(async () => {
+        await post('game-choice', {play: game !== null, game});
+        if (standalone && game === null) window.close();
+      });
+    }
+  }
+  if (state.phase === 'game' && event.data?.type === 'mirs-game-finished') run(() => post('game-end', {}));
 });
 poll();

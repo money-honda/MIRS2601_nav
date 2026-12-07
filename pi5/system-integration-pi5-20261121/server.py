@@ -9,6 +9,9 @@ import json
 import os
 from pathlib import Path
 import socket
+import signal
+import subprocess
+import sys
 import threading
 import time
 from urllib.parse import urlsplit
@@ -32,13 +35,14 @@ class InvalidEvent(ValueError):
 
 
 class SessionStore:
-    def __init__(self, data_dir, mode, game_available, stress_enabled, *, record_answers=False):
+    def __init__(self, data_dir, mode, game_available, stress_enabled, *, record_answers=False, approach_enabled=False):
         self.directory = data_dir
         self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.mode = mode
         self.game_available = game_available
         self.stress_enabled = stress_enabled
         self.record_answers = record_answers
+        self.approach_enabled = approach_enabled
         self.current = None
         self.lock = threading.Lock()
 
@@ -72,7 +76,9 @@ class SessionStore:
         # Avoid sending stored answers or analysis values to the display.
         response = {key: current.get(key) for key in ('id', 'phase', 'deadline')}
         response['phase'] = current.get('phase', 'idle')
+        response['game'] = current.get('game')
         response['stress'] = (current.get('stress') or {}).get('status')
+        response['approach'] = current.get('approach')
         return {**response, 'service': SERVICE, 'mode': self.mode, 'stress_enabled': self.stress_enabled,
                 'game_available': self.game_available, 'record_answers': self.record_answers,
                 'survey_completed': current.get('survey_completed', False),
@@ -98,7 +104,8 @@ class SessionStore:
                 raise InvalidEvent('別の回答がすでに記録されています')
             return self.view()
         if action == 'cancel' and phase != 'finished':
-            self.transition(record, 'finished', 'cancelled')
+            if phase != 'approach_stopping':
+                self.transition(record, 'approach_stopping' if phase == 'approach' else 'finished', 'cancelled')
         elif action == 'consent' and phase == 'consent' and type(args.get('allow')) is bool:
             if args['allow']:
                 self.transition(record, 'stress', 'stress_consent_given', MAX_STRESS_SECONDS)
@@ -118,7 +125,9 @@ class SessionStore:
                 if type(score) not in (int, float) or not 0 <= score <= 100 or type(count) is not int or not 8 <= count <= 1000:
                     raise InvalidEvent('測定データが不正です')
                 record['stress'].update(index=score, samples=count)
-            self.transition(record, 'survey', 'stress_' + args['status'], SURVEY_SECONDS)
+            approach = self.approach_enabled and args['status'] == 'completed'
+            self.transition(record, 'approach' if approach else 'survey', 'stress_' + args['status'],
+                            None if approach else SURVEY_SECONDS)
         elif action == 'survey' and phase == 'survey':
             values = args.get('answers')
             if not isinstance(values, list) or len(values) != 20 or any(type(v) is not int or v not in (1, 2, 3, 4) for v in values):
@@ -129,6 +138,11 @@ class SessionStore:
             self.transition(record, 'offer' if self.game_available else 'finished', 'survey_completed',
                             SURVEY_SECONDS if self.game_available else None)
         elif action == 'game-choice' and phase == 'offer' and type(args.get('play')) is bool:
+            if args['play']:
+                game = args.get('game')
+                if game not in ('Reversi', 'Tetrinu', 'Morio'):
+                    raise InvalidEvent('ゲームを選んでください')
+                record['game'] = game
             self.transition(record, 'game' if args['play'] else 'finished',
                             'game_accepted' if args['play'] else 'game_declined',
                             GAME_SECONDS if args['play'] else None)
@@ -148,7 +162,8 @@ ASSETS = {
     '/app.css': ('web/app.css', 'text/css; charset=utf-8'),
     '/survey-bridge.js': ('web/survey-bridge.js', 'text/javascript; charset=utf-8'),
     '/ui3': ('content/ui3.html', 'text/html; charset=utf-8'),
-    '/game': ('content/game.html', 'text/html; charset=utf-8'),
+    '/standby': ('content/standby.html', 'text/html; charset=utf-8'),
+    '/game': ('content/select.html', 'text/html; charset=utf-8'),
 }
 UI_ACTIONS = {'start', 'consent', 'skip', 'survey', 'cancel', 'game-choice', 'game-end'}
 
@@ -201,6 +216,10 @@ class Handler(BaseHTTPRequestHandler):
         file, mime = ASSETS[path]
         try:
             data = (ROOT / file).read_bytes()
+            if path == '/game':
+                bridge = (ROOT / 'web/game-select.js').read_bytes()
+                body, closing, tail = data.rpartition(b'</body>')
+                data = body + b'<script>' + bridge + b'</script>' + closing + tail
         except FileNotFoundError:
             return self.reply(404, {'error': '未登録'})
         csp = None
@@ -214,6 +233,8 @@ class Handler(BaseHTTPRequestHandler):
                 # The parent embeds the game with an opaque origin and Gamepad permission.
                 csp = csp.replace("script-src 'self' ", "script-src ").replace("img-src 'self' ", "img-src ")
                 csp = csp.replace("media-src 'self' ", "media-src ").replace("font-src 'self' ", "font-src ")
+        elif path == '/standby':
+            csp = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'"
         elif path == '/':
             csp = "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
         self.reply(200, data, mime, csp)
@@ -280,13 +301,86 @@ def load_record_answers(path=SETTINGS):
     return data['record_answers']
 
 
+def run_robot_flow(state, stopping):
+    root = Path.home() / 'mirs260x_migration'
+    trial = Path.home() / 'attention-look-around-20261121/run.py'
+    commands = {
+        'stress': [str(root / '.venvs/camera-pose-20261019/bin/python'),
+                   str(root / 'updates/head-detail-test-20261113/preview.py')],
+        'approach': ['bash', '-ec',
+                     'source /opt/ros/jazzy/setup.bash && source install/setup.bash && '
+                     'export ROS_DOMAIN_ID=90 RMW_IMPLEMENTATION=rmw_fastrtps_cpp '
+                     'FASTRTPS_DEFAULT_PROFILES_FILE="$PWD/tools/lidar-tailscale/fastdds.xml" && '
+                     'exec python3 "$1" --drive --require-arrival', 'approach', str(trial)],
+    }
+    while not stopping.wait(.2):
+        with state.lock:
+            state.expire()
+            snapshot = state.view()
+            phase, identifier = snapshot['phase'], snapshot['id']
+            if phase == 'approach_stopping':
+                state.transition(dict(state.current), 'finished', 'approach_cancelled')
+        if phase not in commands:
+            continue
+        try:
+            with state.lock:
+                current = state.view()
+                if stopping.is_set() or (current['id'], current['phase']) != (identifier, phase):
+                    continue
+                process = subprocess.Popen(commands[phase], cwd=root, stdin=subprocess.DEVNULL,
+                                           start_new_session=True)
+            with process as child:
+                try:
+                    while not stopping.wait(.15) and child.poll() is None:
+                        with state.lock:
+                            state.expire()
+                            current = state.view()
+                        if (current['id'], current['phase']) != (identifier, phase):
+                            break
+                finally:
+                    if child.poll() is None:
+                        try:
+                            os.killpg(child.pid, signal.SIGINT)
+                        except ProcessLookupError:
+                            pass
+                        try:
+                            child.wait(timeout=8)
+                        except subprocess.TimeoutExpired:
+                            try:
+                                os.killpg(child.pid, signal.SIGKILL)
+                            except ProcessLookupError:
+                                pass
+                            child.wait()
+                success = child.returncode == 0
+        except OSError as error:
+            print(f'{phase}: {error}', flush=True)
+            success = False
+        with state.lock:
+            current = state.view()
+            if (current['id'], current['phase']) != (identifier, phase) or stopping.is_set():
+                continue
+            record = dict(state.current)
+            if phase == 'approach' and success:
+                record['approach'] = 'arrived'
+                state.transition(record, 'survey', 'approach_arrived', SURVEY_SECONDS)
+            else:
+                if phase == 'approach':
+                    record['approach'] = 'failed'
+                if phase == 'stress':
+                    record['stress'] = {'status': 'error'}
+                state.transition(record, 'finished', phase + '_failed')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--mode', choices=('demo', 'bench'), default='demo')
     parser.add_argument('--port', type=int, default=8794)
     parser.add_argument('--data-dir', type=Path, default=ROOT / 'data')
     parser.add_argument('--enable-stress', action='store_true')
+    parser.add_argument('--enable-approach', action='store_true')
     args = parser.parse_args()
+    if args.enable_approach and not args.enable_stress:
+        parser.error('--enable-approach には --enable-stress が必要です')
     try:
         record_answers = load_record_answers()
     except (OSError, ValueError) as error:
@@ -320,13 +414,22 @@ def main():
         parser.exit(1, f'{args.port}番ポートは使用中です。別に起動する場合は --port 8795 を指定してください。\n')
     server.worker_token = token if args.enable_stress else b''
     with server:
-        server.state = SessionStore(args.data_dir, args.mode, (ROOT / 'content/game.html').is_file(),
-                                    args.enable_stress, record_answers=record_answers)
+        server.state = SessionStore(args.data_dir, args.mode, (ROOT / 'content/select.html').is_file(),
+                                    args.enable_stress, record_answers=record_answers,
+                                    approach_enabled=args.enable_approach)
+        stopping = threading.Event()
+        worker = threading.Thread(target=run_robot_flow, args=(server.state, stopping))
+        if args.enable_approach:
+            worker.start()
         print(f'http://127.0.0.1:{server.server_port}/ ({args.mode}, record_answers={record_answers})', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            stopping.set()
+            if args.enable_approach:
+                worker.join()
 
 
 if __name__ == '__main__':
