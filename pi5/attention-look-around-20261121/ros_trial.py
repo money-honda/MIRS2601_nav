@@ -19,6 +19,10 @@ TARGET_GRACE_SECONDS = 10.0
 VERDICT_AGE = 10.
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
 MISMATCH_SECONDS = 1.  # LiDAR/camera position disagreement must persist this long to stop
+TURN_SETTLE_SECONDS = .15  # images captured before this long after a turn output are not compared
+# Settings the running guard services read too (each loads its .json beside its own file). They are taken
+# from the runtime folder, so on-site tuning there applies to this trial as well; all code comes from the repo.
+SHARED_MODULES = ('motion_settings', 'robot_shape_settings', 'self_filter_model', 'encoder_runtime')
 WAIT_SECONDS = 3.  # stopped, waiting for a transient obstacle/unobserved frame to clear before giving up
 RESTART_SECONDS = 10.  # pause after a finished attempt before the next search (also expires old verdicts)
 
@@ -56,13 +60,13 @@ def chime(times=1, low=False):
 
 def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
     class Controller(legacy.GazeApproach):
-        def __init__(self, config, settings, packets, overflow):
+        def __init__(self, config, settings, packets):
             self.attention = Attention()
             self.look = LookAround()
             self.resume_search = False
             self.searching = False
             self.packets = packets
-            self.overflow = overflow
+            self.turned_at = -math.inf  # clock() of the last non-zero turn output
             self.last_preview = 0.
             self.last_line = ''
             self.verdict = None
@@ -127,8 +131,11 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             if abs(relative) >= math.radians(45):
                 raise ValueError('LiDARの追跡位置がカメラの範囲外です')
             projected = self.config.cx_px - self.config.fx_px * math.tan(relative)
-            # Camera latency and turning shift the projection: only a mismatch that persists stops the run.
-            if abs(projected - (x + width / 2)) > width / 2 + self.config.image_width * .10:
+            # Camera latency and turning shift the projection: judge only images captured after the robot settled,
+            # and stop only on a mismatch that persists.
+            if current.stamp <= self.turned_at + TURN_SETTLE_SECONDS:
+                pass
+            elif abs(projected - (x + width / 2)) > width / 2 + self.config.image_width * .10:
                 self.mismatch_since = self.mismatch_since or time.monotonic()
                 if time.monotonic() - self.mismatch_since > MISMATCH_SECONDS:
                     raise ValueError('人物とLiDARの追跡位置が一致しません')
@@ -160,8 +167,46 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             if points and 'near_obstacle' in message:
                 x, y = min(points, key=lambda point: math.hypot(*point))
                 print(f'最も近いLiDAR点: x={x:.2f}m(前) y={y:.2f}m(左) 距離{math.hypot(x, y):.2f}m', flush=True)
+            note = self.unobserved_note()
+            if note and ('unobserved' in message or '進行方向' in message):
+                print(note, flush=True)
             self.attention.stop(message)
             super().finish(state, message)
+
+        def unobserved_note(self):
+            """Which travel-side sample the scan could not see, for the 'unobserved' stops."""
+            live = getattr(self, 'live', None)
+            point = getattr(live, 'unobserved', None)
+            if point is None:
+                return ''
+            x, y = point
+            model = getattr(live, 'self_model', None)
+            shadow = model is not None and model.shadowed(x, y)
+            return (f'見えなかった点: x={x:.2f}m(前) y={y:.2f}m(左) 柱の影={"はい" if shadow else "いいえ"} '
+                    f'地図の補助={getattr(self, "map_note", "未確認")}')
+
+        def keep_tracking(self):
+            """Camera lost while armed: keep the LiDAR track current at zero output, so the
+            TARGET_GRACE_SECONDS wait is not cut short by the tracker's MAX_GAP_S."""
+            track = getattr(self, 'one_look', None)
+            if track is None or track.failed:
+                return
+            now = self.clock()
+            for scan, received in reversed(self.scans):
+                stamp = scan.header.stamp.sec + scan.header.stamp.nanosec * 1e-9
+                if time.monotonic() - received > .5 or not -.1 <= now - stamp <= .5:
+                    continue
+                if track.last_stamp is not None and stamp <= track.last_stamp:
+                    return
+                try:
+                    live, _ = self.verified_scan(scan)
+                except (legacy.base.TransformException, legacy.base.RawScanPending):
+                    continue
+                try:
+                    track.update(live.points, stamp, now, 0., 0.)  # a lost reflection raises: tick() ends the attempt
+                except legacy.ReflectionPending:
+                    pass
+                return
 
         def subscribe_map(self):
             """Keep the latest /map_dynamic, as the independent guard does (real runs only)."""
@@ -181,6 +226,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             live, laser = super().verified_scan(scan)
             current = getattr(self, 'free_map', None)
             if current is None or time.monotonic() - current[2] > 5:
+                self.map_note = 'なし(地図が5秒以上古い)'
                 return live, laser
             # Same map evidence as the output guard: a frame-post shadow in the travel corridor is accepted only
             # where the fresh map shows the whole area free. Without it allows() is as strict as before.
@@ -190,7 +236,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                 pose = planar_pose(self.buffer.lookup_transform(
                     'map', 'base_link', legacy.base.rclpy.time.Time.from_msg(scan.header.stamp)).transform)
             except legacy.base.TransformException:
+                self.map_note = 'なし(地図上の位置が取れない)'
                 return live, laser
+            self.map_note = 'あり'
             info, values, _ = current
             allows = live.allows
             live.allows = lambda linear, angular, known_free=None, post_gap_free=None: allows(
@@ -285,9 +333,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                 self.attention = Attention()
                 self.look = LookAround()
                 self.resume_search = False
-            if self.overflow.is_set():
-                self.attention.stop('カメラ判定を処理しきれないため停止')
-            elif self.armed and self.attention.ended:
+            if self.armed and self.attention.ended:
                 # Locked and armed (measuring or moving): a camera dropout only pauses; the grace below decides.
                 previous_attention = self.attention
                 self.attention = Attention()
@@ -334,17 +380,17 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                 if (current is not None and current.identity == self.attention.locked
                         and -.1 <= now - current.stamp <= MAX_AGE):
                     track.hint = self.camera_bearing(current, math.hypot(track.x, track.y))
-            if self.motion_active and getattr(self, "output", None) == (0., 0.):
-                self.progress_at = time.monotonic()  # time spent stopped (obstacle/re-check) is not "no progress"
+            if self.motion_active and getattr(self, 'output', (0., 0.))[0] == 0.:
+                # Stopped or turning in place (obstacle wait, re-check, facing the person) is not "no progress".
+                self.progress_at = time.monotonic()
             if self.armed and (self.attention.ended or self.attention.current is None):
                 self.zero()
                 since = self.started if self.motion_active else self.locked_at
-                if self.overflow.is_set():
-                    self.finish('error', self.attention.reason)
-                elif time.monotonic() - since >= TARGET_GRACE_SECONDS:
+                if time.monotonic() - since >= TARGET_GRACE_SECONDS:
                     self.finish('timeout', '対象を追跡できなくなったため停止し、人物探索に戻ります')
                     self.resume_search = True
                 else:
+                    self.keep_tracking()
                     return
             if self.attention.ended and self.armed:
                 self.finish('error', self.attention.reason)
@@ -358,10 +404,15 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                 if self.motion_active:
                     self.observer_heartbeat_at = time.monotonic()
                 super().control()
+            if abs(getattr(self, 'output', (0., 0.))[1]) > 1e-6:
+                self.turned_at = now
             if self.motion_active and self.state in ('waiting_obstacle', 'waiting_distance'):
                 # The robot is stopped while waiting; a brief unobserved/obstacle frame may clear. Give up after a while.
                 if self.waiting_since is None:
                     self.waiting_since = now
+                    note = self.unobserved_note()
+                    if note and ('unobserved' in self.message or '進行方向' in self.message):
+                        print(note, flush=True)
                 if now - self.waiting_since > WAIT_SECONDS:
                     self.finish('error', '接近を中断しました: ' + self.message)
             else:
@@ -414,10 +465,17 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
 
 def drive(args, camera, angles):
     import fcntl
-    from run import read_status, stress_node
+    from run import CODE, read_status, stress_node
 
-    root = args.root
-    sys.path[:0] = [str(root/'updates/gaze-approach-test-20261113'), str(root/'tools')]
+    import importlib.util
+
+    root = args.root  # runtime: ROS install, logs, running services
+    # Approach code comes from this repository's copy, not from the runtime folder.
+    sys.path[:0] = [str(CODE/'updates/gaze-approach-test-20261113'), str(CODE/'tools')]
+    for name in SHARED_MODULES:
+        spec = importlib.util.spec_from_file_location(name, root/'tools'/f'{name}.py')
+        module = sys.modules[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
     from live_view_recovery import require_idle
     from reload_motion import wait_zero_output
     import controller as legacy
@@ -435,7 +493,7 @@ def drive(args, camera, angles):
         center_distance = shape.robot_radius_m + max(args.stop_clearance, shape.human_clearance_m)
         settings = legacy.ShapeApproachSettings(linear_mps=.1, angular_rps=.4, max_duration_s=None,
             stop_distance_m=center_distance, reference_distance_m=max(1.5, center_distance+.1))
-        config = legacy.base.Configuration.load(root/'tools/camera_approach/config.json')
+        config = legacy.base.Configuration.load(CODE/'tools/camera_approach/config.json')
         if args.search_only:
             print('実機試験: 人物探索の旋回', flush=True)
         else:
@@ -457,7 +515,6 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
              stress_type=None, repeat=False):
     packets = Queue(maxsize=32)
     stop = threading.Event()
-    overflow = threading.Event()
 
     def poll_camera():
         while not stop.is_set():
@@ -468,8 +525,13 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
             try:
                 packets.put_nowait(row)
             except Full:
-                overflow.set()
-                return
+                # The control loop stalled: each row is a full snapshot, so drop the oldest and keep the newest.
+                # Attention's stamp checks still end a trial whose images really went stale.
+                try:
+                    packets.get_nowait()
+                except Empty:
+                    pass
+                packets.put_nowait(row)
             stop.wait(.04)
 
     base = legacy.base
@@ -483,7 +545,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
     worker = threading.Thread(target=poll_camera, daemon=True)
     try:
         controller = controller_class(legacy, trigger, search_only=search_only, stress_type=stress_type)
-        node = controller(config, settings, packets, overflow)
+        node = controller(config, settings, packets)
         node.subscribe_map()
         worker.start()
         rearm = None
@@ -498,10 +560,6 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
                     print(f'試行を終了しました。{RESTART_SECONDS:g}秒後に人物探索へ戻ります。', flush=True)
                 elif time.monotonic() >= rearm:
                     node.resume_search = True  # control() starts a fresh search and attention gate
-                    overflow.clear()
-                    if not worker.is_alive():  # the camera reader stops itself on overflow
-                        worker = threading.Thread(target=poll_camera, daemon=True)
-                        worker.start()
                     rearm = None
     except (KeyboardInterrupt, base.ExternalShutdownException):
         pass

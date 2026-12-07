@@ -28,4 +28,11 @@ class CameraHint(unittest.TestCase):
         t=self.track();t.hint=math.radians(1.5)
         d=t.update(pts(3.,math.radians(1.5))+pts(3.12,math.radians(-1.5)),100.1,100.1)
         self.assertGreater(d['bearing_rad'],0)
+    def test_first_match_accepts_body_centre_offset(self):
+        # acquire() gives the head column; the body group's centre is .10 m away (field log 2026-12-07)
+        t=SurfaceTrack('s','p',100.,1.12,math.radians(-20.2))
+        self.assertEqual(t.update(pts(1.12,math.radians(-15.2)),100.,100.)['frames'],1)
+    def test_later_match_stays_tight(self):
+        t=self.track()
+        with self.assertRaises(ReflectionPending):t.update(pts(3.,math.radians(2.5)),100.05,100.05)
 if __name__=='__main__':unittest.main()

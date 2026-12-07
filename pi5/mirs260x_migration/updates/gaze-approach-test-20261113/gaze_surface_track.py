@@ -8,6 +8,9 @@ import statistics
 
 
 MAX_GAP_S=1.5  # longest scan gap still matched against the last position (was .5)
+# The first match: acquire() centres on the head-column points only, this tracker on the whole body
+# in a 12 degree window, so the two centres differ by about .10 m (field log 2026-12-07 17:40).
+FIRST_MATCH_M=.15
 
 
 class ReflectionPending(Exception):pass
@@ -93,7 +96,7 @@ class SurfaceTrack:
             if len(group)<3 or group[-1][0]-group[0][0]>.22:continue
             r=statistics.median(p[0] for p in group);b=statistics.median(p[1] for p in group)
             point=(r*math.cos(b),r*math.sin(b))
-            if math.dist(point,predicted)>.08+.6*dt:continue
+            if math.dist(point,predicted)>(.08 if self.last_stamp is not None else FIRST_MATCH_M)+.6*dt:continue
             candidates.append((math.dist(point,predicted),point,len(group)))
         candidates.sort()
         def diag(tag):

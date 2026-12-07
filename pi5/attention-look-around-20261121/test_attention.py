@@ -146,7 +146,7 @@ class DecisionTests(unittest.TestCase):
     def test_range_gate_and_face_loss_stop_same_cycle(self):
         factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
         packets = Queue()
-        node = factory(NS(image_width=1280, image_height=720), None, packets, Event())
+        node = factory(NS(image_width=1280, image_height=720), None, packets)
         for i in range(21):
             now = 100. + i * .25
             packets.put(observation(metadata(now), now))
@@ -181,7 +181,7 @@ class DecisionTests(unittest.TestCase):
         # Field log 2026-12-07: one stale camera reply right after the lock ended the attempt before moving.
         factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
         packets = Queue()
-        node = factory(NS(image_width=1280, image_height=720), None, packets, Event())
+        node = factory(NS(image_width=1280, image_height=720), None, packets)
         node.allow_range = True
         now = 100.
         while not node.attention.locked:
@@ -286,7 +286,7 @@ class SearchTests(unittest.TestCase):
         twist = lambda: NS(linear=NS(x=0.), angular=NS(z=0.))
         legacy = NS(GazeApproach=SearchLegacy, base=NS(Twist=twist))
         factory = controller_class(legacy, NS(Request=NS, Response=NS), search_only=search_only)
-        node = factory(NS(image_width=1280, image_height=720), None, Queue(), Event())
+        node = factory(NS(image_width=1280, image_height=720), None, Queue())
         return node
 
     def step(self, node, now, packet):
@@ -522,7 +522,7 @@ class StressTests(unittest.TestCase):
             def create_subscription(self, *_args):
                 pass
         factory = controller_class(NS(GazeApproach=Legacy), NS(Request=NS, Response=NS), stress_type=object)
-        node = factory(NS(image_width=1280, image_height=720), None, Queue(), Event())
+        node = factory(NS(image_width=1280, image_height=720), None, Queue())
         node.allow_range = True
 
         def run(first, count):
@@ -580,7 +580,7 @@ class MapEvidenceTests(unittest.TestCase):
                 return fresh_live(), 'laser'
         base = NS(rclpy=NS(time=NS(Time=NS(from_msg=lambda stamp: stamp))), TransformException=RuntimeError)
         factory = controller_class(NS(GazeApproach=Legacy, base=base), NS(Request=NS, Response=NS))
-        return factory(NS(image_width=1280, image_height=720), None, Queue(), Event()), calls
+        return factory(NS(image_width=1280, image_height=720), None, Queue()), calls
 
     def test_fresh_map_is_passed_to_allows_and_stale_one_is_not(self):
         import time
@@ -606,7 +606,7 @@ class MapEvidenceTests(unittest.TestCase):
 class WaitTests(unittest.TestCase):
     def test_transient_obstacle_wait_is_tolerated_then_aborts(self):
         factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
-        node = factory(NS(image_width=1280, image_height=720), None, Queue(), Event())
+        node = factory(NS(image_width=1280, image_height=720), None, Queue())
         node.allow_range = True
 
         def run(first, count):
@@ -631,20 +631,19 @@ class WaitTests(unittest.TestCase):
 class RestartTests(unittest.TestCase):
     def test_camera_queue_is_drained_while_waiting_to_restart(self):
         factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
-        node = factory(NS(image_width=1280, image_height=720), None, Queue(maxsize=32), Event())
+        node = factory(NS(image_width=1280, image_height=720), None, Queue(maxsize=32))
         node.attention.stop('done')
         for i in range(30):
             node.packets.put(observation(metadata(100. + i * .04), 100. + i * .04))
         node.now = 101.5
         node.control()
         self.assertTrue(node.packets.empty())
-        self.assertFalse(node.overflow.is_set())
 
 
 class SoundTests(unittest.TestCase):
     def test_low_sound_once_when_recognition_is_lost(self):
         factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
-        node = factory(NS(image_width=1280, image_height=720), None, Queue(), Event())
+        node = factory(NS(image_width=1280, image_height=720), None, Queue())
         with patch('ros_trial.chime') as chime:
             for i in range(3):
                 node.now = 100. + i * .25
@@ -664,6 +663,51 @@ class PortTests(unittest.TestCase):
             busy.bind(('127.0.0.1', 0))
             port = busy.getsockname()[1]
             self.assertNotEqual(free_port(port), port)
+
+
+class FieldStopTests(unittest.TestCase):
+    """Stops seen in the 2026-12-07 field logs."""
+    def node(self):
+        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
+        config = NS(image_width=1280, image_height=720, camera_x_m=0., camera_y_m=0., camera_yaw_deg=0.,
+                    cx_px=640., fx_px=900.)
+        return factory(config, None, Queue())
+
+    def test_mismatch_is_judged_only_on_images_taken_after_turning(self):
+        node = self.node()
+        node.attention.current = observation(metadata(100.), 100.)[0]
+        node.attention.locked = node.attention.current.identity
+        node.target = NS(source='s', person_id='P01')
+        node.one_look = NS(x=2., y=.8, context=lambda *_: None, image_error=lambda _c: 0.)  # ~360 px off the face
+        node.turned_at = 99.95                       # the image is from the turn: never a stop
+        with patch('ros_trial.time.monotonic', side_effect=[10., 12., 14.]):
+            node.person()
+            node.person()
+            node.turned_at = 90.                     # settled images: a persisting mismatch stops
+            with self.assertRaises(ValueError):
+                node.person()
+
+    def test_turning_in_place_is_not_counted_as_no_progress(self):
+        node = self.node()
+        node.motion_active = True
+        node.progress_at = 0.
+        node.output = (0., .3)
+        node.control()
+        self.assertGreater(node.progress_at, 0.)
+
+    def test_lidar_track_is_kept_while_the_camera_is_lost(self):
+        node = self.node()
+        updates = []
+        node.armed = True
+        node.locked_at = float('inf')                # inside the grace period
+        node.attention.locked = ('camera', 'P01')
+        node.one_look = NS(failed=False, last_stamp=99.8,
+                           update=lambda points, stamp, now, lin, ang: updates.append((stamp, lin, ang)))
+        node.scans = [(NS(header=NS(stamp=NS(sec=100, nanosec=0))), float('inf'))]
+        node.verified_scan = lambda scan: (NS(points=[]), 'laser')
+        node.control()
+        self.assertEqual(updates, [(100., 0., 0.)])
+        self.assertTrue(node.armed)
 
 
 if __name__ == '__main__':

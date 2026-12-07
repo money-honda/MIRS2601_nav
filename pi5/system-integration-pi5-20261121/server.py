@@ -303,7 +303,7 @@ def load_record_answers(path=SETTINGS):
 
 def run_robot_flow(state, stopping):
     root = Path.home() / 'mirs260x_migration'
-    trial = Path.home() / 'attention-look-around-20261121/run.py'
+    trial = Path(__file__).resolve().parents[1] / 'attention-look-around-20261121/run.py'  # this repository's copy
     commands = {
         'stress': [str(root / '.venvs/camera-pose-20261019/bin/python'),
                    str(root / 'updates/head-detail-test-20261113/preview.py')],

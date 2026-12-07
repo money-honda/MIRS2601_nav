@@ -8,7 +8,7 @@ esac
 shift $(( $# ? 1 : 0 ))  # remaining arguments (e.g. --stress-url ...) go to run.py
 
 root=/home/mirs2601/mirs260x_migration
-trial=${TRIAL:-/home/mirs2601/attention-look-around-20261121/run.py}
+trial=${TRIAL:-$(dirname "$(readlink -f "$0")")/run.py}  # this copy's run.py, not an old deployed folder
 settings="$root/tools/motion_settings.py"
 cd "$root"
 mkdir -p "$root/logs"

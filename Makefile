@@ -1,4 +1,5 @@
 # リポジトリ直下から make sound <コマンド> を実行する。手順は SETUP.README.md
+# 接近試験は make approach (このリポジトリのコードで動く)。追加の引数は ARGS="--skip-stress" のように渡す。
 # Pi 4 / Pi 5 は機種名から自動判定する。判定できない場合は PI=4 か PI=5 を付ける。
 PI ?= $(shell grep -ao 'Raspberry Pi [45]' /proc/device-tree/model 2>/dev/null | grep -o '[45]$$')
 
@@ -22,3 +23,7 @@ else
 endif
 
 endif
+
+.PHONY: approach
+approach:
+	@bash pi5/attention-look-around-20261121/search-only-trial.sh --approach $(ARGS)

@@ -15,7 +15,8 @@ from attention import Attention, HOLD_SECONDS, LookAround, observation
 from stress_node import StressServer, check_url
 
 
-DEFAULT_ROOT = Path('/home/mirs2601/mirs260x_migration')
+DEFAULT_ROOT = Path('/home/mirs2601/mirs260x_migration')  # runtime: ROS install, logs, camera models and venv
+CODE = Path(__file__).resolve().parents[1] / 'mirs260x_migration'  # approach code: this repository's copy
 HTTP = build_opener(ProxyHandler({}))
 
 
@@ -28,8 +29,8 @@ def startup_sound():
         print(f'起動音を鳴らせません: {exc}', flush=True)
 
 
-def settings(root):
-    path = root / 'updates/gaze-approach-test-20261113/gaze_settings.json'
+def settings(code):
+    path = code / 'updates/gaze-approach-test-20261113/gaze_settings.json'
     values = json.loads(path.read_text())
     yaw, pitch = values['max_yaw_deg'], values['max_pitch_deg']
     if any(type(v) not in (int, float) or not 0 < v < 90 for v in (yaw, pitch)):
@@ -60,6 +61,15 @@ def free_port(start, tries=20):
     raise RuntimeError(f'カメラ用の空きポートが見つかりません({start}から{tries}個)')
 
 
+def port_owner(port):
+    """Process listening on the port, as ss reports it (for the operator to stop a leftover camera)."""
+    try:
+        out = subprocess.run(['ss', '-ltnpH', f'sport = :{port}'], capture_output=True, text=True, timeout=2).stdout
+    except (OSError, subprocess.SubprocessError):
+        return '確認できません'
+    return out.split('users:', 1)[-1].strip() if 'users:' in out else '他ユーザーの処理(確認できません)'
+
+
 @contextmanager
 def camera(args):
     preview = args.root / 'tools/camera_identity_approach/preview.py'
@@ -68,7 +78,9 @@ def camera(args):
         raise RuntimeError('既存の人物認識カメラまたはPython環境がありません')
     port = free_port(args.camera_port)
     if port != args.camera_port:
-        print(f'カメラ用ポート{args.camera_port}は使用中のため{port}を使います', flush=True)
+        print(f'カメラ用ポート{args.camera_port}は使用中のため{port}を使います。'
+              f'前回のカメラ処理が残っているとCPUを奪い、判定の遅れで止まる原因になります: '
+              f'{port_owner(args.camera_port)}', flush=True)
         args.camera_port = port  # the stress node and the status reader use this too
     note = ''
     while True:
@@ -223,7 +235,7 @@ def main():
     if args.demo:
         return demo(args.search_only)
     args.root = args.root.resolve()
-    angles = settings(args.root)
+    angles = settings(CODE)
     startup_sound()
     if args.drive:
         from ros_trial import drive

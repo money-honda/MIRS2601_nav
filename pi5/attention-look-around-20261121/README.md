@@ -27,6 +27,8 @@ python3 run.py
 
 ## 実走行の試験
 
+リポジトリ直下で `make approach`(引数は `ARGS="--skip-stress"` のように渡す)。接近のコードはこのリポジトリの `pi5/mirs260x_migration` から読み込む。ROS 2環境・ログ・カメラのモデル、稼働中のサービスと共有する設定(`motion_settings.py`・`robot_shape_settings.json`・`self_filter_config.json`・`encoder_runtime.json`)は `--root`(既定 `/home/mirs2601/mirs260x_migration`)のものを使う。
+
 実機の動力と周囲、すぐに止める手段を現場で確認してから、既存ROS 2環境を読み込み、`--drive` を指定する。新しいカメラ画像で人が映っていない状態が続き、LiDARで旋回範囲の空きを確認できたら、右・左・中央付近へ短く向きを変える。各旋回の間は約1秒停止し、最大2往復で停止して待つ。人物が映る、映像が古くなる、LiDARで空きを確認できなくなる場合は旋回を止める。人物が映った場合は、旋回を止めてから2秒の確認に入る。
 
 ```bash
