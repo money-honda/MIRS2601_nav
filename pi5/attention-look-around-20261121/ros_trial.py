@@ -324,7 +324,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                     except Empty:
                         break
             self.attention.expire(now)
-            track = self.one_look
+            track = getattr(self, "one_look", None)
             if track is not None and not track.failed:
                 # The camera keeps estimating where the locked person is; LiDAR looks there first.
                 current = self.attention.current
@@ -332,7 +332,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                 if (current is not None and current.identity == self.attention.locked
                         and -.1 <= now - current.stamp <= MAX_AGE):
                     track.hint = self.camera_bearing(current, math.hypot(track.x, track.y))
-            if self.motion_active and self.output == (0., 0.):
+            if self.motion_active and getattr(self, "output", None) == (0., 0.):
                 self.progress_at = time.monotonic()  # time spent stopped (obstacle/re-check) is not "no progress"
             if self.motion_active and (self.attention.ended or self.attention.current is None):
                 self.zero()
