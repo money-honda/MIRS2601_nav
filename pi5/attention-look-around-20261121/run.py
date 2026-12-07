@@ -215,7 +215,7 @@ def main():
     cli.add_argument('--stress-ca', type=Path, help='自己署名のサーバー証明書(cert.pem)')
     cli.add_argument('--skip-stress', action='store_true',
                      help='ストレス評価を使わず、顔向き確認だけで接近する(複数人から最大の顔を選ぶ処理は使う)')
-    cli.add_argument('--stop-clearance', type=float, default=1.10,
+    cli.add_argument('--stop-clearance', type=float, default=0.70,
                      help='接近を止める、ロボット外縁から対象までの距離[m](0.5～5)。既存の設定がこれより大きければそちらを使う')
     cli.add_argument('--require-arrival', action='store_true')
     args = cli.parse_args()
