@@ -16,8 +16,8 @@ class AcquisitionTests(unittest.TestCase):
         self.assertEqual(t.update(self.points(5.2),100.,100.)['frames'],1)
     def test_beyond_five_metres_rejected(self):
         with self.assertRaises(ValueError):acquire(self.points(5.4),self.config,self.box)
-    def test_multiple_valid_depths_rejected(self):
-        with self.assertRaises(ValueError):acquire(self.points(1.5)+self.points(4.5),self.config,self.box)
+    def test_multiple_valid_depths_nearest_chosen(self):
+        self.assertAlmostEqual(acquire(self.points(1.5)+self.points(4.5),self.config,self.box)['distance_m'],1.5)
     def test_isolated_noise_ignored(self):
         d=acquire(self.points(4.8)+[(2.,0.)],self.config,self.box)
         self.assertAlmostEqual(d['distance_m'],4.8)

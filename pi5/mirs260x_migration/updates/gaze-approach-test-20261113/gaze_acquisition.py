@@ -27,5 +27,5 @@ def acquire(points,config,head_box,max_camera_range=5.):
         candidates.append(dict(distance_m=distance,bearing_rad=bearing,points=len(group),
             camera_distance_m=math.hypot(x-config.camera_x_m,y-config.camera_y_m),max_camera_range_m=max_camera_range))
     if not candidates:raise ValueError('顔の方向に5m以内のまとまったLiDAR反射がありません')
-    if len(candidates)!=1:raise ValueError('顔の方向に複数の距離候補があり、対象を特定できません')
-    return candidates[0]
+    # Several clusters along the face ray: the nearest one is the person; the ones behind are walls or bystanders.
+    return min(candidates,key=lambda c:c['distance_m'])
