@@ -258,6 +258,12 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                     and now - self.recognized_at > PERSON_HOLD):
                 self.lost_notified = True  # once per loss; re-armed when the person is recognized again
                 chime(low=True)
+            if self.attention.ended:  # nobody reads the camera while waiting to restart: drop it so the queue cannot overflow
+                while not self.packets.empty():
+                    try:
+                        self.packets.get_nowait()
+                    except Empty:
+                        break
             self.attention.expire(now)
             if self.motion_active and (self.attention.ended or self.attention.current is None):
                 self.zero()
@@ -412,6 +418,10 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
                     print(f'試行を終了しました。{RESTART_SECONDS:g}秒後に人物探索へ戻ります。', flush=True)
                 elif time.monotonic() >= rearm:
                     node.resume_search = True  # control() starts a fresh search and attention gate
+                    overflow.clear()
+                    if not worker.is_alive():  # the camera reader stops itself on overflow
+                        worker = threading.Thread(target=poll_camera, daemon=True)
+                        worker.start()
                     rearm = None
     except (KeyboardInterrupt, base.ExternalShutdownException):
         pass

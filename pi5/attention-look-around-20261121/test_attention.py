@@ -532,6 +532,19 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(gate.ready(now) or gate.seconds >= HOLD_SECONDS)
 
 
+class RestartTests(unittest.TestCase):
+    def test_camera_queue_is_drained_while_waiting_to_restart(self):
+        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
+        node = factory(NS(image_width=1280, image_height=720), None, Queue(maxsize=32), Event())
+        node.attention.stop('done')
+        for i in range(30):
+            node.packets.put(observation(metadata(100. + i * .04), 100. + i * .04))
+        node.now = 101.5
+        node.control()
+        self.assertTrue(node.packets.empty())
+        self.assertFalse(node.overflow.is_set())
+
+
 class SoundTests(unittest.TestCase):
     def test_low_sound_once_when_recognition_is_lost(self):
         factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
