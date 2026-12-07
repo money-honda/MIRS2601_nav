@@ -15,6 +15,7 @@ from attention import Attention, HOLD_SECONDS, LookAround, observation
 from stress_node import StressServer, check_url
 
 
+SETTINGS_FILE = Path(__file__).resolve().parents[2] / 'approach_settings.json'  # at the repository top
 DEFAULT_ROOT = Path('/home/mirs2601/mirs260x_migration')  # runtime: ROS install, logs, camera models and venv
 CODE = Path(__file__).resolve().parents[1] / 'mirs260x_migration'  # approach code: this repository's copy
 HTTP = build_opener(ProxyHandler({}))
@@ -38,13 +39,35 @@ def settings(code):
     return yaw, pitch
 
 
-def read_status(port, yaw, pitch):
+def approach_settings():
+    """Settings changed on site, at the repository top (approach_settings.json)."""
+    values = json.loads(SETTINGS_FILE.read_text(encoding='utf-8'))
+    if type(values.get('require_high_stress')) is not bool:
+        raise ValueError(f'{SETTINGS_FILE.name} の require_high_stress は true か false にしてください')
+    if not all(isinstance(values.get(k, ''), str) for k in ('stress_url', 'stress_ca', 'stress_token_file')):
+        raise ValueError(f'{SETTINGS_FILE.name} の stress_url・stress_ca・stress_token_file は文字列にしてください')
+    return values
+
+
+def apply_stress_settings(args, values):
+    """Command-line options win; otherwise stress evaluation comes from approach_settings.json."""
+    if args.stress_url or args.skip_stress or not values.get('stress_url'):
+        return
+    args.stress_url = values['stress_url']
+    if values.get('stress_ca') and not args.stress_ca:
+        args.stress_ca = Path(values['stress_ca']).expanduser()
+    token_file = values.get('stress_token_file')
+    if token_file and not os.environ.get('STRESS_TOKEN'):  # the token itself is never kept in the repository
+        os.environ['STRESS_TOKEN'] = Path(token_file).expanduser().read_text(encoding='utf-8').strip()
+
+
+def read_status(port, yaw, pitch, prefer=None):
     try:
         with HTTP.open(f'http://127.0.0.1:{port}/target-status', timeout=.25) as response:
             raw = response.read(65537)
         if len(raw) > 65536:
             raise ValueError('Camera status too large')
-        return observation(json.loads(raw), time.time(), yaw, pitch)
+        return observation(json.loads(raw), time.time(), yaw, pitch, prefer)
     except (OSError, ValueError):
         return None, 'カメラの認識結果を待っています'
 
@@ -219,6 +242,8 @@ def main():
                      help='接近を止める、ロボット外縁から対象までの距離[m](0.5～5)。既存の設定がこれより大きければそちらを使う')
     cli.add_argument('--require-arrival', action='store_true')
     args = cli.parse_args()
+    if not args.demo:
+        apply_stress_settings(args, approach_settings())
     if args.stress_url:
         try:
             check_url(args.stress_url)

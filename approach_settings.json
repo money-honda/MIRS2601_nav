@@ -1,0 +1,6 @@
+{
+  "require_high_stress": false,
+  "stress_url": "https://100.64.96.104:8443/",
+  "stress_ca": "/home/mirs2601/attention-stress-test-20261204/cert.pem",
+  "stress_token_file": "/home/mirs2601/attention-stress-test-20261204/stress.token"
+}

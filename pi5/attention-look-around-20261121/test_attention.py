@@ -22,6 +22,83 @@ def metadata(stamp, person='P01', session='camera'):
                              face_bbox_xywh=[600, 160, 80, 90])])
 
 
+class StressSettingsTests(unittest.TestCase):
+    def test_settings_file_fills_stress_options_but_command_line_wins(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from run import apply_stress_settings
+        with tempfile.TemporaryDirectory() as folder:
+            token = Path(folder, 'stress.token')
+            token.write_text('secret\n')
+            values = dict(stress_url='https://example:8443/', stress_ca='~/cert.pem', stress_token_file=str(token))
+            with patch.dict(os.environ, clear=True):
+                args = NS(stress_url=None, skip_stress=False, stress_ca=None)
+                apply_stress_settings(args, values)
+                self.assertEqual((args.stress_url, os.environ['STRESS_TOKEN']), ('https://example:8443/', 'secret'))
+                self.assertEqual(args.stress_ca, Path('~/cert.pem').expanduser())
+            given = NS(stress_url='https://other/', skip_stress=False, stress_ca=None)
+            apply_stress_settings(given, values)
+            self.assertEqual(given.stress_url, 'https://other/')
+            skipped = NS(stress_url=None, skip_stress=True, stress_ca=None)
+            apply_stress_settings(skipped, values)
+            self.assertIsNone(skipped.stress_url)
+
+
+class StressTargetTests(unittest.TestCase):
+    def node(self, require_high):
+        class Legacy(SimulatedLegacy):
+            def create_subscription(self, *_args):
+                pass
+        factory = controller_class(NS(GazeApproach=Legacy), NS(Request=NS, Response=NS),
+                                   stress_type=object, require_high=require_high)
+        node = factory(NS(image_width=1280, image_height=720), None, Queue())
+        node.attention.current = observation(metadata(100., 'A'), 100.)[0]
+        return node
+
+    def verdict(self, person, high):
+        return NS(data=json.dumps(dict(session='camera', person=person, stamp=100., high=high)))
+
+    def test_low_stress_is_approached_only_when_not_required(self):
+        strict, relaxed = self.node(True), self.node(False)
+        for node in (strict, relaxed):
+            node.on_stress(self.verdict('A', False))
+        self.assertFalse(strict.stress_passed(101.))
+        self.assertTrue(relaxed.stress_passed(101.))
+
+    def test_only_the_measured_face_is_approached(self):
+        node = self.node(False)
+        node.on_stress(self.verdict('B', True))
+        self.assertFalse(node.stress_passed(101.))           # A is counted, B was measured
+
+    def test_measured_face_is_preferred_among_several_people(self):
+        node = self.node(False)
+        node.attention.current = None
+        node.on_stress(self.verdict('B', False))
+        self.assertEqual(node.preferred_person, 'B')
+
+
+class SeveralPeopleTests(unittest.TestCase):
+    def view(self, *people, prefer=None):
+        row = dict(metadata(100.), people=[dict(metadata(100., person)['people'][0], face_bbox_xywh=box)
+                                           for person, box in people])
+        return observation(row, 100., prefer=prefer)
+
+    def test_biggest_face_is_taken_instead_of_waiting(self):
+        seen, _ = self.view(('A', [100, 100, 40, 50]), ('B', [600, 160, 80, 90]))
+        self.assertEqual(seen.person, 'B')
+
+    def test_the_face_id_being_counted_is_kept(self):
+        seen, _ = self.view(('A', [100, 100, 40, 50]), ('B', [600, 160, 80, 90]), prefer='A')
+        self.assertEqual(seen.person, 'A')
+
+    def test_unconfirmed_bystander_is_ignored(self):
+        row = dict(metadata(100., 'A'))
+        row['people'].append(dict(row['people'][0], person_id='X', identity_state='candidate',
+                                  face_bbox_xywh=[0, 0, 300, 300]))
+        self.assertEqual(observation(row, 100.)[0].person, 'A')
+
+
 class GateTests(unittest.TestCase):
     def setUp(self):
         self.gate = Attention()

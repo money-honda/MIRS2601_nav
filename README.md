@@ -10,6 +10,8 @@ python3 run.py --demo                # カメラなしの模擬
 make approach ARGS="--skip-stress"   # 障害物停止ONの確認・LiDAR監視つきで接近
 ```
 
+現場で変える設定はリポジトリ直下の `approach_settings.json`。ストレス評価は `stress_url`(評価サーバー、Jetson)・`stress_ca`(証明書)・`stress_token_file`(トークンのファイル。トークン自体はリポジトリに入れない)で指定する。`stress_url` を空にするか `--skip-stress` を付けるとストレス評価なしで接近する。コマンドの `--stress-url` などを付けた場合はそちらが優先される。ストレス評価を使うときは、ストレスを測った顔の人に接近する。`"require_high_stress": false` ならその値に関係なく接近し、`true` ならしきい値(`--stress-threshold`、既定66)以上と判定されたときだけ接近する。複数人が映っているときは待たずに、確認中の顔IDの人、次にストレスを測った顔IDの人、いなければ一番大きく映った顔の人を選ぶ。
+
 停止位置はロボット外縁から0.70m(`--stop-clearance 0.5` などで変更)。カメラのプレビューは http://127.0.0.1:8786 。その他のオプションは `python3 run.py --help`。試験の中身と各オプションの詳細は [pi5/attention-look-around-20261121/README.md](pi5/attention-look-around-20261121/README.md)、リポジトリ全体の構成は [PROGRAMS.md](PROGRAMS.md)、Pi 4 からの音声は [SETUP.README.md](SETUP.README.md) を参照する。
 
 実機の走行は、動力と周囲、すぐに止める手段を現場で確認してから行う。止めるときは `Ctrl+C`。

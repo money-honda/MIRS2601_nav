@@ -58,7 +58,7 @@ def chime(times=1, low=False):
         print(f'認識音を鳴らせません: {exc}', flush=True)
 
 
-def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
+def controller_class(legacy, trigger, *, search_only=False, stress_type=None, require_high=True):
     class Controller(legacy.GazeApproach):
         def __init__(self, config, settings, packets):
             self.attention = Attention()
@@ -80,6 +80,15 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             if stress_type is not None:
                 self.create_subscription(stress_type, '/stress/result', self.on_stress, 10)
 
+        @property
+        def preferred_person(self):
+            """Face ID to keep when several people are in view: the locked one, the one being counted,
+            else the one whose stress was measured."""
+            current = self.attention.current
+            identity = (self.attention.locked or (current.identity if current is not None else None)
+                        or (self.verdict[0] if self.verdict else None))
+            return identity[1] if identity else None
+
         def on_stress(self, message):
             try:
                 value = json.loads(message.data)
@@ -93,7 +102,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             if self.verdict is None:
                 return False
             identity, stamp, high = self.verdict
-            return high and identity == self.attention.current.identity and -.1 <= now - stamp <= VERDICT_AGE
+            # Approach only the face whose stress was measured; require_high=False ignores the value itself.
+            return ((high or not require_high) and identity == self.attention.current.identity
+                    and -.1 <= now - stamp <= VERDICT_AGE)
 
         def on_target(self, _message):
             # The local camera reader is the sole source for this trial.
@@ -441,7 +452,8 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             if not self.attention.ready(now) or now - self.last_preview < .25:
                 return
             if not self.stress_passed(now):
-                self.attention.reason = f'{HOLD_SECONDS:g}秒確認済み・ストレス評価がしきい値以上になるのを待っています'
+                self.attention.reason = (f'{HOLD_SECONDS:g}秒確認済み・ストレス評価がしきい値以上になるのを待っています'
+                                         if require_high else f'{HOLD_SECONDS:g}秒確認済み・この人のストレス評価を待っています')
                 return
             self.last_preview = now
             current = self.attention.current
@@ -465,7 +477,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
 
 def drive(args, camera, angles):
     import fcntl
-    from run import CODE, read_status, stress_node
+    from run import CODE, approach_settings, read_status, stress_node
 
     import importlib.util
 
@@ -499,11 +511,15 @@ def drive(args, camera, angles):
         else:
             print(f'走行を許可した試験・外縁からの停止判定 {center_distance - shape.robot_radius_m:.2f}m', flush=True)
         stress_type = None
+        require_high = approach_settings()['require_high_stress']
         if args.stress_url and not args.search_only and not getattr(args, 'skip_stress', False):
             from std_msgs.msg import String as stress_type
+            if not require_high:  # still only the face whose stress was measured
+                print('ストレスを測った人に、値に関係なく接近します(approach_settings.json の require_high_stress: false)',
+                      flush=True)
         with camera(args) as child, stress_node(args):
             outcome = run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,
-                     search_only=args.search_only, stress_type=stress_type,
+                     search_only=args.search_only, stress_type=stress_type, require_high=require_high,
                      repeat=not (args.search_only or args.require_arrival))
         if args.require_arrival:
             if outcome not in ('arrived', 'at_standoff'):
@@ -512,7 +528,7 @@ def drive(args, camera, angles):
 
 
 def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False,
-             stress_type=None, repeat=False):
+             stress_type=None, require_high=True, repeat=False):
     packets = Queue(maxsize=32)
     stop = threading.Event()
 
@@ -521,7 +537,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
             if child is not None and child.poll() is not None:
                 row = None, '人物認識カメラが終了しました'
             else:
-                row = read_status(port, *angles)
+                row = read_status(port, *angles, node.preferred_person)
             try:
                 packets.put_nowait(row)
             except Full:
@@ -544,7 +560,8 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
     node = None
     worker = threading.Thread(target=poll_camera, daemon=True)
     try:
-        controller = controller_class(legacy, trigger, search_only=search_only, stress_type=stress_type)
+        controller = controller_class(legacy, trigger, search_only=search_only, stress_type=stress_type,
+                                      require_high=require_high)
         node = controller(config, settings, packets)
         node.subscribe_map()
         worker.start()
