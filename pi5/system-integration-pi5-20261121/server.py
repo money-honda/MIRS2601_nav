@@ -80,6 +80,7 @@ class SessionStore:
         response['stress'] = (current.get('stress') or {}).get('status')
         response['approach'] = current.get('approach')
         return {**response, 'service': SERVICE, 'mode': self.mode, 'stress_enabled': self.stress_enabled,
+                'approach_enabled': self.approach_enabled,
                 'game_available': self.game_available, 'record_answers': self.record_answers,
                 'survey_completed': current.get('survey_completed', False),
                 'survey_saved': bool(current.get('survey'))}
@@ -94,8 +95,15 @@ class SessionStore:
             record = {'id': uuid4().hex, 'mode': self.mode, 'started_at': utc(), 'events': [],
                       'approach': 'simulated' if self.mode == 'demo' else 'stationary_bench',
                       'survey_completed': False, 'stress': None}
-            next_phase = 'consent' if self.stress_enabled else 'survey'
-            self.transition(record, next_phase, 'session_started', SURVEY_SECONDS)
+            if self.stress_enabled:
+                next_phase = 'consent'
+            elif self.approach_enabled:
+                next_phase = 'approach'
+                record['approach'] = 'pending'
+            else:
+                next_phase = 'survey'
+            seconds = None if next_phase == 'approach' else SURVEY_SECONDS
+            self.transition(record, next_phase, 'session_started', seconds)
             return self.view()
         if not record or args.get('id') != record['id']:
             raise InvalidEvent('このセッションは終了しました')
@@ -216,8 +224,9 @@ class Handler(BaseHTTPRequestHandler):
         file, mime = ASSETS[path]
         try:
             data = (ROOT / file).read_bytes()
-            if path == '/game':
-                bridge = (ROOT / 'web/game-select.js').read_bytes()
+            if path in ('/game', '/games/Morio'):
+                name = 'game-select.js' if path == '/game' else 'morio-exit.js'
+                bridge = (ROOT / 'web' / name).read_bytes()
                 # TurboWarp's embedded runtime also contains this text.
                 body, closing, tail = data.rpartition(b'</body>')
                 data = body + b'<script>' + bridge + b'</script>' + closing + tail
@@ -234,6 +243,8 @@ class Handler(BaseHTTPRequestHandler):
                 # The parent embeds the game with an opaque origin and Gamepad permission.
                 csp = csp.replace("script-src 'self' ", "script-src ").replace("img-src 'self' ", "img-src ")
                 csp = csp.replace("media-src 'self' ", "media-src ").replace("font-src 'self' ", "font-src ")
+            if path == '/games/Morio':
+                csp = csp.replace('connect-src data:', "connect-src 'self' data:")
         elif path == '/standby':
             csp = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'"
         elif path == '/':
@@ -380,8 +391,8 @@ def main():
     parser.add_argument('--enable-stress', action='store_true')
     parser.add_argument('--enable-approach', action='store_true')
     args = parser.parse_args()
-    if args.enable_approach and not args.enable_stress:
-        parser.error('--enable-approach には --enable-stress が必要です')
+    if args.enable_approach and args.mode != 'bench':
+        parser.error('--enable-approach には --mode bench が必要です')
     try:
         record_answers = load_record_answers()
     except (OSError, ValueError) as error:
@@ -408,6 +419,7 @@ def main():
             existing and existing.get('mode') == args.mode
             and existing.get('stress_enabled') is args.enable_stress
             and existing.get('record_answers') is record_answers
+            and existing.get('approach_enabled') is args.enable_approach
             and not args.enable_stress and args.data_dir == ROOT / 'data'
         ):
             print(f'統合試験版は起動済みです。ブラウザーで http://127.0.0.1:{args.port}/ を開いてください。')

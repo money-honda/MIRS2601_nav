@@ -26,6 +26,17 @@ class FlowTests(unittest.TestCase):
     def saved(self):
         return json.loads((self.root / f'{self.session_id}.json').read_text(encoding='utf-8'))
 
+    def test_showcase_starts_approach_without_stress_or_survey_deadline(self):
+        self.state = SessionStore(self.root, 'bench', True, False, approach_enabled=True)
+        view = self.state.apply('start', {})
+        self.session_id = view['id']
+        self.assertEqual(view['phase'], 'approach')
+        self.assertIsNone(view['deadline'])
+        self.assertIsNone(view['stress'])
+        with self.assertRaises(InvalidEvent):
+            self.event('survey', answers=[1] * 20)
+        self.assertEqual(self.event('cancel')['phase'], 'approach_stopping')
+
     def test_completed_stress_waits_for_approach_before_accepting_answers(self):
         self.state.approach_enabled = True
         self.event('consent', allow=True)

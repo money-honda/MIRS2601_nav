@@ -70,7 +70,7 @@ function render(next) {
   if (activeKey === key) return;
   activeKey = key;
   if (state.phase === 'game' && state.game === 'Morio') {
-    location.replace('/games/Morio');
+    location.replace('/games/Morio?id=' + encodeURIComponent(state.id));
     return;
   }
   document.getElementById('mode').textContent = state.mode === 'demo' ? 'PCデモ・走行模擬' : '停止状態での統合試験';
@@ -88,6 +88,7 @@ function render(next) {
     case 'idle':
       title.textContent = 'セルフチェック';
       message.textContent = state.mode === 'demo' ? '接近・停止を模擬し、コントローラー版の20問を試せます。' :
+        state.approach_enabled ? '開始すると人を探して近づきます。周囲と機体の停止を確認してください。' :
         '設置試験用です。機体を停止させてから開始してください。';
       button('チェックを開始', () => post('start', {}));
       break;
