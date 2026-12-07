@@ -76,6 +76,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             self.mismatch_since = None
             self.locked_at = None
             self.lost_notified = False
+            self.command_seen = None  # (monotonic, linear, angular) of the last /cmd_vel from any sender
             super().__init__(config, settings, enable_motion=True, obstacle_stop=True)
             if stress_type is not None:
                 self.create_subscription(stress_type, '/stress/result', self.on_stress, 10)
@@ -89,18 +90,47 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                         or (self.verdict[0] if self.verdict else None))
             return identity[1] if identity else None
 
+        def on_command(self, message):
+            self.command_seen = (time.monotonic(), message.linear.x, message.angular.z)
+
         def on_guard(self, message):
-            """Say once when the independent guard holds a latched stop, and how to release it."""
-            was = (self.guard or {}).get('latched')
+            """Say once when the independent guard latches its stop: what stopped it, and how to release it."""
+            first = self.guard is None
+            before = self.guard or {}
             super().on_guard(message)
             guard = self.guard or {}
-            if guard.get('latched') and not was:
-                cause = ('この試行の開始前から保持されています' if was is None else
-                         f'走行中に保持されました(スキャン経過 {guard.get("scan_age_s", math.nan):.2f}秒・'
-                         f'スキャン正常={guard.get("filtered_scan_healthy")}。0.5秒超ならLiDAR遅れ、'
-                         'そうでなければ走行指令が0.3秒以上途切れた)')
-                print(f'停止処理の異常停止: {cause}。周囲を確認し、リポジトリ直下で make release を実行してください',
-                      flush=True)
+            if guard.get('latched') and not before.get('latched'):
+                print(self.latch_report(None if first else before, guard), flush=True)
+
+        def latch_report(self, before, guard):
+            """The guard publishes only 'latched_stop'; rebuild its cause (StopGate.decide order) from what is seen here."""
+            hint = '周囲を確認し、リポジトリ直下で make release を実行してください'
+            if before is None:
+                return f'停止処理の異常停止: この試行の開始前から保持されています(原因はその時の試行の表示を参照)。{hint}'
+            age = guard.get('scan_age_s', math.nan)
+            try:
+                senders, safe = self.count_publishers('/cmd_vel'), self.count_publishers('/cmd_vel_safe')
+            except Exception:  # node already shutting down
+                senders = safe = None
+            seen = self.command_seen
+            gap = time.monotonic() - seen[0] if seen else math.inf
+            if not age < .5:
+                cause = f'LiDARスキャンが{age:.2f}秒届いていません(scan_stale)'
+            elif senders is not None and (senders > 1 or safe != 1):
+                cause = f'走行指令の送信元が不正です(/cmd_vel {senders}個・/cmd_vel_safe {safe}個, command_endpoints)'
+            elif not guard.get('filtered_scan_healthy', True):
+                cause = f'LiDARスキャンが不正と判定されました({guard.get("scan_reason")}, invalid_scan)'
+            elif gap >= .3:
+                cause = f'走行中の指令が{gap:.2f}秒途切れました(command_stale)'
+            else:
+                cause = '特定できません'
+            last = f'速度{seen[1]:.2f}m/s・旋回{seen[2]:.2f}rad/s・{gap:.2f}秒前' if seen else 'なし'
+            return (f'停止処理の異常停止(走行中): {cause}\n'
+                    f'  直前の停止処理: 判定={before.get("reason")} スキャン={before.get("scan_reason")} '
+                    f'走行={before.get("motion_reason")} スキャン経過={before.get("scan_age_s", math.nan):.2f}秒\n'
+                    f'  最後の走行指令: {last}\n'
+                    f'  試行の状態: {getattr(self, "state", None)} {getattr(self, "message", "")}\n'
+                    f'  {hint}')
 
         def on_stress(self, message):
             try:
@@ -234,6 +264,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
 
         def subscribe_map(self):
             """Keep the latest /map_dynamic, as the independent guard does (real runs only)."""
+            self.create_subscription(legacy.base.Twist, '/cmd_vel', self.on_command, 10)  # for latch_report
             from nav_msgs.msg import OccupancyGrid
             from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
             import numpy

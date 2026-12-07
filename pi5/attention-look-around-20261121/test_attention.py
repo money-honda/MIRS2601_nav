@@ -30,15 +30,28 @@ class GuardLatchTests(unittest.TestCase):
         class Legacy(SimulatedLegacy):
             def on_guard(self, message):
                 self.guard = json.loads(message.data)
+
+            def count_publishers(self, topic):
+                return 1
         node = controller_class(NS(GazeApproach=Legacy), NS(Request=NS, Response=NS))(
             NS(image_width=1280, image_height=720), None, Queue())
-        node.guard = {'latched': False}
+        node.guard = {'latched': False, 'reason': 'clear', 'scan_age_s': .1}
         out = io.StringIO()
         with redirect_stdout(out):
             for _ in range(3):
                 node.on_guard(NS(data=json.dumps({'latched': True, 'scan_age_s': .8})))
         self.assertEqual(out.getvalue().count('make release'), 1)
-        self.assertIn('走行中', out.getvalue())
+        self.assertIn('scan_stale', out.getvalue())
+        node.guard = {'latched': False}
+        node.on_command(NS(linear=NS(x=0.), angular=NS(z=.5)))
+        node.command_seen = (node.command_seen[0] - 1., 0., .5)
+        with redirect_stdout(out):
+            node.on_guard(NS(data=json.dumps({'latched': True, 'scan_age_s': .1, 'filtered_scan_healthy': True})))
+        self.assertIn('command_stale', out.getvalue())
+        node.guard = None
+        with redirect_stdout(out):
+            node.on_guard(NS(data=json.dumps({'latched': True})))
+        self.assertIn('開始前から', out.getvalue())
 
 
 class StressSettingsTests(unittest.TestCase):
