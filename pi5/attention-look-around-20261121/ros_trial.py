@@ -17,11 +17,11 @@ VERDICT_AGE = 10.
 PERSON_HOLD = 3.
 
 
-def chime():
-    """Short sound on the Pi 4 speaker (LAN sink, SETUP.README.md) when a person is recognized. Never blocks."""
+def chime(times=1):
+    """Sound on the Pi 4 speaker (LAN sink, SETUP.README.md): once = person recognized, twice = arrived. Never blocks."""
+    play = 'paplay -d mirs_pi4 /usr/share/sounds/freedesktop/stereo/complete.oga'
     try:
-        subprocess.Popen(['paplay', '-d', 'mirs_pi4', '/usr/share/sounds/freedesktop/stereo/complete.oga'],
-                         stdin=subprocess.DEVNULL)
+        subprocess.Popen(['sh', '-c', ';'.join([play] * times)], stdin=subprocess.DEVNULL)
     except OSError as exc:
         print(f'認識音を鳴らせません: {exc}', flush=True)
 
@@ -100,6 +100,8 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             return 0., track.image_error(self.config)
 
         def finish(self, state, message):
+            if state == 'arrived':
+                chime(2)
             if getattr(self, 'lidar_range', None) is not None:
                 print(f'LiDAR距離 {self.lidar_range:.2f}m / 停止距離 {self.settings.stop_distance_m:.2f}m (中心間)', flush=True)
             self.attention.stop(message)
