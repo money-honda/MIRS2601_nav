@@ -1,4 +1,20 @@
-# 起動、人探し、5秒確認、接近の試験
+# MIRS2601 プログラム一覧
+
+| 機能 | GitHubで参照する場所 |
+| --- | --- |
+| 発表会の統合（接近 → セルフチェック → ゲーム） | [起動手順](pi5/system-integration-pi5-20261121/README.md#発表会用pi-5) · [統合サーバー](pi5/system-integration-pi5-20261121/server.py) |
+| 人探し・接近 | [単体試験の手順](pi5/attention-look-around-20261121/README.md#発表会用の接近プログラム) · [新版の起動スクリプト](pi5/attention-look-around-20261121/approach-v2.sh) · [旧版](pi5/attention-look-around-20261121/run.py) |
+| セルフチェックとゲーム | [単体起動](pi5/system-integration-pi5-20261121/survey_games.py) · [画面とゲーム本体](pi5/system-integration-pi5-20261121/content/) · [画面制御](pi5/system-integration-pi5-20261121/web/) |
+| ストレス推定（別試験） | [Jetsonとの接続手順](pi5/system-integration-pi5-20261121/README.md#jetsonでのストレス推定) |
+| 走行・LiDAR・地図処理 | [Pi 5の走行環境](pi5/mirs260x_migration/) · [機体制御](src/MIRS2601_robot_control/) · [ナビゲーション](src/navigation/) |
+| ESP32 | [ファームウェア](pi5/mirs260x_migration/firmware/) |
+| PC用ツールと過去の試験 | [PC用プログラム](pc/) · [Pi 5の実験・調整履歴](pi5/mirs260x_migration/updates/) |
+
+ディレクトリ単位で探す場合は [プログラムの配置説明](PROGRAMS.md)、[Pi 5の全フォルダー](pi5/)、[ROS 2の全パッケージ](src/) を参照してください。
+
+---
+
+## リポジトリ直下にある人探し・接近試験の手順
 
 既存のセルフチェックや走行設定とは別の試験版。人物認識カメラの一時IDが1人に確定し、その人の連続した新しい画像で5秒間こちらを向いていた場合に接近条件が成立する。顔の向きで判断する。
 
