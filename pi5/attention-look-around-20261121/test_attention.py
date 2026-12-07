@@ -108,7 +108,11 @@ class StressTargetTests(unittest.TestCase):
         for node in (relaxed, strict):
             node.allow_range = True
             node.on_stress(self.verdict('A', False))
-            node.advance(100.2)                             # gaze total is still 0 s
+            node.advance(100.2)                             # gaze total 0 s: not yet
+            self.assertIsNone(node.attention.locked)
+            node.attention.totals['A'] = 1.
+            node.last_preview = 0.
+            node.advance(100.2)                             # 1 s of gaze is enough with a verdict
         self.assertEqual(relaxed.attention.locked, ('camera', 'A'))
         self.assertIsNone(strict.attention.locked)           # low stress with require_high: keep waiting
 

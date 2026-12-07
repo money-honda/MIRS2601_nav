@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from attention import Attention, HOLD_SECONDS, MAX_AGE, LookAround, Observation
 
 TARGET_GRACE_SECONDS = 10.0
+STRESS_HOLD_SECONDS = 1.0  # gaze total still needed once this face's stress verdict is in (else HOLD_SECONDS)
 
 
 VERDICT_AGE = 10.
@@ -494,8 +495,8 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                         self.finish('error', result.message)
                 return
             measured = self.stress_passed(now)
-            # A stress verdict for this face (its window already took ~2 s of this face) starts the approach at once.
-            hold = 0. if stress_type is not None and measured else HOLD_SECONDS
+            # A stress verdict for this face (its window already took ~2 s of this face) shortens the gaze check.
+            hold = STRESS_HOLD_SECONDS if stress_type is not None and measured else HOLD_SECONDS
             if not self.attention.ready(now, hold) or now - self.last_preview < .25:
                 return
             if not measured:
