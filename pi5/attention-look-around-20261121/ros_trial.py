@@ -241,7 +241,7 @@ def controller_class(legacy, trigger, *, search_only=False):
     return Controller
 
 
-def drive(args, camera, angles):
+def drive(args, camera, angles, *, make_controller=controller_class, max_motion_seconds=None):
     import fcntl
     from run import read_status
 
@@ -262,7 +262,7 @@ def drive(args, camera, angles):
             raise RuntimeError('本体の障害物停止がOFFです。この試験にはONが必要です')
         shape = legacy.SHAPE_SETTINGS
         center_distance = shape.robot_radius_m + max(1.10, shape.human_clearance_m)
-        settings = legacy.ShapeApproachSettings(linear_mps=.1, angular_rps=.4, max_duration_s=None,
+        settings = legacy.ShapeApproachSettings(linear_mps=.1, angular_rps=.4, max_duration_s=max_motion_seconds,
             stop_distance_m=center_distance, reference_distance_m=max(1.5, center_distance+.1))
         config = legacy.base.Configuration.load(root/'tools/camera_approach/config.json')
         if args.search_only:
@@ -271,14 +271,15 @@ def drive(args, camera, angles):
             print(f'走行を許可した試験・外縁からの停止判定 {center_distance - shape.robot_radius_m:.2f}m', flush=True)
         with camera(args) as child:
             outcome = run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,
-                     search_only=args.search_only)
+                     search_only=args.search_only, make_controller=make_controller)
         if args.require_arrival:
             if outcome not in ('arrived', 'at_standoff'):
                 raise RuntimeError('対象への到着を確認できませんでした')
             wait_zero_output()
 
 
-def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False):
+def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *,
+             search_only=False, make_controller=controller_class):
     packets = Queue(maxsize=32)
     stop = threading.Event()
     overflow = threading.Event()
@@ -306,7 +307,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
     node = None
     worker = threading.Thread(target=poll_camera, daemon=True)
     try:
-        controller = controller_class(legacy, trigger, search_only=search_only)
+        controller = make_controller(legacy, trigger, search_only=search_only)
         node = controller(config, settings, packets, overflow)
         worker.start()
         while base.rclpy.ok():
