@@ -130,6 +130,10 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                 chime(2)
             if getattr(self, 'lidar_range', None) is not None:
                 print(f'LiDAR距離 {self.lidar_range:.2f}m / 停止距離 {self.settings.stop_distance_m:.2f}m (中心間)', flush=True)
+            points = getattr(getattr(self, 'live', None), 'points', None)
+            if points and 'near_obstacle' in message:
+                x, y = min(points, key=lambda point: math.hypot(*point))
+                print(f'最も近いLiDAR点: x={x:.2f}m(前) y={y:.2f}m(左) 距離{math.hypot(x, y):.2f}m', flush=True)
             self.attention.stop(message)
             super().finish(state, message)
 
