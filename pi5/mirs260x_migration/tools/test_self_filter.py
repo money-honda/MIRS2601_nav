@@ -98,6 +98,24 @@ class SelfFilterTests(unittest.TestCase):
         self.assertFalse(live.direction_clear(.1, known_free=lambda x,y:False)[0])
         self.assertTrue(live.direction_clear(.1, known_free=lambda x,y:True)[0])
 
+    def test_tiny_post_shadow_hole_is_accepted_only_with_independent_map_check(self):
+        values = [6.]*1080; inc = 2*math.pi/1080
+        lx, ly, yaw = self.model.laser
+        x, y = .30, -.246                                  # corridor sample inside a front post's shadow
+        i = round(((math.atan2(y-ly, x-lx)-yaw+math.pi) % (2*math.pi))/inc) % 1080
+        for k in (i-1, i, i+1): values[k] = math.nan       # 3-ray dropout
+        live = self.live(values)
+        self.assertTrue(live.self_model.shadowed(x, y))
+        self.assertFalse(live.observed(x, y, margin=0.))
+        self.assertTrue(live.bounded_gap(x, y, min_boundary_range=.6))
+        self.assertFalse(live.direction_clear(.1)[0])                            # no map evidence: still stops
+        self.assertFalse(live.direction_clear(.1, post_gap_free=lambda: False)[0])
+        self.assertTrue(live.direction_clear(.1, post_gap_free=lambda: True)[0])
+        near = [6.]*1080                                   # a flank return nearer than the sample: still rejected
+        for k in range(i-1, i+2): near[k] = math.nan
+        near[i+2] = .3
+        self.assertFalse(self.live(near).bounded_gap(x, y, min_boundary_range=.6))
+
     def test_finite_observation_past_post_edge_is_usable(self):
         live = self.live([6.]*1080)
         post = self.model.posts[0]; lx, ly, _ = self.model.laser

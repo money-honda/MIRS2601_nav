@@ -154,7 +154,9 @@ class LiveScan:
         first=index-boundaries[0][0]+1
         last=index+boundaries[1][0]-1
         interior=range(first+2,last-1)
-        if not interior:return False
+        # A hole of only 1-3 rays has no interior beyond the edge beams: the post shadow already
+        # verified above (shadowed, both flanks past the sample) is the whole explanation.
+        if not interior:return True
         for post in model.posts:
             explained=True
             for i in interior:
