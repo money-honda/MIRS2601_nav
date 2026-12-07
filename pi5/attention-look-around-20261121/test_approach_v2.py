@@ -54,6 +54,18 @@ class ApproachV2Tests(unittest.TestCase):
         self.assertFalse(self.node.armed)
         self.assertEqual(self.node.attention.seconds, .25)
 
+    def test_waiting_between_camera_frames_does_not_reset_confirmation(self):
+        self.node.allow_range = True
+        self.frame(100.)
+        for index in range(1, 9):
+            stamp = 100. + index * .25
+            self.packets.put((None, '新しいカメラ画像を待っています'))
+            self.node.now = stamp - .1
+            self.node.control()
+            self.assertFalse(self.node.armed)
+            self.frame(stamp)
+        self.assertTrue(self.node.armed)
+
     def test_confirmed_standoff_during_start_is_preserved(self):
         self.acquire()
 

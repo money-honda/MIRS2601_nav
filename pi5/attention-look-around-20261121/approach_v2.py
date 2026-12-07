@@ -5,7 +5,7 @@ from queue import Empty
 from types import SimpleNamespace
 import time
 
-from attention import Attention, MAX_AGE, MAX_GAP, Observation, WAITING_FACE_DIRECTION
+from attention import Attention, MAX_AGE, MAX_GAP, Observation, STALE_IMAGE, WAITING_FACE_DIRECTION, WAITING_IMAGE
 from ros_trial import controller_class as original_controller, drive
 from run import DEFAULT_ROOT, camera, settings
 
@@ -24,6 +24,9 @@ class ApproachAttention(Attention):
     def feed(self, seen, reason, now):
         if not self.ended and self.locked is None:
             if not isinstance(seen, Observation):
+                if reason in (WAITING_IMAGE, STALE_IMAGE):
+                    super().feed(seen, reason, now)
+                    return
                 if reason == WAITING_FACE_DIRECTION:
                     self.current = None
                     self.reason = reason
