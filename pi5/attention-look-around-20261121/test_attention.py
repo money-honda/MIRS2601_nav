@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from attention import Attention, HOLD_SECONDS, LookAround, Observation, observation
 from ros_trial import controller_class
-from camera_entry import SFACE_THREADS, add_face_threads, add_face_tracking, face_jpeg
+from camera_entry import SFACE_THREADS, add_face_threads, add_face_tracking, face_jpeg, nearest_face
 from stress_node import StressServer, StressWindow, check_url, upload
 from stress_server_tls import FIXED_BASELINE, fixed_baseline, keep_alive, keep_order
 import cv2
@@ -138,6 +138,13 @@ class SeveralPeopleTests(unittest.TestCase):
         row['people'].append(dict(row['people'][0], person_id='X', identity_state='candidate',
                                   face_bbox_xywh=[0, 0, 300, 300]))
         self.assertEqual(observation(row, 100.)[0].person, 'A')
+
+    def test_face_crop_takes_nearest_confirmed_face(self):
+        row = metadata(100., 'A')['people'][0]
+        people = [dict(row, face_bbox_xywh=[0, 0, 40, 50]), dict(row, person_id='B'),
+                  dict(row, person_id='X', identity_state='candidate', face_bbox_xywh=[0, 0, 300, 300])]
+        self.assertEqual(nearest_face(people)['person_id'], 'B')
+        self.assertIsNone(nearest_face(people[2:]))
 
 
 class GateTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 """Start the existing preview with multi-person detection for this process only.
 
-Adds GET /face.jpg: a square crop around the single confirmed face, taken from the
+Adds GET /face.jpg: a square crop around the nearest confirmed face, taken from the
 original capture frame (the stock /frame.jpg is 480px wide with boxes drawn on it).
 """
 from dataclasses import replace
@@ -17,6 +17,12 @@ FULL_SEARCH_EVERY = 2  # every n-th miss also searches the whole frame
 SFACE_THREADS = 2      # Pi 5, face ID alone: 1=71ms, 2=44ms, 3=39ms
 
 
+def nearest_face(people):
+    """Several people in view: the biggest (nearest) confirmed face, or None."""
+    usable = [p for p in people if p.get('identity_state') == 'confirmed' and p.get('face_bbox_xywh') is not None]
+    return max(usable, key=lambda p: p['face_bbox_xywh'][2] * p['face_bbox_xywh'][3], default=None)
+
+
 def add_face_tracking(detector):
     """Once one person is confirmed, process only the area around their face.
 
@@ -26,9 +32,6 @@ def add_face_tracking(detector):
     """
     detect = detector.PersonDetector.detect
 
-    def usable(people):
-        return [p for p in people if p.get('identity_state') == 'confirmed' and p.get('face_bbox_xywh') is not None]
-
     def follow(self, frame):
         lock = getattr(self, 'stress_lock', None)
         if lock:
@@ -36,7 +39,8 @@ def add_face_tracking(detector):
             if not people:
                 lock['misses'] += 1
                 if lock['misses'] % FULL_SEARCH_EVERY == 0:
-                    people = [p for p in usable(detect(self, frame)) if p['person_id'] == lock['person']]
+                    people = [p for p in detect(self, frame) if p.get('person_id') == lock['person']
+                              and p.get('identity_state') == 'confirmed' and p.get('face_bbox_xywh') is not None]
             if people:
                 lock.update(box=people[0]['face_bbox_xywh'], seen=time.monotonic(), misses=0)
                 return people
@@ -45,8 +49,7 @@ def add_face_tracking(detector):
             self.stress_lock = None
             self.identity.release()
         people = detect(self, frame)
-        # Several people in view: evaluate and approach the biggest (nearest) face only.
-        person = max(usable(people), key=lambda p: p['face_bbox_xywh'][2] * p['face_bbox_xywh'][3], default=None)
+        person = nearest_face(people)  # evaluate and approach this one only
         if person:
             self.identity.select(person['person_id'])
             self.stress_lock = dict(person=person['person_id'], box=person['face_bbox_xywh'],
@@ -116,12 +119,13 @@ def add_face_endpoint(preview, detector, state):
                     return self.send_error(403)
                 try:
                     frame, people, stamp, session = latest['face']
-                    if time.time() - stamp > 2 or len(people) != 1 or people[0].get('identity_state') != 'confirmed':
+                    face = nearest_face(people)  # bystanders do not block the evaluation
+                    if time.time() - stamp > 2 or face is None:
                         raise ValueError
-                    person = people[0]['person_id']
-                    body = face_jpeg(frame, people[0]['face_bbox_xywh'])
+                    person = face['person_id']
+                    body = face_jpeg(frame, face['face_bbox_xywh'])
                 except (KeyError, TypeError, ValueError):
-                    return self.send_error(503, 'No single confirmed face')
+                    return self.send_error(503, 'No confirmed face')
                 self.send_response(200)
                 for name, value in (('Content-Type', 'image/jpeg'), ('Content-Length', str(len(body))),
                                     ('Cache-Control', 'no-store'), ('X-Stamp', repr(stamp)),
