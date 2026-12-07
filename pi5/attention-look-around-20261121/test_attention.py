@@ -516,6 +516,21 @@ class StressTests(unittest.TestCase):
         self.assertEqual(node.moves, ['forward'])
 
 
+class SoundTests(unittest.TestCase):
+    def test_low_sound_once_when_recognition_is_lost(self):
+        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
+        node = factory(NS(image_width=1280, image_height=720), None, Queue(), Event())
+        with patch('ros_trial.chime') as chime:
+            for i in range(3):
+                node.now = 100. + i * .25
+                node.packets.put(observation(metadata(node.now), node.now))
+                node.control()
+            for seconds in (101., 104., 110.):
+                node.now = seconds
+                node.control()
+        self.assertEqual([c.kwargs for c in chime.call_args_list], [{}, {'low': True}])
+
+
 class PortTests(unittest.TestCase):
     def test_busy_camera_port_is_skipped(self):
         import socket

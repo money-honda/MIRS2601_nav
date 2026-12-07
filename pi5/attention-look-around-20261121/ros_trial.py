@@ -1,11 +1,14 @@
 """Use the existing LiDAR controller and stop guard after attention qualifies."""
 import json
 import math
+import os
+import struct
 import subprocess
 from queue import Empty, Full, Queue
 import sys
 import threading
 import time
+import wave
 from types import SimpleNamespace
 
 from attention import Attention, HOLD_SECONDS, MAX_AGE, LookAround, Observation
@@ -17,10 +20,32 @@ VERDICT_AGE = 10.
 PERSON_HOLD = 3.
 
 
-def chime(times=1):
-    """Sound on the Pi 4 speaker (LAN sink, SETUP.README.md): once = person recognized, twice = arrived. Never blocks."""
+LOW_TONE = '/tmp/mirs_lost_tone.wav'
+
+
+def low_tone():
+    """A 300 Hz tone after 0.4 s of lead-in silence (short sounds lose their start on the idle LAN sink)."""
+    if not os.path.exists(LOW_TONE):
+        rate = 48000
+        frames = bytearray(rate * 4 * 4 // 10)
+        for i in range(rate * 6 // 10):
+            sample = int(16000 * math.sin(2 * math.pi * 300 * i / rate) * min(1, (rate * 6 // 10 - i) / 2400))
+            frames += struct.pack('<hh', sample, sample)
+        with wave.open(LOW_TONE, 'wb') as out:
+            out.setnchannels(2)
+            out.setsampwidth(2)
+            out.setframerate(rate)
+            out.writeframes(bytes(frames))
+    return LOW_TONE
+
+
+def chime(times=1, low=False):
+    """Sound on the Pi 4 speaker (LAN sink, SETUP.README.md): once = person recognized, twice = arrived,
+    low tone = recognition lost. Never blocks."""
     play = 'paplay -d mirs_pi4 /usr/share/sounds/freedesktop/stereo/complete.oga'
     try:
+        if low:
+            play = f'paplay -d mirs_pi4 {low_tone()}'
         subprocess.Popen(['sh', '-c', ';'.join([play] * times)], stdin=subprocess.DEVNULL)
     except OSError as exc:
         print(f'認識音を鳴らせません: {exc}', flush=True)
@@ -40,6 +65,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
             self.verdict = None
             self.person_seen = -math.inf
             self.recognized_at = -math.inf
+            self.lost_notified = False
             super().__init__(config, settings, enable_motion=True, obstacle_stop=True)
             if stress_type is not None:
                 self.create_subscription(stress_type, '/stress/result', self.on_stress, 10)
@@ -211,6 +237,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                     if now - self.recognized_at > PERSON_HOLD:  # a confirmed person is in view
                         chime()
                     self.recognized_at = now
+                    self.lost_notified = False
                 if isinstance(seen, Observation):
                     self.person_seen = seen.stamp
                 if search_only and isinstance(seen, Observation) and -.1 <= now - seen.stamp <= MAX_AGE:
@@ -222,6 +249,10 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None):
                         and seen.stamp > self.attention.high_water.stamp):
                     self.attention.current = seen
                 self.attention.feed(None if self.searching else seen, reason, now)
+            if (self.recognized_at > -math.inf and not self.lost_notified
+                    and now - self.recognized_at > PERSON_HOLD):
+                self.lost_notified = True  # once per loss; re-armed when the person is recognized again
+                chime(low=True)
             self.attention.expire(now)
             if self.motion_active and (self.attention.ended or self.attention.current is None):
                 self.zero()
