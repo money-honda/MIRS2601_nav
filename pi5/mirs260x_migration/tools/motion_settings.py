@@ -12,8 +12,8 @@ faults, manual stop and reverse prohibition remain enabled.
 OBSTACLE_STOP_ENABLED = True
 
 # Running target limits [m/s]. Keep 0 < MIN_LINEAR_SPEED <= MAX_LINEAR_SPEED.
-MIN_LINEAR_SPEED = 0.10
-MAX_LINEAR_SPEED = 0.10
+MIN_LINEAR_SPEED = 0.15
+MAX_LINEAR_SPEED = 0.15
 
 # Shared turning ceiling [rad/s], applied by navigation and the output guard.
 # This is a maximum, not a minimum starting output. Keep it finite and positive.
@@ -22,7 +22,7 @@ MAX_ANGULAR_SPEED = 0.60
 # Minimum nonzero target during in-place turns only [rad/s].
 # Set 0.0 to disable. Stops and gentle steering do not receive this minimum.
 # Provisional: actual wheel speed is not measured in open-loop mode.
-MIN_TURN_ANGULAR_SPEED = 0.20
+MIN_TURN_ANGULAR_SPEED = 0.30
 
 # Heading error thresholds [rad]. 0.25 is about 14.3 degrees;
 # 0.02 is about 1.1 degrees. These retain the previous transition conditions.
