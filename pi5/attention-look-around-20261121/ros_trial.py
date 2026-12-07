@@ -89,6 +89,19 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                         or (self.verdict[0] if self.verdict else None))
             return identity[1] if identity else None
 
+        def on_guard(self, message):
+            """Say once when the independent guard holds a latched stop, and how to release it."""
+            was = (self.guard or {}).get('latched')
+            super().on_guard(message)
+            guard = self.guard or {}
+            if guard.get('latched') and not was:
+                cause = ('この試行の開始前から保持されています' if was is None else
+                         f'走行中に保持されました(スキャン経過 {guard.get("scan_age_s", math.nan):.2f}秒・'
+                         f'スキャン正常={guard.get("filtered_scan_healthy")}。0.5秒超ならLiDAR遅れ、'
+                         'そうでなければ走行指令が0.3秒以上途切れた)')
+                print(f'停止処理の異常停止: {cause}。周囲を確認し、リポジトリ直下で make release を実行してください',
+                      flush=True)
+
         def on_stress(self, message):
             try:
                 value = json.loads(message.data)
@@ -556,7 +569,10 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
               '-r', '/camera_approach/status:=/attention_approach/status']
     for action in ('preview', 'start', 'stop', 'heartbeat'):
         remaps.extend(['-r', f'/camera_approach/{action}:=/attention_approach/{action}'])
-    base.rclpy.init(args=remaps)
+    from rclpy.signals import SignalHandlerOptions
+    # Ctrl+C raises KeyboardInterrupt with ROS still up, so finally can send zero; otherwise the guard keeps
+    # the last nonzero command, sees it go stale and latches its stop.
+    base.rclpy.init(args=remaps, signal_handler_options=SignalHandlerOptions.NO)
     node = None
     worker = threading.Thread(target=poll_camera, daemon=True)
     try:
@@ -587,6 +603,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
         if node is not None:
             if base.rclpy.ok():
                 node.zero()
+                time.sleep(.2)  # let the zero reach the guard before the publisher goes away
             node.destroy_node()
         if base.rclpy.ok():
             base.rclpy.shutdown()

@@ -22,6 +22,25 @@ def metadata(stamp, person='P01', session='camera'):
                              face_bbox_xywh=[600, 160, 80, 90])])
 
 
+class GuardLatchTests(unittest.TestCase):
+    def test_latched_guard_is_reported_once_with_release_hint(self):
+        import io
+        from contextlib import redirect_stdout
+
+        class Legacy(SimulatedLegacy):
+            def on_guard(self, message):
+                self.guard = json.loads(message.data)
+        node = controller_class(NS(GazeApproach=Legacy), NS(Request=NS, Response=NS))(
+            NS(image_width=1280, image_height=720), None, Queue())
+        node.guard = {'latched': False}
+        out = io.StringIO()
+        with redirect_stdout(out):
+            for _ in range(3):
+                node.on_guard(NS(data=json.dumps({'latched': True, 'scan_age_s': .8})))
+        self.assertEqual(out.getvalue().count('make release'), 1)
+        self.assertIn('走行中', out.getvalue())
+
+
 class StressSettingsTests(unittest.TestCase):
     def test_settings_file_fills_stress_options_but_command_line_wins(self):
         import os

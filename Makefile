@@ -24,6 +24,11 @@ endif
 
 endif
 
+# 停止処理の異常停止を解除する(周囲と原因を確認してから)。ロボットは動かない。
+.PHONY: release
+release:
+	@bash /home/mirs2601/mirs260x_migration/tools/mirs-command.sh release
+
 .PHONY: approach
 approach:
 	@bash pi5/attention-look-around-20261121/search-only-trial.sh --approach $(ARGS)
