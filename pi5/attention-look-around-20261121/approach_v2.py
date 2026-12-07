@@ -5,7 +5,7 @@ from queue import Empty
 from types import SimpleNamespace
 import time
 
-from attention import Attention, MAX_AGE, MAX_GAP, Observation
+from attention import Attention, MAX_AGE, MAX_GAP, Observation, WAITING_FACE_DIRECTION
 from ros_trial import controller_class as original_controller, drive
 from run import DEFAULT_ROOT, camera, settings
 
@@ -15,7 +15,7 @@ MOTION_LIMIT_SECONDS = 20
 RANGE_RETRY_SECONDS = .25
 
 
-class ContinuousAttention(Attention):
+class ApproachAttention(Attention):
     def reset(self, reason):
         if self.locked is None:
             self.totals.clear()
@@ -24,10 +24,16 @@ class ContinuousAttention(Attention):
     def feed(self, seen, reason, now):
         if not self.ended and self.locked is None:
             if not isinstance(seen, Observation):
-                self.reset(reason)
+                if reason == WAITING_FACE_DIRECTION:
+                    self.current = None
+                    self.reason = reason
+                else:
+                    self.reset(reason)
                 return
             previous = self.current
-            if previous and (previous.identity != seen.identity or seen.stamp - previous.stamp > MAX_GAP):
+            if self.high_water and self.high_water.identity != seen.identity:
+                self.reset(reason)
+            elif previous and seen.stamp - previous.stamp > MAX_GAP:
                 self.reset(reason)
         super().feed(seen, reason, now)
 
@@ -40,7 +46,7 @@ def controller_class(legacy, trigger, *, search_only=False):
     class Controller(guarded_search):
         def __init__(self, config, motion_settings, packets, overflow):
             super().__init__(config, motion_settings, packets, overflow)
-            self.attention = ContinuousAttention()
+            self.attention = ApproachAttention()
             self.deadline = time.monotonic() + SESSION_LIMIT_SECONDS
             self.stage = '人物確認'
 

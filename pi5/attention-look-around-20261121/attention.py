@@ -8,6 +8,7 @@ MAX_GAP = 0.65
 ACQUISITION_GAP = 1.5
 WAITING_IMAGE = '新しいカメラ画像を待っています'
 STALE_IMAGE = 'カメラの判定が古くなりました'
+WAITING_FACE_DIRECTION = '顔がこちらを向くのを待っています'
 HOLD_SECONDS = 2.0
 
 
@@ -64,7 +65,7 @@ def observation(status, now, yaw_limit=45., pitch_limit=50.):
         return None, '同じ人か確認しています'
     yaw, pitch = person.get('head_yaw_deg'), person.get('head_pitch_deg')
     if not number(yaw) or not number(pitch) or abs(yaw) > yaw_limit or abs(pitch) > pitch_limit:
-        return None, '顔がこちらを向くのを待っています'
+        return None, WAITING_FACE_DIRECTION
     width, height = person.get('source_width'), person.get('source_height')
     box = person.get('face_bbox_xywh')
     if not (type(width) is int and type(height) is int and 0 < width <= 8192 and 0 < height <= 8192

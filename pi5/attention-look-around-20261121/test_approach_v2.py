@@ -68,6 +68,31 @@ class ApproachV2Tests(unittest.TestCase):
         self.assertEqual(self.node.state, 'at_standoff')
         self.assertNotIn('forward', self.node.moves)
 
+    def test_look_away_pauses_before_lock_but_stops_during_approach(self):
+        self.node.allow_range = True
+        for frame in range(7):
+            self.frame(100. + frame * .25)
+
+        def look_away(stamp):
+            row = metadata(stamp)
+            row['people'][0]['head_yaw_deg'] = 60
+            self.packets.put(observation(row, stamp))
+            self.node.now = stamp
+            self.node.control()
+
+        look_away(101.75)
+        self.frame(102.)
+        self.assertEqual(self.node.attention.seconds, 1.5)
+        self.assertFalse(self.node.armed)
+        self.frame(102.25)
+        self.frame(102.50)
+        self.assertTrue(self.node.armed)
+        self.frame(102.75)
+        self.assertTrue(self.node.motion_active)
+        look_away(103.)
+        self.assertFalse(self.node.motion_active)
+        self.assertEqual(self.node.state, 'error')
+
     def test_obstacle_during_motion_ends_attempt(self):
         self.acquire()
         self.frame(102.25)
