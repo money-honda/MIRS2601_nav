@@ -48,17 +48,28 @@ def read_status(port, yaw, pitch):
         return None, 'カメラの認識結果を待っています'
 
 
+def free_port(start, tries=20):
+    """First port from start that can be bound on localhost."""
+    for port in range(start, min(start + tries, 65536)):
+        with socket.socket() as probe:
+            try:
+                probe.bind(('127.0.0.1', port))
+                return port
+            except OSError:
+                continue
+    raise RuntimeError(f'カメラ用の空きポートが見つかりません({start}から{tries}個)')
+
+
 @contextmanager
 def camera(args):
     preview = args.root / 'tools/camera_identity_approach/preview.py'
     python = args.root / '.venvs/camera-pose-20261019/bin/python'
     if not preview.is_file() or not python.is_file():
         raise RuntimeError('既存の人物認識カメラまたはPython環境がありません')
-    with socket.socket() as probe:
-        try:
-            probe.bind(('127.0.0.1', args.camera_port))
-        except OSError as exc:
-            raise RuntimeError('カメラ用ポートが使用中です。別のポートを指定してください') from exc
+    port = free_port(args.camera_port)
+    if port != args.camera_port:
+        print(f'カメラ用ポート{args.camera_port}は使用中のため{port}を使います', flush=True)
+        args.camera_port = port  # the stress node and the status reader use this too
     note = ''
     while True:
         devices = sorted(Path('/dev/v4l/by-id').glob('*-video-index0'))

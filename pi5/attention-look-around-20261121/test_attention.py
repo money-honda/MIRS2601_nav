@@ -516,5 +516,15 @@ class StressTests(unittest.TestCase):
         self.assertEqual(node.moves, ['forward'])
 
 
+class PortTests(unittest.TestCase):
+    def test_busy_camera_port_is_skipped(self):
+        import socket
+        from run import free_port
+        with socket.socket() as busy:
+            busy.bind(('127.0.0.1', 0))
+            port = busy.getsockname()[1]
+            self.assertNotEqual(free_port(port), port)
+
+
 if __name__ == '__main__':
     unittest.main()
