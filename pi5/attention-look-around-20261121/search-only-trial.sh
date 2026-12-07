@@ -11,6 +11,8 @@ root=/home/mirs2601/mirs260x_migration
 trial=${TRIAL:-/home/mirs2601/attention-look-around-20261121/run.py}
 settings="$root/tools/motion_settings.py"
 cd "$root"
+mkdir -p "$root/logs"
+exec > >(tee -a "$root/logs/trial-$(date +%Y%m%d-%H%M%S).log") 2>&1  # keep every run's console output
 test -f "$trial"
 
 source /opt/ros/jazzy/setup.bash
