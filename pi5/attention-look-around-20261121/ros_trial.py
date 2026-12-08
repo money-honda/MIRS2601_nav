@@ -61,6 +61,24 @@ def chime(times=1, low=False):
         print(f'認識音を鳴らせません: {exc}', flush=True)
 
 
+def post_shadow_counts_as_seen(live):
+    """H4 loosening, this trial only: a travel-side sample hidden by the robot's own frame post counts as seen.
+    ponytail: an object standing exactly in a post's shadow within ~0.5 m is not caught by this check; the
+    visible-point checks in allows() and the running front_obstacle_stop still apply. Remove this call to restore."""
+    model, direction = getattr(live, 'self_model', None), getattr(live, 'direction_clear', None)
+    if model is None or direction is None:
+        return
+
+    def direction_clear(linear, known_free=None, post_gap_free=None):
+        observed = live.observed
+        live.observed = lambda x, y, margin=.04: observed(x, y, margin=margin) or model.shadowed(x, y)
+        try:
+            return direction(linear, known_free=known_free, post_gap_free=post_gap_free)
+        finally:
+            del live.observed  # back to the class method: the swept-body check stays strict
+    live.direction_clear = direction_clear
+
+
 def controller_class(legacy, trigger, *, search_only=False, stress_type=None, require_high=True, fake_approach=False):
     class Controller(legacy.GazeApproach):
         def __init__(self, config, settings, packets):
@@ -284,6 +302,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
 
         def verified_scan(self, scan):
             live, laser = super().verified_scan(scan)
+            post_shadow_counts_as_seen(live)
             current = getattr(self, 'free_map', None)
             if current is None or time.monotonic() - current[2] > 5:
                 self.map_note = 'なし(地図が5秒以上古い)'

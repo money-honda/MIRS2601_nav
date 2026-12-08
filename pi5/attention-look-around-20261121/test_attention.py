@@ -749,6 +749,26 @@ class MapEvidenceTests(unittest.TestCase):
         self.assertEqual(calls[-1], (None, None))          # a stale map is ignored
 
 
+class PostShadowTests(unittest.TestCase):
+    def test_post_shadow_counts_as_seen_only_for_the_travel_direction(self):
+        from ros_trial import post_shadow_counts_as_seen
+
+        class Live:  # the real LiveScan's shape: direction_clear() and the body sweep both ask observed()
+            self_model = NS(shadowed=lambda x, y: (x, y) == (.31, -.29))
+            def observed(self, x, y, margin=.04):
+                return (x, y) not in ((.31, -.29), (.31, .29))
+            def direction_clear(self, linear, known_free=None, post_gap_free=None):
+                return all(self.observed(x, y, margin=0.) for x, y in self.samples), 'travel_direction_unobserved'
+
+        live = Live()
+        post_shadow_counts_as_seen(live)
+        live.samples = [(.31, -.29)]                       # hidden by the frame post: now accepted
+        self.assertTrue(live.direction_clear(.1)[0])
+        live.samples = [(.31, .29)]                        # unseen without a post shadow: still a stop
+        self.assertFalse(live.direction_clear(.1)[0])
+        self.assertFalse(live.observed(.31, -.29))         # outside direction_clear (body sweep): unchanged
+
+
 class WaitTests(unittest.TestCase):
     def test_transient_obstacle_wait_is_tolerated_then_aborts(self):
         factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
