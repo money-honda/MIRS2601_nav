@@ -35,6 +35,15 @@ camera-uninstall:
 	@if [ "$(PI)" = 5 ]; then bash pi5/camera-forward/pi5_camera.sh uninstall; \
 	else systemctl --user disable --now mirs-camera; fi
 
+# Pi 4 に挿した LiDAR などを Pi 5 に直接挿したように使う(USB/IP): 両方の Pi で make usb-install(Pi 4 が先)。
+.PHONY: usb-install usb-status usb-uninstall
+usb-install:
+	bash pi$(PI)/usb-forward/pi$(PI)_usb.sh install
+usb-status:
+	systemctl status mirs-usb --no-pager; usbip $(if $(filter 5,$(PI)),port,list -l)
+usb-uninstall:
+	bash pi$(PI)/usb-forward/pi$(PI)_usb.sh uninstall
+
 # 停止処理の異常停止を解除する(周囲と原因を確認してから)。ロボットは動かない。
 .PHONY: release
 release:

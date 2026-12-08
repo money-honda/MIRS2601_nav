@@ -100,3 +100,23 @@ make camera-status    # 動作確認。解除は make camera-uninstall
 | 映像が止まった | ケーブルやカメラの抜き差し後は数秒で自動復帰する |
 
 Pi 4 は認証なしで映像を渡す。直結ケーブル専用。
+
+# USB 機器を Pi 4 に挿し、Pi 5 に直接挿したように使う(LiDAR など)
+
+Pi 5 の電流が足りないため、LiDAR は Pi 4 に挿す。USB/IP で、Pi 5 からは直接挿したのと同じ機器・同じ `/dev/serial/by-id/...` に見える(使う側の設定は変えなくてよい)。カメラは対象外(上の「カメラを Pi 4 につなぎ…」の方式で送る)。
+
+両方の Pi で一度だけ実行する(Pi 4 が先):
+
+```bash
+make usb-install   # パスワードを聞かれる。以後は起動時に自動で動き、挿すと数秒で Pi 5 に現れる
+make usb-status    # Pi 4: 貸し出し中の機器 / Pi 5: つながっている機器
+```
+
+貸し出す機器は `pi4/usb-forward/pi4_usb.sh` の `DEVICES`(既定は LiDAR だけ)。追加するときは Pi 4 で機器を挿して `usbip list -l` でベンダー:製品を、`cat /sys/bus/usb/devices/<busid>/serial` でシリアルを調べ、`ベンダー:製品:シリアル` を足して `make usb-install` をやり直す。
+
+| 症状 | 確認すること |
+| --- | --- |
+| Pi 5 に現れない | Pi 4 の `make usb-status` に機器があるか、Pi 5 の `make usb-status`、Pi 5 から `ping 192.168.50.4` |
+| ケーブルや機器を抜き差しした | 数秒でつながり直す。LiDAR のノードは、USB を抜き差ししたときと同じく起動し直す |
+
+Pi 4 は直結ケーブル(192.168.50.0/24)からの接続だけを受け付ける。
