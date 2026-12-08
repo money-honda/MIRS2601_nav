@@ -24,14 +24,16 @@ endif
 
 endif
 
-# Pi 4 のカメラを Pi 5 へ渡す: Pi 4 で make camera-install。以後は起動時に自動で動く。
+# Pi 4 のカメラを Pi 5 の USB カメラのように使う: 両方の Pi で make camera-install(Pi 4 が先)。以後は起動時に自動。
 .PHONY: camera-install camera-status camera-uninstall
 camera-install:
-	bash pi4/camera-forward/pi4_camera.sh install
+	bash pi$(PI)/camera-forward/pi$(PI)_camera.sh install
 camera-status:
-	systemctl --user status mirs-camera --no-pager
+	@if [ "$(PI)" = 5 ]; then systemctl status mirs-pi4-camera --no-pager; ls -l /dev/v4l/by-id; \
+	else systemctl --user status mirs-camera --no-pager; fi
 camera-uninstall:
-	systemctl --user disable --now mirs-camera
+	@if [ "$(PI)" = 5 ]; then bash pi5/camera-forward/pi5_camera.sh uninstall; \
+	else systemctl --user disable --now mirs-camera; fi
 
 # 停止処理の異常停止を解除する(周囲と原因を確認してから)。ロボットは動かない。
 .PHONY: release
