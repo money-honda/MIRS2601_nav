@@ -23,8 +23,9 @@ MISMATCH_SECONDS = 3.  # LiDAR/camera position disagreement must persist this lo
 MISMATCH_DEG = 15.  # allowed direction gap (base_link) between the LiDAR track and the camera face placed at the LiDAR range
 TURN_SETTLE_SECONDS = .4  # images captured before this long after a turn output are not compared (.15 before H4)
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
-# from the runtime folder, so on-site tuning there applies to this trial as well; all code comes from the repo.
-SHARED_MODULES = ('motion_settings', 'robot_shape_settings', 'self_filter_model', 'encoder_runtime')
+# from the runtime folder, so on-site tuning there applies to this trial as well; all other code comes from the repo.
+# robot_geometry: front_obstacle_stop checks its GEOMETRY_SETTINGS_ID, so the trial must use the guard's copy.
+SHARED_MODULES = ('motion_settings', 'robot_shape_settings', 'robot_geometry', 'self_filter_model', 'encoder_runtime')
 WAIT_SECONDS = 3.  # stopped, waiting for a transient obstacle/unobserved frame to clear before giving up
 RESTART_SECONDS = 10.  # pause after a finished attempt before the next search (also expires old verdicts)
 
