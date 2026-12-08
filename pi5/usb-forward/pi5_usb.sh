@@ -9,13 +9,20 @@ PI4_IP=${PI4_IP:-192.168.50.4}
 
 case "${1:-}" in
 run)
-    # root で動く(systemd)。Pi 4 が貸し出している機器を全部つなぐ。抜き差しやケーブル断の後も3秒ごとにつなぎ直す。
-    # 使用中の機器は一覧に出ないので、二重につながない。
+    # root で動く(systemd)。Pi 4 が貸し出している機器を全部つなぐ。使用中の機器は一覧に出ないので、二重につながない。
+    # usbip list -r は機器名辞書の読み込みで 1 回 0.5 秒ほど CPU を使う。そこで、つながっている数が
+    # これまでの最大より少ない間(起動直後・抜き差し・ケーブル断)は 3 秒ごと、全部つながっている間は 30 秒ごとに問い合わせる。
+    # 接続数はカーネルの状態ファイル(sta 006 = 使用中)から読むので、こちらはほぼ負荷がない。
     modprobe vhci-hcd || exit 1
+    max=1 n=0
     while true; do
-        for b in $(usbip list -r "$PI4_IP" 2>/dev/null | sed -n 's/^ *\([0-9][0-9.-]*\): .*/\1/p'); do
-            usbip attach -r "$PI4_IP" -b "$b" && echo "attached $b"
-        done
+        used=$(grep -c ' 006 ' /sys/devices/platform/vhci_hcd.0/status)
+        [ "$used" -gt "$max" ] && max=$used
+        if [ "$used" -lt "$max" ] || [ $((n++ % 10)) = 0 ]; then
+            for b in $(usbip list -r "$PI4_IP" 2>/dev/null | sed -n 's/^ *\([0-9][0-9.-]*\): .*/\1/p'); do
+                usbip attach -r "$PI4_IP" -b "$b" && echo "attached $b"
+            done
+        fi
         sleep 3
     done
     ;;
