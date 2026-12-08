@@ -9,7 +9,7 @@ faults, manual stop and reverse prohibition remain enabled.
 """
 
 # True: stop for nearby objects. False: bypass proximity stops for drive checks.
-OBSTACLE_STOP_ENABLED = False
+OBSTACLE_STOP_ENABLED = True
 
 # Running target limits [m/s]. Keep 0 < MIN_LINEAR_SPEED <= MAX_LINEAR_SPEED.
 MIN_LINEAR_SPEED = 0.10
