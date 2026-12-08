@@ -96,7 +96,7 @@ class PersonDetector:
         self.last_face=(selected,matching[0]['face_bbox_xywh'],time.monotonic()) if len(matching)==1 else None
 
     def detect_selected_face(self,frame,selected,previous):
-        height,width=frame.shape[:2];roi=search_roi(previous,width,height)
+        height,width=frame.shape[:2];roi=supplied.square_box(*search_roi(previous,width,height),width,height)  # square: see square_box
         x0,y0,x1,y1=roi
         rgb=np.ascontiguousarray(cv2.cvtColor(frame[y0:y1,x0:x1],cv2.COLOR_BGR2RGB))
         self.face.records=[];self.face.matrices=[]
