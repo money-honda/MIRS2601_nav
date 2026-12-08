@@ -151,8 +151,6 @@ def main():
     import detector
     import preview
     import state
-    import pi4_camera
-    pi4_camera.install(preview.cv2)  # no USB camera here -> the Pi 4's
     size = os.environ.get('MIRS_STRESS_CAPTURE')
     if size:
         width, height = map(int, size.split('x'))

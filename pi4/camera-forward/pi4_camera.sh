@@ -1,6 +1,6 @@
 #!/bin/bash
 # Pi 4 側: USB カメラの映像(MJPEG)を再圧縮せずに、LAN ケーブル経由で Pi 5 へ渡す。
-# Pi 5 は自分に USB カメラがないとき tcp://192.168.50.4:8554 を読む(pi5/attention-look-around-20261121/pi4_camera.py)。
+# Pi 5 の受信サービス(pi5/camera-forward/pi5_camera.sh)が tcp://192.168.50.4:8554 を読み、仮想カメラにする。
 #
 # カメラを使うユーザー(sudo なし)で実行:  bash pi4_camera.sh install
 # 解除:  systemctl --user disable --now mirs-camera
