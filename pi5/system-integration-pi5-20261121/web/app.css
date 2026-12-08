@@ -14,7 +14,8 @@ button:focus-visible, iframe:focus-visible { outline: 3px solid #b34c06; outline
 iframe { display: block; margin-top: 16px; width: 100%; height: min(65vh, 540px); min-height: 230px; border: 1px solid #a8c7c3; border-radius: 10px; }
 #error { color: #9a260e; }
 #error:empty, #message:empty { display: none; }
-.standalone main, .standalone .panel { max-width: none; padding: 0; border: 0; border-radius: 0; }
-.standalone header, .standalone #title, .standalone #message, .standalone #actions { display: none; }
-.standalone iframe { height: 100dvh; min-height: 0; margin: 0; border: 0; border-radius: 0; }
-.standalone #error { position: fixed; bottom: 0; margin: 0; background: white; }
+.standalone main, .standalone .panel, .framed main, .framed .panel { max-width: none; padding: 0; border: 0; border-radius: 0; }
+.standalone header, .standalone #title, .standalone #message, .standalone #actions,
+.framed header, .framed #title, .framed #message, .framed #actions { display: none; }
+.standalone iframe, .framed iframe { height: 100dvh; min-height: 0; margin: 0; border: 0; border-radius: 0; }
+.standalone #error, .framed #error { position: fixed; bottom: 0; margin: 0; background: white; }

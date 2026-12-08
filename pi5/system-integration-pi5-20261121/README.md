@@ -90,3 +90,7 @@ parent.postMessage({type: 'mirs-game-finished'}, 'http://127.0.0.1:8794');
 - [MIRS2601 企画・基本設計 A02](https://www2.denshi.numazu-ct.ac.jp/mirsdoc2/mirs2601/dsgn/num0006a/index.html)
 - [MIRS2601 MVP設計書 A03](https://www2.denshi.numazu-ct.ac.jp/mirsdoc2/mirs2601/dsgn/num0007a/index.html)
 - [ストレス評価サーバーとテストHTMLの確認対象コミット](https://github.com/maki235719/MIRS2601_mental-detect/tree/2017d04f0512113b95337c9eee7c04551f23f8a9)
+
+## 画面の表示
+
+待機の顔(ストレス測定中・接近中)、セルフチェック、ゲーム選択は画面全体に表示し、統合サーバー側の見出しやボタンは隠す。ゲームはそれ自体を画面全体として開き、右上の「体験を終了」で終える(showcase-integration の森尾と同じ方式を3本に適用)。テトリヌは `Tetrinu_mirs_ver1.3.html`。

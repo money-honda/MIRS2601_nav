@@ -69,8 +69,8 @@ function render(next) {
   const key = String(state.id) + ':' + state.phase;
   if (activeKey === key) return;
   activeKey = key;
-  if (state.phase === 'game' && state.game === 'Morio') {
-    location.replace('/games/Morio');
+  if (state.phase === 'game') {  // the game is the whole page; its exit button ends the session
+    location.replace('/games/' + encodeURIComponent(state.game) + '?id=' + encodeURIComponent(state.id));
     return;
   }
   document.getElementById('mode').textContent = state.mode === 'demo' ? 'PCデモ・走行模擬' : '停止状態での統合試験';
@@ -99,8 +99,7 @@ function render(next) {
       break;
     case 'stress':
       title.textContent = 'カメラで測定中';
-      message.textContent = '顔を映した状態でお待ちください。測定が終わるとセルフチェックへ進みます。';
-      button('測定を中止して次へ', () => post('skip', {}));
+      frame('/standby', '待機画面');
       break;
     case 'approach':
       title.textContent = '人物探索・接近';
@@ -136,6 +135,8 @@ function render(next) {
       break;
   }
   if (!['idle', 'finished', 'game'].includes(state.phase)) button('チェックを中止', () => post('cancel', {}));
+  // Pages (standby face, self-check, game selection) fill the screen; the wrapper's own UI stays hidden.
+  document.body.classList.toggle('framed', content.childElementCount > 0);
 }
 
 async function poll() {

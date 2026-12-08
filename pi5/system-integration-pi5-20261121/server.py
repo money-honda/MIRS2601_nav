@@ -159,8 +159,8 @@ class SessionStore:
 
 
 ASSETS = {
-    **{f'/games/{name}': (f'content/{name}_mirs_ver1.html', 'text/html; charset=utf-8')
-       for name in ('Reversi', 'Tetrinu')},
+    '/games/Reversi': ('content/Reversi_mirs_ver1.html', 'text/html; charset=utf-8'),
+    '/games/Tetrinu': ('content/Tetrinu_mirs_ver1.3.html', 'text/html; charset=utf-8'),
     '/games/Morio': ('content/Morio_mirs_ver1.1.html', 'text/html; charset=utf-8'),
     '/': ('web/index.html', 'text/html; charset=utf-8'),
     '/app.js': ('web/app.js', 'text/javascript; charset=utf-8'),
@@ -221,8 +221,10 @@ class Handler(BaseHTTPRequestHandler):
         file, mime = ASSETS[path]
         try:
             data = (ROOT / file).read_bytes()
-            if path == '/game':
-                bridge = (ROOT / 'web/game-select.js').read_bytes()
+            if path == '/game' or path.startswith('/games/'):
+                # Games open as the whole page (no wrapper UI); each gets an exit button instead.
+                bridge = (ROOT / 'web' / ('game-select.js' if path == '/game' else 'game-exit.js')).read_bytes()
+                # TurboWarp's embedded runtime also contains this text.
                 body, closing, tail = data.rpartition(b'</body>')
                 data = body + b'<script>' + bridge + b'</script>' + closing + tail
         except FileNotFoundError:
@@ -238,6 +240,8 @@ class Handler(BaseHTTPRequestHandler):
                 # The parent embeds the game with an opaque origin and Gamepad permission.
                 csp = csp.replace("script-src 'self' ", "script-src ").replace("img-src 'self' ", "img-src ")
                 csp = csp.replace("media-src 'self' ", "media-src ").replace("font-src 'self' ", "font-src ")
+            if path.startswith('/games/'):  # the exit button reports to /api/game-end
+                csp = csp.replace('connect-src data:', "connect-src 'self' data:")
         elif path == '/standby':
             csp = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'"
         elif path == '/':
