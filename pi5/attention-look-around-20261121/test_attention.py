@@ -840,12 +840,23 @@ class FieldStopTests(unittest.TestCase):
         node.target = NS(source='s', person_id='P01')
         node.one_look = NS(x=2., y=.8, context=lambda *_: None, image_error=lambda _c: 0.)  # ~360 px off the face
         node.turned_at = 99.95                       # the image is from the turn: never a stop
-        with patch('ros_trial.time.monotonic', side_effect=[10., 13.5, 14.]):  # 3.5 s > MISMATCH_SECONDS (3.0); 360 px > 40 + MISMATCH_MARGIN 256 px
+        with patch('ros_trial.time.monotonic', side_effect=[10., 13.5, 14.]):  # 3.5 s > MISMATCH_SECONDS (3.0); 21.8 deg > MISMATCH_DEG (15)
             node.person()
             node.person()
             node.turned_at = 90.                     # settled images: a persisting mismatch stops
             with self.assertRaises(ValueError):
                 node.person()
+
+    def test_small_angle_gap_at_lidar_range_is_allowed(self):
+        node = self.node()
+        node.attention.current = observation(metadata(100.), 100.)[0]
+        node.attention.locked = node.attention.current.identity
+        node.target = NS(source='s', person_id='P01')
+        node.one_look = NS(x=2., y=.3, context=lambda *_: None, image_error=lambda _c: 0.)  # 8.5 deg < MISMATCH_DEG
+        node.turned_at = 90.
+        with patch('ros_trial.time.monotonic', side_effect=[10., 20.]):
+            node.person()
+            node.person()
 
     def test_turning_in_place_is_not_counted_as_no_progress(self):
         node = self.node()

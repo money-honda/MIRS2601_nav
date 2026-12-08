@@ -20,7 +20,7 @@ STRESS_HOLD_SECONDS = 1.0  # gaze total still needed once this face's stress ver
 VERDICT_AGE = 10.
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
 MISMATCH_SECONDS = 3.  # LiDAR/camera position disagreement must persist this long to stop (1.0 before H4, 2.0 in H4 06da0ff)
-MISMATCH_MARGIN = .20  # allowed gap beyond half the face box, as a share of image width (.10 before H4)
+MISMATCH_DEG = 15.  # allowed direction gap (base_link) between the LiDAR track and the camera face placed at the LiDAR range
 TURN_SETTLE_SECONDS = .4  # images captured before this long after a turn output are not compared (.15 before H4)
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
 # from the runtime folder, so on-site tuning there applies to this trial as well; all code comes from the repo.
@@ -179,19 +179,21 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             current = self.attention.current
             if self.attention.ended or current is None or current.identity != self.attention.locked:
                 raise ValueError('同じ対象の新しい顔向きを確認できません')
-            x, _, width, _ = current.scaled_box(self.config.image_width, self.config.image_height)
             track = self.one_look
             track.context(self.target.source, self.target.person_id)
             relative = math.atan2(track.y - self.config.camera_y_m, track.x - self.config.camera_x_m)
             relative -= math.radians(self.config.camera_yaw_deg)
             if abs(relative) >= math.radians(45):
                 raise ValueError('LiDARの追跡位置がカメラの範囲外です')
-            projected = self.config.cx_px - self.config.fx_px * math.tan(relative)
-            # Camera latency and turning shift the projection: judge only images captured after the robot settled,
+            # Rough angle check: put the camera face at the LiDAR range r and compare directions.
+            # Camera latency and turning shift it: judge only images captured after the robot settled,
             # and stop only on a mismatch that persists.
-            if current.stamp <= self.turned_at + TURN_SETTLE_SECONDS:
+            seen = self.camera_bearing(current, math.hypot(track.x, track.y))
+            diff = None if seen is None else seen - math.atan2(track.y, track.x)
+            gap = None if diff is None else abs(math.atan2(math.sin(diff), math.cos(diff)))
+            if current.stamp <= self.turned_at + TURN_SETTLE_SECONDS or gap is None:
                 pass
-            elif abs(projected - (x + width / 2)) > width / 2 + self.config.image_width * MISMATCH_MARGIN:
+            elif gap > math.radians(MISMATCH_DEG):
                 self.mismatch_since = self.mismatch_since or time.monotonic()
                 if time.monotonic() - self.mismatch_since > MISMATCH_SECONDS:
                     raise ValueError('人物とLiDARの追跡位置が一致しません')
