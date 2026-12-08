@@ -267,6 +267,20 @@ def desktop_env():
     return None
 
 
+def kiosk_browser(browser, env):
+    """Full screen, no browser UI. Its own profile makes it a separate Chromium, so the flags apply even
+    while another Chromium window is already open."""
+    snap = '/snap/' in os.path.realpath(browser) or browser.startswith('/snap/')
+    profile = Path.home() / ('snap/chromium/common/mirs-kiosk' if snap else '.cache/mirs-kiosk')
+    profile.mkdir(parents=True, exist_ok=True)
+    # A kiosk left over from an interrupted run would only receive the URL as a new window: close it first.
+    subprocess.run(['pkill', '-f', f'--user-data-dir={profile}'], stdin=subprocess.DEVNULL, check=False)
+    command = [browser, '--kiosk', f'--user-data-dir={profile}', '--no-first-run', '--noerrdialogs',
+               '--disable-session-crashed-bubble', '--disable-infobars', '--password-store=basic', SERVER_URL]
+    return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            env=env, start_new_session=True)
+
+
 def production(args):
     """Start the drive stack, the integration server and the stress relay, then open the screen."""
     if not (INTEGRATION / 'server.py').is_file():
@@ -292,6 +306,7 @@ def production(args):
     if args.fake_approach:
         server_command.append('--fake-approach')
     children = []
+    kiosk = None
     try:
         for command in (server_command, relay):
             children.append(subprocess.Popen(command, cwd=INTEGRATION, env=env, stdin=subprocess.DEVNULL,
@@ -307,8 +322,7 @@ def production(args):
             '/snap/bin/chromium' if os.access('/snap/bin/chromium', os.X_OK) else None)
         screen = desktop_env()
         if browser and screen:
-            subprocess.Popen([browser, '--new-window', SERVER_URL], stdin=subprocess.DEVNULL, env=screen,
-                             start_new_session=True)
+            kiosk = kiosk_browser(browser, screen)
         else:
             print('Pi 5の画面が見つからないため、ブラウザーを開けませんでした。', flush=True)
         print(f'本番の流れを開始しました。画面: {SERVER_URL}  終了は Ctrl+C', flush=True)
@@ -326,6 +340,8 @@ def production(args):
                     print(f'初期位置へ戻れませんでした: {exc}', flush=True)
         raise RuntimeError('統合サーバーまたは中継が終了しました')
     finally:
+        if kiosk is not None and kiosk.poll() is None:
+            os.killpg(kiosk.pid, signal.SIGTERM)
         for child in children:
             if child.poll() is None:
                 os.killpg(child.pid, signal.SIGINT)
