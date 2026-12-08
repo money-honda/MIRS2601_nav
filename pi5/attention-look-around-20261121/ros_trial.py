@@ -19,7 +19,8 @@ STRESS_HOLD_SECONDS = 1.0  # gaze total still needed once this face's stress ver
 
 VERDICT_AGE = 10.
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
-MISMATCH_SECONDS = 2.  # LiDAR/camera position disagreement must persist this long to stop (1.0 before H4: detection lags 0.2-0.5 s, face ID thinned)
+MISMATCH_SECONDS = 3.  # LiDAR/camera position disagreement must persist this long to stop (1.0 before H4, 2.0 in H4 06da0ff)
+MISMATCH_MARGIN = .20  # allowed gap beyond half the face box, as a share of image width (.10 before H4)
 TURN_SETTLE_SECONDS = .4  # images captured before this long after a turn output are not compared (.15 before H4)
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
 # from the runtime folder, so on-site tuning there applies to this trial as well; all code comes from the repo.
@@ -190,7 +191,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             # and stop only on a mismatch that persists.
             if current.stamp <= self.turned_at + TURN_SETTLE_SECONDS:
                 pass
-            elif abs(projected - (x + width / 2)) > width / 2 + self.config.image_width * .10:
+            elif abs(projected - (x + width / 2)) > width / 2 + self.config.image_width * MISMATCH_MARGIN:
                 self.mismatch_since = self.mismatch_since or time.monotonic()
                 if time.monotonic() - self.mismatch_since > MISMATCH_SECONDS:
                     raise ValueError('人物とLiDARの追跡位置が一致しません')
