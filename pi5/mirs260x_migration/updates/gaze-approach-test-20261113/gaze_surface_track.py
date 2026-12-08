@@ -10,7 +10,7 @@ import statistics
 MAX_GAP_S=1.5  # longest scan gap still matched against the last position (was .5)
 # The first match: acquire() centres on the head-column points only, this tracker on the whole body
 # in a 12 degree window, so the two centres differ by about .10 m (field log 2026-12-07 17:40).
-FIRST_MATCH_M=.25  # .15 before H4: field log 2026-12-08 saw .20 under load
+FIRST_MATCH_M=.15
 PENDING_S=.5  # wait at zero output for the same reflection this long (.35 before H4; ticks lag up to ~.33 s under load)
 
 
