@@ -970,5 +970,24 @@ class HomeTests(unittest.TestCase):
                 module.go_home({'x': 0., 'y': 0., 'a': 0.})
 
 
+class Pi4CameraTests(unittest.TestCase):
+    def test_pi4_stream_only_without_usb_camera(self):
+        import pathlib
+        import pi4_camera
+        usb = pi4_camera.BY_ID / 'usb-cam-video-index0'
+        attached = []
+        opened = []
+        fake_cv2 = NS(CAP_V4L2=200, CAP_FFMPEG=1900, VideoCapture=lambda *args: opened.append(args))
+        with patch.object(pathlib.Path, 'glob', lambda self, pattern: iter(attached)):
+            pi4_camera.install(fake_cv2)
+            self.assertEqual(list(pi4_camera.BY_ID.glob('*-video-index0')), [pi4_camera.URL])
+            self.assertEqual(list(pathlib.Path('/tmp').glob('*-video-index0')), [])
+            attached.append(usb)
+            self.assertEqual(list(pi4_camera.BY_ID.glob('*-video-index0')), [usb])
+        fake_cv2.VideoCapture(pi4_camera.URL, 200)
+        fake_cv2.VideoCapture(str(usb), 200)
+        self.assertEqual(opened, [(pi4_camera.URL, 1900), (str(usb), 200)])
+
+
 if __name__ == '__main__':
     unittest.main()

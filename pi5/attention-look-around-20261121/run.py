@@ -117,13 +117,15 @@ def camera(args):
     note = ''
     while True:
         devices = sorted(Path('/dev/v4l/by-id').glob('*-video-index0'))
-        if len(devices) == 1:
+        if len(devices) <= 1:
             break
-        current = 'USBカメラの接続を待っています。' if not devices else 'USBカメラを1台にしてください。'
+        current = 'USBカメラを1台にしてください。'
         if current != note:
             print(current, flush=True)
             note = current
         time.sleep(.5)
+    if not devices:
+        print('Pi 5にUSBカメラがないため、Pi 4から転送される映像を使います。', flush=True)
     env = dict(os.environ, MIRS_SFACE_BACKEND='onnxruntime', MIRS_SELECTED_FACE_TRACKING='0',
                MIRS_SFACE_PROVENANCE=str(args.root/'updates/camera-approach-resume-20261031/sface-runtime-provenance.json'))
     env.pop('MIRS_STRESS_CAPTURE', None)
@@ -131,7 +133,7 @@ def camera(args):
         env['MIRS_STRESS_CAPTURE'] = args.stress_capture  # also follows the evaluated face
     entry = Path(__file__).with_name('camera_entry.py')
     child = subprocess.Popen([str(python), str(entry), str(preview.parent), '--width', '1280', '--height', '720',
-                              '--device', str(devices[0]), '--port', str(args.camera_port)],
+                              *(['--device', str(devices[0])] if devices else []), '--port', str(args.camera_port)],
                              cwd=args.root, stdin=subprocess.DEVNULL, env=env, start_new_session=True)
     try:
         yield child

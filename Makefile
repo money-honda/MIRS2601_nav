@@ -24,6 +24,15 @@ endif
 
 endif
 
+# Pi 4 のカメラを Pi 5 へ渡す: Pi 4 で make camera-install。以後は起動時に自動で動く。
+.PHONY: camera-install camera-status camera-uninstall
+camera-install:
+	bash pi4/camera-forward/pi4_camera.sh install
+camera-status:
+	systemctl --user status mirs-camera --no-pager
+camera-uninstall:
+	systemctl --user disable --now mirs-camera
+
 # 停止処理の異常停止を解除する(周囲と原因を確認してから)。ロボットは動かない。
 .PHONY: release
 release:

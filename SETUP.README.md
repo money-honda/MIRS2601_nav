@@ -74,3 +74,27 @@ make sound uninstall
 ## 注意
 
 Pi 4 は指定した LAN 側の IP で、認証なしに音声を受け付ける。直結ケーブルでの使用を前提とし、共有 LAN につなぐ場合は認証を追加する。
+
+# カメラを Pi 4 につなぎ、映像を Pi 5 へ渡す
+
+Pi 5 の電流が足りないため、USB カメラは Pi 4 につなぐ。Pi 4 は映像(MJPEG 1920x1080・15fps)を再圧縮せずに LAN ケーブル経由で渡す。
+
+```text
+USB カメラ ──> Pi 4 ── LAN ケーブル(直結) tcp://192.168.50.4:8554 ──> Pi 5(測定用カメラ・接近試験)
+```
+
+Pi 4 で一度だけ実行する(手順 2 の固定 IP が済んでいること):
+
+```bash
+make camera-install   # 以後は起動時に自動で動き、カメラと LAN がつながると送り始める
+make camera-status    # 動作確認。解除は make camera-uninstall
+```
+
+Pi 5 側の設定は不要。Pi 5 に USB カメラがなければ Pi 4 の映像を使い、Pi 5 に挿せば従来どおりそちらを使う(`pi5/attention-look-around-20261121/pi4_camera.py`)。解像度・fps は `pi4/camera-forward/pi4_camera.sh` の `SIZE` `FPS`。
+
+| 症状 | 確認すること |
+| --- | --- |
+| Pi 5 のプレビューが「映像を取得できません」 | Pi 4 で `ls /dev/v4l/by-id` にカメラがあるか、`make camera-status` のログ、Pi 5 から `ping 192.168.50.4` |
+| 接続が切れた直後 | Pi 4 は切断ごとにカメラを開き直す(数秒)。Pi 5 側は自動で再接続する |
+
+Pi 4 は認証なしで 1 台だけに映像を渡す。直結ケーブル専用。

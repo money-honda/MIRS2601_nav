@@ -338,6 +338,7 @@ def run_robot_flow(state, stopping, fake_approach=False):
     root = Path.home() / 'mirs260x_migration'
     trial = Path(__file__).resolve().parents[1] / 'attention-look-around-20261121/run.py'  # this repository's copy
     camera_command = [str(root / '.venvs/camera-pose-20261019/bin/python'),
+                      str(trial.with_name('pi4_camera.py')),  # falls back to the Pi 4's camera
                       str(root / 'updates/head-detail-test-20261113/preview.py')]
     approach_command = (['bash', '-ec',
                          'source /opt/ros/jazzy/setup.bash && source install/setup.bash && '
