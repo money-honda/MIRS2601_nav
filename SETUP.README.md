@@ -80,10 +80,10 @@ Pi 4 は指定した LAN 側の IP で、認証なしに音声を受け付ける
 Pi 5 の電流が足りないため、USB カメラは Pi 4 につなぐ。Pi 4 は映像(MJPEG 1920x1080・15fps)を再圧縮せずに LAN ケーブル経由で渡す。
 
 ```text
-USB カメラ ──> Pi 4 ── LAN ケーブル(直結) tcp://192.168.50.4:8554 ──> Pi 5 の仮想カメラ /dev/video20
+USB カメラ ──> Pi 4 ── LAN ケーブル(直結) tcp://192.168.50.4:8554 ──> Pi 5 の仮想カメラ
 ```
 
-**Pi 5 では普通の USB カメラと同じに使える。** `/dev/v4l/by-id/mirs-pi4-camera-video-index0`(= `/dev/video20`)として現れ、`cv2.VideoCapture('/dev/video20')` などでそのまま開ける。複数のプログラムが同時に読める。映像は 1920x1080・15fps 固定(解像度の指定は効かない)。Pi 5 に SSH でログインすると、この案内と受信サービスの状態が表示される。
+**Pi 5 では普通の USB カメラと同じに使える。** `/dev/v4l/by-id/mirs-pi4-camera-video-index0` として現れ、`cv2.VideoCapture('/dev/v4l/by-id/mirs-pi4-camera-video-index0')` などでそのまま開ける(`/dev/videoN` の番号は起動ごとに変わりうるので、このパスを使う)。複数のプログラムが同時に読める。映像は 1920x1080・15fps 固定(解像度の指定は効かない)。Pi 5 に SSH でログインすると、この案内と受信サービスの状態が表示される。
 
 両方の Pi で一度だけ実行する(手順 2 の固定 IP が済んでいること。Pi 4 が先):
 
@@ -96,7 +96,7 @@ make camera-status    # 動作確認。解除は make camera-uninstall
 
 | 症状 | 確認すること |
 | --- | --- |
-| Pi 5 で `/dev/video20` を開けない | 映像が届いていない。Pi 4 で `ls /dev/v4l/by-id` にカメラがあるか、両方の `make camera-status`、Pi 5 から `ping 192.168.50.4` |
+| Pi 5 で仮想カメラを開けない | 映像が届いていない。Pi 4 で `ls /dev/v4l/by-id` にカメラがあるか、両方の `make camera-status`、Pi 5 から `ping 192.168.50.4` |
 | 映像が止まった | ケーブルやカメラの抜き差し後は数秒で自動復帰する |
 
 Pi 4 は認証なしで映像を渡す。直結ケーブル専用。
