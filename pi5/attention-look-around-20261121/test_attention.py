@@ -708,6 +708,7 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(gate.ready(now) or gate.seconds >= HOLD_SECONDS)
 
 
+@patch('ros_trial.NEAR_STOP_ONLY', False)  # the strict mode
 class MapEvidenceTests(unittest.TestCase):
     def node_and_calls(self):
         import sys
@@ -768,6 +769,32 @@ class LeftoverPublisherTests(unittest.TestCase):
         node.advance(100.)
         self.assertIs(node.destroyed, left)
         self.assertEqual(node.state, 'approaching')
+
+
+class NearStopOnlyTests(unittest.TestCase):
+    def test_only_the_near_stop_remains(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mirs260x_migration' / 'tools'))
+        from ros_trial import near_stop_only
+        from robot_geometry import GEOMETRY
+        live = NS(points=[(3., 0.)], geometry=GEOMETRY,
+                  allows=lambda *a, **k: (False, 'travel_direction_unobserved'))
+        near_stop_only(live)
+        self.assertTrue(live.allows(.3, 0., known_free=None, post_gap_free=None)[0])  # unobserved space: ignored
+        live.points = [(.30, 0.)]                                                     # a return inside the stop circle
+        self.assertFalse(live.allows(.3, 0.)[0])
+
+    def test_camera_lidar_mismatch_does_not_stop(self):
+        node = FieldStopTests().node()
+        node.attention.current = observation(metadata(100.), 100.)[0]
+        node.attention.locked = node.attention.current.identity
+        node.target = NS(source='s', person_id='P01')
+        node.one_look = NS(x=2., y=1.5, context=lambda *_: None, image_error=lambda _c: 0.)  # 37 deg off the face
+        node.turned_at = 90.
+        with patch('ros_trial.time.monotonic', side_effect=[10., 20., 30.]):
+            for _ in range(3):
+                node.person()
 
 
 class PostShadowTests(unittest.TestCase):
@@ -874,6 +901,7 @@ class FieldStopTests(unittest.TestCase):
                     cx_px=640., fx_px=900.)
         return factory(config, None, Queue())
 
+    @patch('ros_trial.NEAR_STOP_ONLY', False)  # the strict mode
     def test_mismatch_is_judged_only_on_images_taken_after_turning(self):
         node = self.node()
         node.attention.current = observation(metadata(100.), 100.)[0]

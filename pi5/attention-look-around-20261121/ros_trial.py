@@ -21,6 +21,7 @@ VERDICT_AGE = 10.
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
 MISMATCH_SECONDS = 3.  # LiDAR/camera position disagreement must persist this long to stop (1.0 before H4, 2.0 in H4 06da0ff)
 MISMATCH_DEG = 15.  # allowed direction gap (base_link) between the LiDAR track and the camera face placed at the LiDAR range
+NEAR_STOP_ONLY = True  # H4 field run: only LiDAR near stops; no camera/LiDAR agreement or unobserved-space checks
 TURN_SETTLE_SECONDS = .4  # images captured before this long after a turn output are not compared (.15 before H4)
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
 # from the runtime folder, so on-site tuning there applies to this trial as well; all other code comes from the repo.
@@ -59,6 +60,15 @@ def chime(times=1, low=False):
         subprocess.Popen(['sh', '-c', ';'.join([play] * times)], stdin=subprocess.DEVNULL)
     except OSError as exc:
         print(f'認識音を鳴らせません: {exc}', flush=True)
+
+
+def near_stop_only(live):
+    """H4 field run (user, 2026-12-08: ignore safety except the LiDAR near stop): the trial's scan check keeps
+    only motion_clear (stop circle and near returns); the unobserved-direction and swept-body checks are skipped.
+    The running front_obstacle_stop still applies. Set NEAR_STOP_ONLY = False to restore."""
+    from robot_geometry import motion_clear
+    live.allows = lambda linear, angular, known_free=None, post_gap_free=None: motion_clear(
+        live.points, linear, angular, live.geometry)
 
 
 def post_shadow_counts_as_seen(live):
@@ -200,6 +210,8 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                 raise ValueError('同じ対象の新しい顔向きを確認できません')
             track = self.one_look
             track.context(self.target.source, self.target.person_id)
+            if NEAR_STOP_ONLY:  # no camera/LiDAR agreement checks
+                return 0., track.image_error(self.config)
             relative = math.atan2(track.y - self.config.camera_y_m, track.x - self.config.camera_x_m)
             relative -= math.radians(self.config.camera_yaw_deg)
             if abs(relative) >= math.radians(45):
@@ -302,7 +314,10 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
 
         def verified_scan(self, scan):
             live, laser = super().verified_scan(scan)
-            post_shadow_counts_as_seen(live)
+            if NEAR_STOP_ONLY:
+                near_stop_only(live)
+            else:
+                post_shadow_counts_as_seen(live)
             current = getattr(self, 'free_map', None)
             if current is None or time.monotonic() - current[2] > 5:
                 self.map_note = 'なし(地図が5秒以上古い)'
