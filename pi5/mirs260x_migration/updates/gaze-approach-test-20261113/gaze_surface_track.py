@@ -10,7 +10,8 @@ import statistics
 MAX_GAP_S=1.5  # longest scan gap still matched against the last position (was .5)
 # The first match: acquire() centres on the head-column points only, this tracker on the whole body
 # in a 12 degree window, so the two centres differ by about .10 m (field log 2026-12-07 17:40).
-FIRST_MATCH_M=.15
+FIRST_MATCH_M=.25  # .15 before H4: field log 2026-12-08 saw .20 under load
+PENDING_S=.5  # wait at zero output for the same reflection this long (.35 before H4; ticks lag up to ~.33 s under load)
 
 
 class ReflectionPending(Exception):pass
@@ -110,8 +111,8 @@ class SurfaceTrack:
             if self.hint is not None:
                 status=self.reacquire(points,stamp,now)
                 if status is not None:return status
-            diag('lost' if not(self.last_stamp is not None and now-self.last_stamp<=.35) else 'pending-none')
-            if self.last_stamp is not None and now-self.last_stamp<=.35:
+            diag('lost' if not(self.last_stamp is not None and now-self.last_stamp<=PENDING_S) else 'pending-none')
+            if self.last_stamp is not None and now-self.last_stamp<=PENDING_S:
                 raise ReflectionPending('Wait at zero output for the same reflection')
             self.fail('Tracked person reflection was lost')
         if len(candidates)>1:
@@ -124,7 +125,7 @@ class SurfaceTrack:
                     candidates=ranked;certain=True  # the camera picks the one it points at
             if not certain:
                 diag('ambiguous')
-                if self.last_stamp is not None and now-self.last_stamp<=.35:
+                if self.last_stamp is not None and now-self.last_stamp<=PENDING_S:
                     raise ReflectionPending('Ambiguous reflections; wait at zero output')
                 self.fail('複数の反射があり対象を特定できません')
         _,(self.x,self.y),self.points=candidates[0]

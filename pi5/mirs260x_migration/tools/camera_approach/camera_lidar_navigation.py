@@ -204,7 +204,7 @@ class CameraLidarApproach(Node):
             if not self.armed or self.state!='preview' or self.publisher is not None:raise ValueError('先に安定した距離を確認してください')
             self.person();self.sensors_ready()
             if self.one_look is not None and self.clock()-self.one_look.created>5.:raise ValueError('Initial look expired')
-            if self.lidar_stamp is None or self.clock()-self.lidar_stamp>.3:raise ValueError('最新の人物距離を確認してください')
+            if self.lidar_stamp is None or self.clock()-self.lidar_stamp>.5:raise ValueError('最新の人物距離を確認してください')  # .3 before H4
             if self.lidar_range<=self.settings.stop_distance_m:raise ValueError('すでに停止距離の内側です')
             self.publisher=self.create_publisher(Twist,'/cmd_vel',10);self.motion_active=True
             self.started=time.monotonic();self.observer_heartbeat_at=self.started;self.progress_at=self.started;self.progress_range=self.lidar_range;self.turn=TurnPulse(self.settings);self.zero()
