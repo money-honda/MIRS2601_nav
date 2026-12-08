@@ -117,6 +117,20 @@ make usb-status    # Pi 4: 貸し出し中の機器 / Pi 5: つながってい�
 | 症状 | 確認すること |
 | --- | --- |
 | Pi 5 に現れない | Pi 4 の `make usb-status` に機器があるか、Pi 5 の `make usb-status`、Pi 5 から `ping 192.168.50.4` |
-| ケーブルや機器を抜き差しした | 数秒でつながり直す。LiDAR のノードは、USB を抜き差ししたときと同じく起動し直す |
+| ケーブルや機器を抜き差しした、Pi 4 を再起動した | 機器は数秒で Pi 5 につながり直すが、`/scan` は止まったまま(LiDAR のノードが古いポートを掴んでいる)。下の「LiDAR の復旧」をする |
+
+### LiDAR の復旧(`/scan` が止まったとき)
+
+Pi 4 の再起動、LAN ケーブルや LiDAR の抜き差しのあとは、Pi 5 で次を実行する。走行中でないこと(ナビ停止・速度指令 0)を確かめてから、古いポートを掴んだ LiDAR ノードだけを起動し直し、新しい点群が届くことまで確認する。ロボットは動かない。
+
+```bash
+make usb-status   # LiDAR が Pi 5 に戻っていることを確認(数秒待つ)
+cd ~/mirs260x_migration
+source /opt/ros/jazzy/setup.bash && source install/setup.bash
+export ROS_DOMAIN_ID=90 RMW_IMPLEMENTATION=rmw_fastrtps_cpp FASTRTPS_DEFAULT_PROFILES_FILE=$PWD/tools/lidar-tailscale/fastdds.xml
+python3 tools/mirs_command.py recover-view
+```
+
+`点群と地図表示の更新を確認しました。` と出れば完了。`ros2 topic hz /scan` で約 10 Hz を確認できる。「走行中は点群の再起動をしません」と出たら、画面の停止ボタンで止めてからやり直す。
 
 Pi 4 は直結ケーブル(192.168.50.0/24)からの接続だけを受け付ける。
