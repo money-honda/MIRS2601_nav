@@ -14,7 +14,7 @@ run)
     # Pi 4 が送ってくる間 MJPEG を展開して仮想カメラへ書く。切れたら2秒後につなぎ直す。
     while true; do
         ffmpeg -hide_banner -nostdin -loglevel warning -fflags nobuffer -f mjpeg -i "$PI4_URL" \
-            -pix_fmt yuyv422 -f v4l2 "$LINK"
+            -vf scale=in_range=pc:out_range=tv -pix_fmt yuyv422 -f v4l2 "$LINK"  # カメラは全範囲、読む側は制限範囲として扱う
         sleep 2
     done
     ;;
