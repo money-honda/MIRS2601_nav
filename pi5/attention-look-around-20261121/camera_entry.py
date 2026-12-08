@@ -96,6 +96,34 @@ def face_jpeg(frame, box):
     raise ValueError('顔画像を1MB以下にできません')
 
 
+LOG_EVERY = 1.0  # seconds between periodic [人検出] lines (events are printed at once)
+_log = {'time': 0., 'confirmed': None}
+
+
+def log_detection(people, captured, inference_ms):
+    """Terminal line per second, plus one line when the confirmed person changes, so the run shows whether a person is found."""
+    now = time.monotonic()
+    confirmed = sorted({p['person_id'] for p in people if p.get('identity_state') == 'confirmed' and p.get('person_id')})
+    if confirmed != _log['confirmed']:
+        if confirmed:
+            print(f'[人検出] 確定: {", ".join(confirmed)} を認識しました', flush=True)
+        elif _log['confirmed']:
+            print('[人検出] 確定していた人が見えなくなりました', flush=True)
+        _log.update(confirmed=confirmed, time=now)
+    if now - _log['time'] < LOG_EVERY:
+        return
+    _log['time'] = now
+    unconfirmed = sum(1 for p in people if p.get('identity_state') != 'confirmed')
+    if not people:
+        text = '映っている人: 0人'
+    else:
+        text = f'映っている人: {len(people)}人 / 確定: {len(confirmed)}人' + (f'({", ".join(confirmed)})' if confirmed else '')
+        if unconfirmed:
+            text += f' / 顔を確認中: {unconfirmed}人'
+    delay = now - captured
+    print(f'[人検出] {text} / 検出の遅れ {delay:.2f}秒 / 推論 {inference_ms:.0f}ms', flush=True)
+
+
 def add_face_endpoint(preview, detector, state):
     latest = {}
     detect = detector.PersonDetector.detect
@@ -108,6 +136,7 @@ def add_face_endpoint(preview, detector, state):
 
     def keep_face(self, people, captured, stamp, *rest):
         publish(self, people, captured, stamp, *rest)  # same inference thread as keep_frame
+        log_detection(people, captured, rest[0] if rest else 0.)
         latest['face'] = (latest['frame'], people, stamp, self.session_id)
 
     def with_face(store):
