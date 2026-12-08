@@ -143,6 +143,31 @@ class RelayTests(unittest.TestCase):
             args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794'})
             self.assertIsNone(relay.measure(args, 'mock', 'mock', 'session', 110))
 
+    def test_jetson_https_allowed_but_other_hosts_need_https(self):
+        self.assertEqual(relay.jetson_url('https://100.64.96.104:8443/'), 'https://100.64.96.104:8443')
+        self.assertEqual(relay.jetson_url('http://127.0.0.1:8800'), 'http://127.0.0.1:8800')
+        for bad in ('http://100.64.96.104:8443/', 'https://user@host:8443/', 'https://host:8443/x'):
+            with self.assertRaises(ValueError):
+                relay.jetson_url(bad)
+
+    def test_stale_reply_is_skipped_and_scores_complete(self):
+        clock = iter(range(100, 10_000))
+        frames = iter((stamp, 'cam', b'jpg') for stamp in range(1, 100))
+        replies = [{'phase': 'stress', 'id': 'S'}]
+
+        def query(url, **_):
+            if url.endswith('/api/worker'):
+                return replies[0]
+            stamp = float(_['headers']['X-Timestamp'])
+            return {'score': None, 'stale': True} if stamp == 1 else {'timestamp': stamp, 'score': 70., 'face_id': 3}
+        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'jetson': 'https://j:8443'})
+        with patch('stress_relay.query', side_effect=query), patch('stress_relay.fresh_frame', side_effect=lambda *a: next(frames)), \
+                patch('stress_relay.time.time', return_value=100), patch('stress_relay.time.monotonic', side_effect=lambda: next(clock)), \
+                patch('stress_relay.time.sleep'):
+            result = relay.measure(args, 'w', 'j', 'S', 1000)
+        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(result['index'], 70.)
+
 
 if __name__ == '__main__':
     unittest.main()

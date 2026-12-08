@@ -3,6 +3,7 @@ import argparse
 import json
 import math
 import os
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -18,6 +19,14 @@ def loopback_url(value):
     if url.scheme != 'http' or url.hostname != '127.0.0.1' or not url.port or url.username or url.path not in ('', '/') or url.query or url.fragment:
         raise ValueError('URLは http://127.0.0.1:ポート を指定してください')
     return value.rstrip('/')
+
+
+def jetson_url(value):
+    """The SSH-forwarded loopback port, or the Jetson's HTTPS server directly (certificate via --jetson-ca)."""
+    url = urlsplit(value)
+    if url.scheme == 'https' and url.hostname and not (url.username or url.query or url.fragment) and url.path in ('', '/'):
+        return value.rstrip('/')
+    return loopback_url(value)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -98,6 +107,8 @@ def measure(args, token, jetson_token, identifier, deadline):
                 time.sleep(0.6)
                 continue
             raise
+        if result.get('stale'):  # the HTTPS server drops a frame older than one it already scored
+            continue
         if result.get('timestamp') != stamp:
             raise ValueError('撮影時刻が応答と一致しません')
         score = result.get('score')
@@ -125,9 +136,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--coordinator', default='http://127.0.0.1:8794', type=loopback_url)
     parser.add_argument('--camera', default='http://127.0.0.1:8772', type=loopback_url)
-    parser.add_argument('--jetson', default='http://127.0.0.1:8800', type=loopback_url)
+    parser.add_argument('--jetson', default='http://127.0.0.1:8800', type=jetson_url)
+    parser.add_argument('--jetson-ca', help='HTTPSで直接つなぐときの自己署名証明書(cert.pem)')
     parser.add_argument('--once', action='store_true', help='1回の測定後に終了。Jetson側も1人ずつ再起動する')
     args = parser.parse_args()
+    if args.jetson.startswith('https:'):
+        global OPENER
+        context = ssl.create_default_context(cafile=args.jetson_ca or None)
+        OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(),
+                                             urllib.request.HTTPSHandler(context=context))
     token = os.environ.get('MIRS_WORKER_TOKEN', '')
     jetson_token = os.environ.get('STRESS_TOKEN', '')
     if min(len(token), len(jetson_token)) < 24:

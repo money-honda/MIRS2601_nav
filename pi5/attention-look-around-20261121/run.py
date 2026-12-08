@@ -258,9 +258,13 @@ def production(args):
     stress_token = os.environ.get('STRESS_TOKEN') or getpass('STRESS_TOKEN(Jetson側と同じ値): ')
     if len(stress_token) < 24:
         raise ValueError('STRESS_TOKENは24文字以上が必要です')
-    if not reachable(8800):
-        print('注意: Jetsonへの転送(127.0.0.1:8800)がつながっていません。ストレス推定は失敗扱いになり、'
-              '接近せずにアンケートへ進みます。', flush=True)
+    relay = [sys.executable, 'stress_relay.py']
+    if args.stress_url:  # approach_settings.json: the Jetson's HTTPS server, no SSH forwarding needed
+        relay += ['--jetson', args.stress_url] + (['--jetson-ca', str(Path(args.stress_ca).resolve())] if args.stress_ca else [])
+        print(f'ストレス推定: {args.stress_url}', flush=True)
+    elif not reachable(8800):
+        print('注意: ストレス評価サーバーの設定(approach_settings.json の stress_url)も、Jetsonへの転送'
+              '(127.0.0.1:8800)もありません。ストレス推定は失敗扱いになり、接近せずにアンケートへ進みます。', flush=True)
     # The server and the relay only talk to each other, so a fresh token per run is enough.
     env = dict(os.environ, MIRS_WORKER_TOKEN=secrets.token_urlsafe(32), STRESS_TOKEN=stress_token)
     server_command = [sys.executable, 'server.py', '--mode', 'bench', '--enable-stress', '--enable-approach']
@@ -268,7 +272,7 @@ def production(args):
         server_command.append('--fake-approach')
     children = []
     try:
-        for command in (server_command, [sys.executable, 'stress_relay.py']):
+        for command in (server_command, relay):
             children.append(subprocess.Popen(command, cwd=INTEGRATION, env=env, stdin=subprocess.DEVNULL,
                                              start_new_session=True))
         server = children[0]

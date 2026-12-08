@@ -881,13 +881,15 @@ class ProductionTests(unittest.TestCase):
             child.poll = lambda: 0 if relay and len(started) >= 3 else None  # relay exits after the browser opened
             started.append(child)
             return child
-        ports = iter([False, False, True])  # 8794 free, Jetson forward missing, then server up
+        ports = iter([False, True])  # 8794 free, then server up
         with patch('run.subprocess.run') as make, patch('run.subprocess.Popen', side_effect=popen),                 patch('run.reachable', side_effect=lambda port: next(ports, True)),                 patch('run.os.killpg', create=True) as kill, patch('run.time.sleep'),                 patch('run.wait_pose', return_value={'x': 0., 'y': 0., 'a': 0.}), patch('run.session_state', return_value={}),                 patch('run.shutil.which', return_value='chromium'), patch.dict('run.os.environ', {'DISPLAY': ':0', 'STRESS_TOKEN': 'x' * 24}):
             with self.assertRaises(RuntimeError):
-                run.production(NS(root=run.Path('/r'), fake_approach=True))
+                run.production(NS(root=run.Path('/r'), fake_approach=True,
+                                  stress_url='https://jetson:8443/', stress_ca=run.Path('/c/cert.pem')))
         self.assertEqual(make.call_args[0][0][-1], 'up')
         self.assertEqual(started[0].command[-2:], ['--enable-approach', '--fake-approach'])
-        self.assertEqual(started[1].command[-1], 'stress_relay.py')
+        self.assertEqual(started[1].command[1:4], ['stress_relay.py', '--jetson', 'https://jetson:8443/'])
+        self.assertEqual(started[1].command[4], '--jetson-ca')
         self.assertEqual(kill.call_args[0][0], 1)  # the still-running server is stopped
 
 
