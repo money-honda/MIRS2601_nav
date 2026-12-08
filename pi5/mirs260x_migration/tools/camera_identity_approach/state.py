@@ -54,8 +54,8 @@ class FrameStore:
         now=time.monotonic() if now is None else now
         with self.lock:
             result=dict(self.target_data or {})
-            fresh=(self.target_data is not None and 0<=now-self.target_captured<=.5
-                   and self.jpeg is not None and 0<=now-self.captured<=.5)
+            fresh=(self.target_data is not None and 0<=now-self.target_captured<=5.
+                   and self.jpeg is not None and 0<=now-self.captured<=5.)  # loosened for field test (H4)
             if not fresh:result['people']=[]
             result.update(fresh=fresh,detection_fresh=fresh,frame_seq=self.seq,session_id=self.session_id,
                           detection_age_s=now-self.target_captured if self.target_data else None)
@@ -84,7 +84,7 @@ class FrameStore:
                 if result['state'] == 'live':
                     result.update(state='stale', message='映像の更新が途切れました。再接続を待っています')
             detection_age = result.get('detection_age_s')
-            result['detection_fresh'] = fresh and detection_age is not None and 0 <= detection_age+(age or 0) <= .5
+            result['detection_fresh'] = fresh and detection_age is not None and 0 <= detection_age+(age or 0) <= 5.  # loosened (H4)
             if detection_age is not None:
                 result['detection_age_s'] = detection_age+(age or 0)
                 if not result['detection_fresh']:
@@ -97,8 +97,8 @@ class FrameStore:
         with self.lock:
             age=time.monotonic()-self.captured
             detection_age=self.data.get('detection_age_s')
-            target_fresh=self.target_data is not None and 0<=time.monotonic()-self.target_captured<=.5
-            if self.jpeg is None or age>STALE_SECONDS or (not target_fresh and (detection_age is None or age+detection_age>.5)):
+            target_fresh=self.target_data is not None and 0<=time.monotonic()-self.target_captured<=5.  # loosened (H4)
+            if self.jpeg is None or age>STALE_SECONDS or (not target_fresh and (detection_age is None or age+detection_age>5.)):
                 raise ValueError('最新の顔識別結果を待ってから選択してください')
             if not isinstance(seq,int) or not self.seq-5<=seq<=self.seq:
                 raise ValueError('画面を更新してから選び直してください')

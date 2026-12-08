@@ -147,7 +147,7 @@ def main():
 
     # The prior single-person profile can hide a second person from the gate.
     configured = recognition_settings.SETTINGS
-    recognition_settings.SETTINGS = replace(configured, max_people=3, confirm_hits=max(2, configured.confirm_hits))
+    recognition_settings.SETTINGS = replace(configured, max_people=3, confirm_hits=max(1, configured.confirm_hits))  # loosened for field test (H4)
     import detector
     import preview
     import state
