@@ -1,5 +1,7 @@
 # MIRS2601 プログラム一覧
 
+[Pi 4からPi 5へカメラとLiDARをつなぐ手順](SENSORS.md)
+
 | 機能 | GitHubで参照する場所 |
 | --- | --- |
 | 発表会の統合（接近 → セルフチェック → ゲーム） | [起動手順](pi5/system-integration-pi5-20261121/README.md#発表会用pi-5) · [統合サーバー](pi5/system-integration-pi5-20261121/server.py) |
