@@ -35,7 +35,8 @@ class InvalidEvent(ValueError):
 
 
 class SessionStore:
-    def __init__(self, data_dir, mode, game_available, stress_enabled, *, record_answers=False, approach_enabled=False):
+    def __init__(self, data_dir, mode, game_available, stress_enabled, *, record_answers=False, approach_enabled=False,
+                 skip_consent=False):
         self.directory = data_dir
         self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.mode = mode
@@ -43,6 +44,7 @@ class SessionStore:
         self.stress_enabled = stress_enabled
         self.record_answers = record_answers
         self.approach_enabled = approach_enabled
+        self.skip_consent = skip_consent
         self.current = None
         self.lock = threading.Lock()
 
@@ -94,8 +96,11 @@ class SessionStore:
             record = {'id': uuid4().hex, 'mode': self.mode, 'started_at': utc(), 'events': [],
                       'approach': 'simulated' if self.mode == 'demo' else 'stationary_bench',
                       'survey_completed': False, 'stress': None}
-            next_phase = 'consent' if self.stress_enabled else 'survey'
-            self.transition(record, next_phase, 'session_started', SURVEY_SECONDS)
+            if self.stress_enabled and self.skip_consent:
+                self.transition(record, 'stress', 'stress_started_without_consent', MAX_STRESS_SECONDS)
+            else:
+                self.transition(record, 'consent' if self.stress_enabled else 'survey', 'session_started',
+                                SURVEY_SECONDS)
             return self.view()
         if not record or args.get('id') != record['id']:
             raise InvalidEvent('このセッションは終了しました')
@@ -379,6 +384,7 @@ def main():
     parser.add_argument('--data-dir', type=Path, default=ROOT / 'data')
     parser.add_argument('--enable-stress', action='store_true')
     parser.add_argument('--enable-approach', action='store_true')
+    parser.add_argument('--no-consent', action='store_true', help='測定の同意画面を出さず、開始と同時にストレス測定へ進む')
     parser.add_argument('--fake-approach', action='store_true',
                         help='接近は走行せずに到着したものとして扱い、アンケートへ進む(--enable-approach と併用)')
     args = parser.parse_args()
@@ -421,7 +427,8 @@ def main():
     with server:
         server.state = SessionStore(args.data_dir, args.mode, (ROOT / 'content/select.html').is_file(),
                                     args.enable_stress, record_answers=record_answers,
-                                    approach_enabled=args.enable_approach)
+                                    approach_enabled=args.enable_approach,
+                                    skip_consent=args.no_consent)
         stopping = threading.Event()
         worker = threading.Thread(target=run_robot_flow, args=(server.state, stopping, args.fake_approach))
         if args.enable_approach:

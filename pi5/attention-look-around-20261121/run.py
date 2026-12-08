@@ -246,6 +246,27 @@ def session_state():
         return {}
 
 
+DESKTOP_KEYS = ('DISPLAY', 'WAYLAND_DISPLAY', 'XDG_RUNTIME_DIR', 'DBUS_SESSION_BUS_ADDRESS', 'XAUTHORITY')
+
+
+def desktop_env():
+    """Environment for opening a window on the Pi's own screen, also when started over SSH."""
+    if os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY'):
+        return dict(os.environ)
+    # Borrow the display settings of a program already running on this user's desktop session.
+    for proc in Path('/proc').iterdir():
+        try:
+            if not proc.name.isdigit() or proc.stat().st_uid != os.getuid():
+                continue
+            values = dict(item.split('=', 1) for item in (proc / 'environ').read_bytes().decode(errors='replace')
+                          .split('\0') if '=' in item)
+        except OSError:
+            continue
+        if values.get('WAYLAND_DISPLAY') or values.get('DISPLAY'):
+            return dict(os.environ, **{key: values[key] for key in DESKTOP_KEYS if key in values})
+    return None
+
+
 def production(args):
     """Start the drive stack, the integration server and the stress relay, then open the screen."""
     if not (INTEGRATION / 'server.py').is_file():
@@ -267,7 +288,7 @@ def production(args):
               '(127.0.0.1:8800)もありません。ストレス推定は失敗扱いになり、接近せずにアンケートへ進みます。', flush=True)
     # The server and the relay only talk to each other, so a fresh token per run is enough.
     env = dict(os.environ, MIRS_WORKER_TOKEN=secrets.token_urlsafe(32), STRESS_TOKEN=stress_token)
-    server_command = [sys.executable, 'server.py', '--mode', 'bench', '--enable-stress', '--enable-approach']
+    server_command = [sys.executable, 'server.py', '--mode', 'bench', '--enable-stress', '--enable-approach', '--no-consent']
     if args.fake_approach:
         server_command.append('--fake-approach')
     children = []
@@ -284,8 +305,12 @@ def production(args):
             time.sleep(.1)
         browser = shutil.which('chromium') or shutil.which('chromium-browser') or (
             '/snap/bin/chromium' if os.access('/snap/bin/chromium', os.X_OK) else None)
-        if browser and (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
-            subprocess.Popen([browser, '--new-tab', SERVER_URL], stdin=subprocess.DEVNULL, start_new_session=True)
+        screen = desktop_env()
+        if browser and screen:
+            subprocess.Popen([browser, '--new-window', SERVER_URL], stdin=subprocess.DEVNULL, env=screen,
+                             start_new_session=True)
+        else:
+            print('Pi 5の画面が見つからないため、ブラウザーを開けませんでした。', flush=True)
         print(f'本番の流れを開始しました。画面: {SERVER_URL}  終了は Ctrl+C', flush=True)
         returned = None
         while all(child.poll() is None for child in children):
