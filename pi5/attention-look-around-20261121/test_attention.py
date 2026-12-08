@@ -749,6 +749,27 @@ class MapEvidenceTests(unittest.TestCase):
         self.assertEqual(calls[-1], (None, None))          # a stale map is ignored
 
 
+class LeftoverPublisherTests(unittest.TestCase):
+    def test_output_left_from_previous_attempt_does_not_block_the_start(self):
+        class Legacy(SimulatedLegacy):
+            def destroy_publisher(self, publisher):
+                self.destroyed = publisher
+
+            def start(self, request, response):  # the real base refuses while an output exists
+                if not self.armed or self.state != 'preview' or self.publisher is not None:
+                    response.success, response.message = False, '先に安定した距離を確認してください'
+                    return response
+                return super().start(request, response)
+        node = controller_class(NS(GazeApproach=Legacy), NS(Request=NS, Response=NS))(
+            NS(image_width=1280, image_height=720), None, Queue())
+        left = object()
+        node.publisher, node.release_at, node.armed, node.state = left, 100.5, True, 'preview'
+        node.attention.locked = ('camera', 'P01')
+        node.advance(100.)
+        self.assertIs(node.destroyed, left)
+        self.assertEqual(node.state, 'approaching')
+
+
 class PostShadowTests(unittest.TestCase):
     def test_post_shadow_counts_as_seen_only_for_the_travel_direction(self):
         from ros_trial import post_shadow_counts_as_seen

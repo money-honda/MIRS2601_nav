@@ -513,9 +513,16 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
         def advance(self, now):
             if self.attention.locked:
                 if self.state == 'preview' and not self.motion_active:
+                    if self.publisher is not None:
+                        # A /cmd_vel output left from the previous attempt (zero already sent by finish()): the base
+                        # releases it only on an unarmed tick, and preview() re-armed first, so start() would refuse.
+                        self.destroy_publisher(self.publisher)
+                        self.publisher = self.release_at = None
                     result = super().start(trigger.Request(), trigger.Response())
                     if not result.success:
-                        self.finish('error', result.message)
+                        detail = (f' (内部状態: 計測中={self.armed} 状態={self.state} '
+                                  f'速度指令の出力={"残っている" if self.publisher is not None else "なし"})')
+                        self.finish('error', result.message + detail)
                 return
             measured = self.stress_passed(now)
             # A stress verdict for this face (its window already took ~2 s of this face) shortens the gaze check.
