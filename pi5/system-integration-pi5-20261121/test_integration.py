@@ -68,10 +68,13 @@ class FlowTests(unittest.TestCase):
         self.assertNotIn('survey', self.saved())
         self.assertEqual([e['event'] for e in self.saved()['events']].count('survey_completed'), 1)
 
-    def test_no_consent_goes_straight_to_measurement(self):
-        self.state = SessionStore(self.root, 'bench', True, True, skip_consent=True)
+    def test_unattended_measures_at_once_and_ends_quietly_without_a_person(self):
+        self.state = SessionStore(self.root, 'bench', True, True, unattended=True, approach_enabled=True)
         self.session_id = self.state.apply('start', {})['id']
         self.assertEqual(self.state.view()['phase'], 'stress')
+        self.assertEqual(self.event('stress-result', status='unavailable')['phase'], 'finished')
+        self.session_id = self.state.apply('start', {})['id']
+        self.assertEqual(self.event('stress-result', status='completed', index=50, samples=8)['phase'], 'approach')
 
     def test_fake_approach_arrival_opens_survey(self):
         self.state = SessionStore(self.root, 'bench', True, True, approach_enabled=True)

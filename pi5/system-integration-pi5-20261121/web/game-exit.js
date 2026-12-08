@@ -15,7 +15,7 @@
         body: JSON.stringify({id}),
       });
       if (!response.ok && response.status !== 409) throw new Error('Could not finish');
-      location.replace('/');
+      location.replace(new URLSearchParams(location.search).get('kiosk') === '1' ? '/?kiosk=1' : '/');
     } catch {
       exit.textContent = '終了に失敗しました。再試行';
       exit.disabled = false;

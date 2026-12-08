@@ -6,6 +6,21 @@ const actions = document.getElementById('actions');
 const content = document.getElementById('content');
 const standalone = new URLSearchParams(location.search).get('standalone') === '1';
 if (standalone) document.body.classList.add('standalone');
+// Robot screen (?kiosk=1): the standby face is created once and stays; pages are layered on top of it.
+const kiosk = new URLSearchParams(location.search).get('kiosk') === '1';
+if (kiosk) {
+  document.body.classList.add('kiosk');
+  const face = document.createElement('iframe');
+  face.id = 'standby';
+  face.src = '/standby';
+  face.title = '待機画面';
+  face.tabIndex = -1;
+  document.body.prepend(face);
+  // Keep the monitor on (Screen Wake Lock); it is released whenever the page is hidden, so ask again.
+  const awake = () => navigator.wakeLock?.request('screen').catch(() => {});
+  awake();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') awake(); });
+}
 let state = {};
 let activeKey = '';
 let busy = false;
@@ -70,7 +85,8 @@ function render(next) {
   if (activeKey === key) return;
   activeKey = key;
   if (state.phase === 'game') {  // the game is the whole page; its exit button ends the session
-    location.replace('/games/' + encodeURIComponent(state.game) + '?id=' + encodeURIComponent(state.id));
+    location.replace('/games/' + encodeURIComponent(state.game) + '?id=' + encodeURIComponent(state.id) +
+                     (kiosk ? '&kiosk=1' : ''));
     return;
   }
   document.getElementById('mode').textContent = state.mode === 'demo' ? 'PCデモ・走行模擬' : '停止状態での統合試験';
@@ -78,6 +94,11 @@ function render(next) {
   content.replaceChildren();
   message.textContent = '';
   error.textContent = '';
+  if (kiosk) {  // everything else (waiting, measuring, approaching, finished) shows only the standby face
+    if (state.phase === 'survey') frame('/ui3?id=' + encodeURIComponent(state.id), 'セルフチェック');
+    if (state.phase === 'offer') frame('/game', 'ゲームを選択', true);
+    return;
+  }
   if (standalone) {
     if (state.phase === 'survey') frame('/ui3?id=' + encodeURIComponent(state.id), 'セルフチェック');
     if (state.phase === 'offer') frame('/game', 'ゲームを選択', true);

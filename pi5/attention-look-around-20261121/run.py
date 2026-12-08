@@ -14,7 +14,7 @@ import socket
 import subprocess
 import sys
 import time
-from urllib.request import ProxyHandler, build_opener
+from urllib.request import ProxyHandler, Request, build_opener
 
 from home import go_home, wait_pose
 from attention import Attention, HOLD_SECONDS, LookAround, observation
@@ -276,9 +276,18 @@ def kiosk_browser(browser, env):
     # A kiosk left over from an interrupted run would only receive the URL as a new window: close it first.
     subprocess.run(['pkill', '-f', f'--user-data-dir={profile}'], stdin=subprocess.DEVNULL, check=False)
     command = [browser, '--kiosk', f'--user-data-dir={profile}', '--no-first-run', '--noerrdialogs',
-               '--disable-session-crashed-bubble', '--disable-infobars', '--password-store=basic', SERVER_URL]
+               '--disable-session-crashed-bubble', '--disable-infobars', '--password-store=basic', SERVER_URL + '?kiosk=1']
     return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             env=env, start_new_session=True)
+
+
+def start_session():
+    request = Request(SERVER_URL + 'api/start', data=b'{}', headers={
+        'Content-Type': 'application/json', 'Origin': SERVER_URL.rstrip('/')})
+    try:
+        HTTP.open(request, timeout=2).close()
+    except OSError:
+        pass  # retried on the next poll
 
 
 def production(args):
@@ -302,7 +311,7 @@ def production(args):
               '(127.0.0.1:8800)もありません。ストレス推定は失敗扱いになり、接近せずにアンケートへ進みます。', flush=True)
     # The server and the relay only talk to each other, so a fresh token per run is enough.
     env = dict(os.environ, MIRS_WORKER_TOKEN=secrets.token_urlsafe(32), STRESS_TOKEN=stress_token)
-    server_command = [sys.executable, 'server.py', '--mode', 'bench', '--enable-stress', '--enable-approach', '--no-consent']
+    server_command = [sys.executable, 'server.py', '--mode', 'bench', '--enable-stress', '--enable-approach', '--unattended']
     if args.fake_approach:
         server_command.append('--fake-approach')
     children = []
@@ -330,7 +339,10 @@ def production(args):
         while all(child.poll() is None for child in children):
             time.sleep(.5)
             session = session_state()
-            if session.get('phase') == 'finished' and session.get('id') not in (None, returned):
+            phase = session.get('phase')
+            if phase == 'idle' or (phase == 'finished' and session.get('id') == returned):
+                start_session()  # no start button: begin at once, and again after each return home
+            elif phase == 'finished' and session.get('id') is not None:
                 returned = session['id']  # once per session, whether it worked or not
                 print('セッションが終了しました。初期位置・向きへ戻ります。', flush=True)
                 try:

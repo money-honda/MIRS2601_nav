@@ -36,7 +36,7 @@ class InvalidEvent(ValueError):
 
 class SessionStore:
     def __init__(self, data_dir, mode, game_available, stress_enabled, *, record_answers=False, approach_enabled=False,
-                 skip_consent=False):
+                 unattended=False):
         self.directory = data_dir
         self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.mode = mode
@@ -44,7 +44,8 @@ class SessionStore:
         self.stress_enabled = stress_enabled
         self.record_answers = record_answers
         self.approach_enabled = approach_enabled
-        self.skip_consent = skip_consent
+        # Unattended (robot): no consent screen; a measurement that finds nobody ends quietly, not in the survey.
+        self.unattended = unattended
         self.current = None
         self.lock = threading.Lock()
 
@@ -69,7 +70,8 @@ class SessionStore:
             record = dict(current)
             if record['phase'] == 'stress':
                 record['stress'] = {'status': 'timeout'}
-                self.transition(record, 'survey', 'stress_timeout', SURVEY_SECONDS)
+                self.transition(record, 'finished' if self.unattended else 'survey', 'stress_timeout',
+                                None if self.unattended else SURVEY_SECONDS)
             else:
                 self.transition(record, 'finished', record['phase'] + '_timeout')
 
@@ -96,7 +98,7 @@ class SessionStore:
             record = {'id': uuid4().hex, 'mode': self.mode, 'started_at': utc(), 'events': [],
                       'approach': 'simulated' if self.mode == 'demo' else 'stationary_bench',
                       'survey_completed': False, 'stress': None}
-            if self.stress_enabled and self.skip_consent:
+            if self.stress_enabled and self.unattended:
                 self.transition(record, 'stress', 'stress_started_without_consent', MAX_STRESS_SECONDS)
             else:
                 self.transition(record, 'consent' if self.stress_enabled else 'survey', 'session_started',
@@ -131,8 +133,12 @@ class SessionStore:
                     raise InvalidEvent('測定データが不正です')
                 record['stress'].update(index=score, samples=count)
             approach = self.approach_enabled and args['status'] == 'completed'
-            self.transition(record, 'approach' if approach else 'survey', 'stress_' + args['status'],
-                            None if approach else SURVEY_SECONDS)
+            if approach:
+                self.transition(record, 'approach', 'stress_completed')
+            elif self.unattended and args['status'] != 'completed':
+                self.transition(record, 'finished', 'stress_' + args['status'])
+            else:
+                self.transition(record, 'survey', 'stress_' + args['status'], SURVEY_SECONDS)
         elif action == 'survey' and phase == 'survey':
             values = args.get('answers')
             if not isinstance(values, list) or len(values) != 20 or any(type(v) is not int or v not in (1, 2, 3, 4) for v in values):
@@ -388,7 +394,8 @@ def main():
     parser.add_argument('--data-dir', type=Path, default=ROOT / 'data')
     parser.add_argument('--enable-stress', action='store_true')
     parser.add_argument('--enable-approach', action='store_true')
-    parser.add_argument('--no-consent', action='store_true', help='測定の同意画面を出さず、開始と同時にストレス測定へ進む')
+    parser.add_argument('--unattended', action='store_true',
+                        help='ロボット用: 同意画面を出さずに開始と同時にストレス測定へ進み、測定できなければセルフチェックに進まず終了する')
     parser.add_argument('--fake-approach', action='store_true',
                         help='接近は走行せずに到着したものとして扱い、アンケートへ進む(--enable-approach と併用)')
     args = parser.parse_args()
@@ -432,7 +439,7 @@ def main():
         server.state = SessionStore(args.data_dir, args.mode, (ROOT / 'content/select.html').is_file(),
                                     args.enable_stress, record_answers=record_answers,
                                     approach_enabled=args.enable_approach,
-                                    skip_consent=args.no_consent)
+                                    unattended=args.unattended)
         stopping = threading.Event()
         worker = threading.Thread(target=run_robot_flow, args=(server.state, stopping, args.fake_approach))
         if args.enable_approach:

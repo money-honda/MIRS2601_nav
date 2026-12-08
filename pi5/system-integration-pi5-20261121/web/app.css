@@ -19,3 +19,9 @@ iframe { display: block; margin-top: 16px; width: 100%; height: min(65vh, 540px)
 .framed header, .framed #title, .framed #message, .framed #actions { display: none; }
 .standalone iframe, .framed iframe { height: 100dvh; min-height: 0; margin: 0; border: 0; border-radius: 0; }
 .standalone #error, .framed #error { position: fixed; bottom: 0; margin: 0; background: white; }
+.kiosk main { padding: 0; max-width: none; }
+.kiosk header, .kiosk .panel > :not(#content) { display: none; }
+.kiosk .panel { border: 0; padding: 0; background: none; }
+.kiosk iframe, #standby { position: fixed; inset: 0; width: 100vw; height: 100dvh; min-height: 0; margin: 0; border: 0; border-radius: 0; }
+#standby { z-index: 0; pointer-events: none; }
+.kiosk #content iframe { z-index: 1; background: white; }

@@ -887,13 +887,29 @@ class ProductionTests(unittest.TestCase):
                 run.production(NS(root=run.Path('/r'), fake_approach=True,
                                   stress_url='https://jetson:8443/', stress_ca=run.Path('/c/cert.pem')))
         self.assertEqual(make.call_args[0][0][-1], 'up')
-        self.assertEqual(started[0].command[-3:], ['--enable-approach', '--no-consent', '--fake-approach'])
+        self.assertEqual(started[0].command[-3:], ['--enable-approach', '--unattended', '--fake-approach'])
         self.assertEqual(started[1].command[1:4], ['stress_relay.py', '--jetson', 'https://jetson:8443/'])
         self.assertEqual(started[1].command[4], '--jetson-ca')
         self.assertEqual(started[2].command, ['kiosk'])
         killed = [call[0][0] for call in kill.call_args_list]
         self.assertIn(1, killed)  # the still-running server is stopped
         self.assertIn(3, killed)  # and the kiosk browser closed
+
+    def test_sessions_start_by_themselves_and_return_home_between_them(self):
+        import run
+        states = iter([{'phase': 'idle'}, {'phase': 'stress', 'id': 'A'}, {'phase': 'finished', 'id': 'A'},
+                       {'phase': 'finished', 'id': 'A'}])
+        polls = []
+
+        def session():
+            polls.append(1)
+            return next(states, {})
+        child = lambda *a, **k: NS(pid=9, wait=lambda timeout=None: 0, poll=lambda: 0 if len(polls) >= 5 else None)
+        with patch('run.subprocess.run'), patch('run.subprocess.Popen', side_effect=child),                 patch('run.reachable', side_effect=[False, False, True]), patch('run.os.killpg', create=True),                 patch('run.time.sleep'), patch('run.wait_pose', return_value={'x': 0., 'y': 0., 'a': 0.}),                 patch('run.session_state', side_effect=session), patch('run.desktop_env', return_value=None),                 patch('run.start_session') as start, patch('run.go_home') as home,                 patch.dict('run.os.environ', {'STRESS_TOKEN': 'x' * 24}):
+            with self.assertRaises(RuntimeError):
+                run.production(NS(root=run.Path('/r'), fake_approach=False, stress_url=None, stress_ca=None))
+        self.assertEqual(start.call_count, 2)  # at startup, then after the return home
+        home.assert_called_once()
 
 
 class FakeNav:
