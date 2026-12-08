@@ -19,8 +19,8 @@ STRESS_HOLD_SECONDS = 1.0  # gaze total still needed once this face's stress ver
 
 VERDICT_AGE = 10.
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
-MISMATCH_SECONDS = 1.  # LiDAR/camera position disagreement must persist this long to stop
-TURN_SETTLE_SECONDS = .15  # images captured before this long after a turn output are not compared
+MISMATCH_SECONDS = 2.  # LiDAR/camera position disagreement must persist this long to stop (1.0 before H4: detection lags 0.2-0.5 s, face ID thinned)
+TURN_SETTLE_SECONDS = .4  # images captured before this long after a turn output are not compared (.15 before H4)
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
 # from the runtime folder, so on-site tuning there applies to this trial as well; all code comes from the repo.
 SHARED_MODULES = ('motion_settings', 'robot_shape_settings', 'self_filter_model', 'encoder_runtime')

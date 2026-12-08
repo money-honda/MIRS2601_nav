@@ -840,7 +840,7 @@ class FieldStopTests(unittest.TestCase):
         node.target = NS(source='s', person_id='P01')
         node.one_look = NS(x=2., y=.8, context=lambda *_: None, image_error=lambda _c: 0.)  # ~360 px off the face
         node.turned_at = 99.95                       # the image is from the turn: never a stop
-        with patch('ros_trial.time.monotonic', side_effect=[10., 12., 14.]):
+        with patch('ros_trial.time.monotonic', side_effect=[10., 12.5, 14.]):  # 2.5 s > MISMATCH_SECONDS (2.0)
             node.person()
             node.person()
             node.turned_at = 90.                     # settled images: a persisting mismatch stops

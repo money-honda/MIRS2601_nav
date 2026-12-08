@@ -21,6 +21,10 @@ from face_tracking import search_roi,range_box
 from recognition_settings import SETTINGS
 import timing  # field measurement: [計測] line
 
+# ponytail: face ID (SFace) runs on every n-th tracked frame; between them the last confirmed result is reused.
+# Ceiling: an identity change is seen up to n frames late. Raise n if the Pi 5 CPU is still short.
+FACE_ID_EVERY = 2
+
 
 class PoseTap:
     def __init__(self,model):
@@ -68,6 +72,8 @@ class PersonDetector:
         self.last_boxes={}
         self.fast_selected=os.environ.get('MIRS_SELECTED_FACE_TRACKING','0')=='1'
         self.last_face=None
+        self.face_turn=0
+        self.last_identity=None  # (time, person_id, identity) of the last confirmed SFace result
 
     def detect(self,frame):
         height,width=frame.shape[:2]
@@ -111,8 +117,16 @@ class PersonDetector:
         pitch=math.degrees(math.atan2(-float(matrix[1][2]),math.hypot(float(matrix[0][2]),float(matrix[2][2]))))
         if not all(math.isfinite(v) for v in (yaw,pitch)):return []
         face=face_row(landmarks,roi,frame.shape)
-        vector=self.features.extract(frame,landmarks,roi,yaw)
-        identity=self.identity.update([vector])[0]
+        self.face_turn+=1
+        now=time.monotonic();last=self.last_identity
+        if (self.face_turn%FACE_ID_EVERY and last is not None and last[1]==selected and now-last[0]<=1.
+                and face is not None and abs(yaw)<=SETTINGS.face_yaw_deg):
+            identity=last[2]  # thinned: the face position above is still per frame
+        else:
+            vector=self.features.extract(frame,landmarks,roi,yaw)
+            identity=self.identity.update([vector])[0]
+            confirmed=identity.get('identity_state')=='confirmed' and identity.get('person_id')==selected
+            self.last_identity=(now,selected,identity) if confirmed else None
         if (face is None or identity.get('identity_state')!='confirmed'
                 or identity.get('person_id')!=selected):return []
         box=range_box(face[:4],width,height);ray=supplied.pixel_to_ray(face[0]+face[2]/2,face[1]+face[3]/2,width,height,self.hfov)
