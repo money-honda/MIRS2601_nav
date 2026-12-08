@@ -276,7 +276,7 @@ def kiosk_browser(browser, env):
     profile = Path.home() / ('snap/chromium/common/mirs-kiosk' if snap else '.cache/mirs-kiosk')
     profile.mkdir(parents=True, exist_ok=True)
     # A kiosk left over from an interrupted run would only receive the URL as a new window: close it first.
-    subprocess.run(['pkill', '-f', f'--user-data-dir={profile}'], stdin=subprocess.DEVNULL, check=False)
+    subprocess.run(['pkill', '-f', '--', f'--user-data-dir={profile}'], stdin=subprocess.DEVNULL, check=False)
     command = [browser, '--kiosk', f'--user-data-dir={profile}', '--no-first-run', '--noerrdialogs',
                '--disable-session-crashed-bubble', '--disable-infobars', '--password-store=basic', SERVER_URL + '?kiosk=1']
     return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
