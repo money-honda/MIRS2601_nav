@@ -101,6 +101,18 @@ make camera-status    # 動作確認。解除は make camera-uninstall
 
 Pi 4 は認証なしで映像を渡す。直結ケーブル専用。
 
+### カメラの設定(明るさなど)は Pi 4 で変える
+
+Pi 5 の仮想カメラからは明るさなどを変えられない(`cv2.CAP_PROP_BRIGHTNESS` などは効かない)。Pi 4 にログインして `v4l2-ctl` で変える。変更は映像にすぐ反映され、Pi 5 側の作業は要らない。
+
+```bash
+CAM=/dev/v4l/by-id/usb-EMEET_EMEET_SmartCam_S600_01.00.00-video-index0
+v4l2-ctl -d $CAM -l                       # 変えられる項目と今の値
+v4l2-ctl -d $CAM -c brightness=0          # 例: 明るさを既定値に戻す
+```
+
+このカメラで変えられるのは brightness(-64〜64、既定 0)、contrast、saturation、hue、gamma、white_balance_automatic だけで、露出やフォーカスは変えられない。明るい所がピンクに飛ぶときは brightness を下げる。カメラを抜き差しすると既定値に戻ることがあるので、そのときは `-l` で確かめる。
+
 # USB 機器を Pi 4 に挿し、Pi 5 に直接挿したように使う(LiDAR など)
 
 Pi 5 の電流が足りないため、LiDAR は Pi 4 に挿す。USB/IP で、Pi 5 からは直接挿したのと同じ機器・同じ `/dev/serial/by-id/...` に見える(使う側の設定は変えなくてよい)。カメラは対象外(上の「カメラを Pi 4 につなぎ…」の方式で送る)。
@@ -118,6 +130,10 @@ make usb-status    # Pi 4: 貸し出し中の機器 / Pi 5: つながってい�
 | --- | --- |
 | Pi 5 に現れない | Pi 4 の `make usb-status` に機器があるか、Pi 5 の `make usb-status`、Pi 5 から `ping 192.168.50.4` |
 | ケーブルや機器を抜き差しした、Pi 4 を再起動した | 機器は数秒で Pi 5 につながり直すが、`/scan` は止まったまま(LiDAR のノードが古いポートを掴んでいる)。下の「LiDAR の復旧」をする |
+
+### 電源を入れる順(起動直後の注意)
+
+LiDAR とカメラは Pi 4 が起動し終わってから Pi 5 に現れる(電源投入から数十秒)。両方同時に電源を入れた直後や、Pi 5 だけ先に起動したときは、`make up` が `lidar USB device missing` で失敗したり、仮想カメラから映像が来なかったりする。故障ではないので、Pi 5 で `make usb-status` に LiDAR が出るまで待ってからやり直す。Pi 5 が先に起動していても、Pi 4 が起動すれば両方とも自動でつながる(待つだけでよい)。
 
 ### LiDAR の復旧(`/scan` が止まったとき)
 
