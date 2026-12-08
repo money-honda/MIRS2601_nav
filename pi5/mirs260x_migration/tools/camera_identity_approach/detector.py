@@ -122,7 +122,9 @@ class PersonDetector:
         if (self.face_turn%FACE_ID_EVERY and last is not None and last[1]==selected and now-last[0]<=1.
                 and face is not None and abs(yaw)<=SETTINGS.face_yaw_deg):
             identity=last[2]  # thinned: the face position above is still per frame
+            timing.hit('選択顔:識別を再利用')
         else:
+            timing.hit('選択顔:識別を実行')
             vector=self.features.extract(frame,landmarks,roi,yaw)
             identity=self.identity.update([vector])[0]
             confirmed=identity.get('identity_state')=='confirmed' and identity.get('person_id')==selected
