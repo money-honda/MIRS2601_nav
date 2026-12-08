@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -75,6 +76,34 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(self.event('stress-result', status='unavailable')['phase'], 'finished')
         self.session_id = self.state.apply('start', {})['id']
         self.assertEqual(self.event('stress-result', status='completed', index=50, samples=8)['phase'], 'approach')
+
+    def test_camera_stays_on_between_sessions_and_closes_only_for_approach(self):
+        self.state = SessionStore(self.root, 'bench', True, True, unattended=True, approach_enabled=True)
+        started, killed = [], []
+
+        def popen(command, **_):
+            child = MagicMock(pid=len(started) + 1, returncode=None)
+            child.poll.return_value = None  # the camera keeps running; approach never finishes here
+            child.__enter__.return_value = child
+            started.append(command[-1])
+            return child
+        stopping = threading.Event()
+        with patch('server.subprocess.Popen', side_effect=popen),                 patch('server.os.killpg', create=True, side_effect=lambda pid, sig: killed.append(pid)):
+            worker = threading.Thread(target=run_robot_flow, args=(self.state, stopping))
+            worker.start()
+            for _ in range(2):  # two sessions without a person
+                self.session_id = self.state.apply('start', {})['id']
+                time.sleep(.5)
+                self.event('stress-result', status='unavailable')
+                time.sleep(.5)
+            self.assertEqual([name.endswith('preview.py') for name in started], [True])
+            self.session_id = self.state.apply('start', {})['id']
+            self.event('stress-result', status='completed', index=50, samples=8)
+            time.sleep(.6)
+            stopping.set()
+            worker.join(5)
+        self.assertEqual(killed[0], 1)  # the camera is closed before the approach starts
+        self.assertTrue(started[1].endswith('run.py'))  # then the approach trial
 
     def test_fake_approach_arrival_opens_survey(self):
         self.state = SessionStore(self.root, 'bench', True, True, approach_enabled=True)

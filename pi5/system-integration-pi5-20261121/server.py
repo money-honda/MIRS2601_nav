@@ -6,6 +6,7 @@ import hmac
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import math
 import os
 from pathlib import Path
 import socket
@@ -316,75 +317,91 @@ def load_record_answers(path=SETTINGS):
     return data['record_answers']
 
 
+def stop_process(child):
+    if child is None or child.poll() is not None:
+        return
+    try:
+        os.killpg(child.pid, signal.SIGINT)
+    except ProcessLookupError:
+        pass
+    try:
+        child.wait(timeout=8)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        child.wait()
+
+
 def run_robot_flow(state, stopping, fake_approach=False):
     root = Path.home() / 'mirs260x_migration'
     trial = Path(__file__).resolve().parents[1] / 'attention-look-around-20261121/run.py'  # this repository's copy
-    commands = {
-        'stress': [str(root / '.venvs/camera-pose-20261019/bin/python'),
-                   str(root / 'updates/head-detail-test-20261113/preview.py')],
-        'approach': ['bash', '-ec',
-                     'source /opt/ros/jazzy/setup.bash && source install/setup.bash && '
-                     'export ROS_DOMAIN_ID=90 RMW_IMPLEMENTATION=rmw_fastrtps_cpp '
-                     'FASTRTPS_DEFAULT_PROFILES_FILE="$PWD/tools/lidar-tailscale/fastdds.xml" && '
-                     'exec python3 "$1" --drive --require-arrival "${@:2}"', 'approach', str(trial)]
-                    + (['--fake-approach'] if fake_approach else []),
-    }
-    while not stopping.wait(.2):
-        with state.lock:
-            state.expire()
-            snapshot = state.view()
-            phase, identifier = snapshot['phase'], snapshot['id']
-            if phase == 'approach_stopping':
-                state.transition(dict(state.current), 'finished', 'approach_cancelled')
-        if phase not in commands:
-            continue
-        try:
+    camera_command = [str(root / '.venvs/camera-pose-20261019/bin/python'),
+                      str(root / 'updates/head-detail-test-20261113/preview.py')]
+    approach_command = (['bash', '-ec',
+                         'source /opt/ros/jazzy/setup.bash && source install/setup.bash && '
+                         'export ROS_DOMAIN_ID=90 RMW_IMPLEMENTATION=rmw_fastrtps_cpp '
+                         'FASTRTPS_DEFAULT_PROFILES_FILE="$PWD/tools/lidar-tailscale/fastdds.xml" && '
+                         'exec python3 "$1" --drive --require-arrival "${@:2}"', 'approach', str(trial)]
+                        + (['--fake-approach'] if fake_approach else []))
+    # The measuring camera is slow to start, so it stays on; it is closed only while the approach trial
+    # needs the same USB camera.
+    camera, camera_started = None, -math.inf
+    try:
+        while not stopping.wait(.2):
+            with state.lock:
+                state.expire()
+                snapshot = state.view()
+                phase, identifier = snapshot['phase'], snapshot['id']
+                if phase == 'approach_stopping':
+                    state.transition(dict(state.current), 'finished', 'approach_cancelled')
+            if phase != 'approach':
+                if (camera is None or camera.poll() is not None) and time.monotonic() - camera_started > 5:
+                    camera_started = time.monotonic()
+                    try:
+                        camera = subprocess.Popen(camera_command, cwd=root, stdin=subprocess.DEVNULL,
+                                                  start_new_session=True)
+                    except OSError as error:
+                        print(f'camera: {error}', flush=True)
+                        camera = None
+                continue
+            stop_process(camera)
+            camera = None
+            try:
+                with state.lock:
+                    current = state.view()
+                    if stopping.is_set() or (current['id'], current['phase']) != (identifier, phase):
+                        continue
+                    process = subprocess.Popen(approach_command, cwd=root, stdin=subprocess.DEVNULL,
+                                               start_new_session=True)
+                with process as child:
+                    try:
+                        while not stopping.wait(.15) and child.poll() is None:
+                            with state.lock:
+                                state.expire()
+                                current = state.view()
+                            if (current['id'], current['phase']) != (identifier, phase):
+                                break
+                    finally:
+                        stop_process(child)
+                    success = child.returncode == 0
+            except OSError as error:
+                print(f'{phase}: {error}', flush=True)
+                success = False
             with state.lock:
                 current = state.view()
-                if stopping.is_set() or (current['id'], current['phase']) != (identifier, phase):
+                if (current['id'], current['phase']) != (identifier, phase) or stopping.is_set():
                     continue
-                process = subprocess.Popen(commands[phase], cwd=root, stdin=subprocess.DEVNULL,
-                                           start_new_session=True)
-            with process as child:
-                try:
-                    while not stopping.wait(.15) and child.poll() is None:
-                        with state.lock:
-                            state.expire()
-                            current = state.view()
-                        if (current['id'], current['phase']) != (identifier, phase):
-                            break
-                finally:
-                    if child.poll() is None:
-                        try:
-                            os.killpg(child.pid, signal.SIGINT)
-                        except ProcessLookupError:
-                            pass
-                        try:
-                            child.wait(timeout=8)
-                        except subprocess.TimeoutExpired:
-                            try:
-                                os.killpg(child.pid, signal.SIGKILL)
-                            except ProcessLookupError:
-                                pass
-                            child.wait()
-                success = child.returncode == 0
-        except OSError as error:
-            print(f'{phase}: {error}', flush=True)
-            success = False
-        with state.lock:
-            current = state.view()
-            if (current['id'], current['phase']) != (identifier, phase) or stopping.is_set():
-                continue
-            record = dict(state.current)
-            if phase == 'approach' and success:
-                record['approach'] = 'arrived'
-                state.transition(record, 'survey', 'approach_arrived', SURVEY_SECONDS)
-            else:
-                if phase == 'approach':
+                record = dict(state.current)
+                if success:
+                    record['approach'] = 'arrived'
+                    state.transition(record, 'survey', 'approach_arrived', SURVEY_SECONDS)
+                else:
                     record['approach'] = 'failed'
-                if phase == 'stress':
-                    record['stress'] = {'status': 'error'}
-                state.transition(record, 'finished', phase + '_failed')
+                    state.transition(record, 'finished', 'approach_failed')
+    finally:
+        stop_process(camera)
 
 
 def main():
