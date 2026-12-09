@@ -21,6 +21,8 @@ VERDICT_AGE = 10.
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
 MISMATCH_SECONDS = 3.  # LiDAR/camera position disagreement must persist this long to stop (1.0 before H4, 2.0 in H4 06da0ff)
 MISMATCH_DEG = 15.  # allowed direction gap (base_link) between the LiDAR track and the camera face placed at the LiDAR range
+MOTOR_CHECK = True  # H4 bench run, wheels lifted (user, 2026-12-09): the trial skips its own obstacle stops so the
+# motors can be watched; the running front_obstacle_stop guard still applies. Set False before driving on the floor.
 NEAR_STOP_ONLY = True  # H4 field run: only LiDAR near stops; no camera/LiDAR agreement or unobserved-space checks
 TURN_SETTLE_SECONDS = .4  # images captured before this long after a turn output are not compared (.15 before H4)
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
@@ -108,7 +110,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             self.locked_at = None
             self.lost_notified = False
             self.command_seen = None  # (monotonic, linear, angular) of the last /cmd_vel from any sender
-            super().__init__(config, settings, enable_motion=True, obstacle_stop=True)
+            super().__init__(config, settings, enable_motion=True, obstacle_stop=not MOTOR_CHECK)
             if stress_type is not None:
                 self.create_subscription(stress_type, '/stress/result', self.on_stress, 10)
 
@@ -201,7 +203,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
 
         def sensors_ready(self):
             super().sensors_ready()
-            if self.guard.get('obstacle_stop_enabled') is not True:
+            if not MOTOR_CHECK and self.guard.get('obstacle_stop_enabled') is not True:
                 raise ValueError('本体の障害物停止をONにしてください')
 
         def person(self):

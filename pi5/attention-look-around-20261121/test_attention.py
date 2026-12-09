@@ -14,6 +14,8 @@ from stress_node import StressServer, StressWindow, check_url, upload
 from stress_server_tls import FIXED_BASELINE, fixed_baseline, keep_alive, keep_order
 import cv2
 import numpy
+import ros_trial
+ros_trial.MOTOR_CHECK = False  # tests cover the floor-run path; the bench mode only lifts its stops
 
 
 def metadata(stamp, person='P01', session='camera'):
