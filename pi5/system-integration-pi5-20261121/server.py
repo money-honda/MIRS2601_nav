@@ -35,6 +35,10 @@ class InvalidEvent(ValueError):
     pass
 
 
+PHASE_LABELS = {'consent': '同意確認', 'stress': 'ストレス測定中', 'approach': '接近中', 'approach_stopping': '接近を停止中',
+                'survey': 'アンケート', 'offer': 'ゲームの案内', 'game': 'ゲーム中', 'finished': 'セッション終了'}
+
+
 class SessionStore:
     def __init__(self, data_dir, mode, game_available, stress_enabled, *, record_answers=False, approach_enabled=False,
                  unattended=False):
@@ -64,6 +68,12 @@ class SessionStore:
         record['events'] = record['events'] + [{'event': event, 'at': utc()}]
         record['deadline'] = None if seconds is None else time.time() + seconds
         self.save(record)
+        stress = record.get('stress') or {}
+        detail = f" (ストレス: {stress.get('status')}{', 値 ' + format(stress['index'], '.1f') if 'index' in stress else ''})" \
+            if stress and phase in ('approach', 'survey', 'finished') else ''
+        detail += f" (接近: {record['approach']})" if phase in ('survey', 'finished') and record.get('approach') in ('arrived', 'failed') else ''
+        print(f"[進行] {time.strftime('%H:%M:%S')} {PHASE_LABELS.get(phase, phase)} ← {event}{detail}"
+              + (f" / 制限 {seconds:.0f}秒" if seconds else ''), flush=True)
 
     def expire(self):
         current = self.current
