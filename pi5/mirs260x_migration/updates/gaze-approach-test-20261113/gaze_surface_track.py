@@ -11,6 +11,10 @@ MAX_GAP_S=1.5  # longest scan gap still matched against the last position (was .
 # The first match: acquire() centres on the head-column points only, this tracker on the whole body
 # in a 12 degree window, so the two centres differ by about .10 m (field log 2026-12-07 17:40).
 FIRST_MATCH_M=.15
+# Bench run with the wheels lifted (set by ros_trial when MOTOR_CHECK): the body never moves and the person stands
+# still, so the reflection is not matched at all; the target is the first fix moved by the commands (dead reckoning),
+# which reaches the stop distance like a real approach. The real reflection would never get closer (8 s no-progress stop).
+DEAD_RECKON=False
 PENDING_S=.5  # wait at zero output for the same reflection this long (.35 before H4; ticks lag up to ~.33 s under load)
 
 
@@ -71,7 +75,7 @@ class SurfaceTrack:
             if stamp<self.last_stamp:self.fail('LiDAR replay')
             if stamp==self.last_stamp:return self.status(now)
         dt=0. if self.last_stamp is None else stamp-self.last_stamp
-        if dt>MAX_GAP_S:
+        if dt>MAX_GAP_S and not DEAD_RECKON:
             status=self.reacquire(points,stamp,now) if self.hint is not None else None
             if status is not None:return status
             self.fail('LiDAR tracking gap')
@@ -80,6 +84,9 @@ class SurfaceTrack:
         a=-angular*mdt;c,s=math.cos(a),math.sin(a)
         x0=self.x-linear*mdt;y0=self.y
         predicted=(c*x0-s*y0,s*x0+c*y0)
+        if DEAD_RECKON:
+            self.x,self.y=predicted;self.last_stamp=stamp;self.frames+=1
+            return self.status(now)
         expected=math.hypot(*predicted);angle=math.atan2(predicted[1],predicted[0])
         values=[]
         for x,y in points:

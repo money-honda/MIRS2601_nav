@@ -6,6 +6,14 @@ def pts(r,b=0.):return [(r*math.cos(b+i*.01-.05),r*math.sin(b+i*.01-.05)) for i 
 class CameraHint(unittest.TestCase):
     def track(self):
         t=SurfaceTrack('s','p',100.,3.,0.);t.update(pts(3.),100.,100.);return t
+    def test_bench_dead_reckoning_ignores_lost_reflection(self):
+        import gaze_surface_track as g
+        g.DEAD_RECKON=True
+        try:
+            t=self.track()
+            for i in range(1,11):d=t.update([],100.+.1*i,100.+.1*i,.1,0.)  # no reflection at all, 1 s at .1 m/s
+            self.assertAlmostEqual(d['distance_m'],2.9,places=6)
+        finally:g.DEAD_RECKON=False
     def test_short_gap_still_matches(self):
         t=self.track();self.assertEqual(t.update(pts(3.05),101.,101.)['frames'],2)
     def test_no_hint_keeps_fail_closed(self):

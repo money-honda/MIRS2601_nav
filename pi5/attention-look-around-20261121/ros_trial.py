@@ -588,6 +588,8 @@ def drive(args, camera, angles):
         spec = importlib.util.spec_from_file_location(name, root/'tools'/f'{name}.py')
         module = sys.modules[name] = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
+    import gaze_surface_track
+    gaze_surface_track.DEAD_RECKON = MOTOR_CHECK  # wheels lifted: drive to the first fix by dead reckoning
     from live_view_recovery import require_idle
     from reload_motion import wait_zero_output
     import controller as legacy
