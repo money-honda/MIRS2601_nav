@@ -172,17 +172,21 @@ class RelayTests(unittest.TestCase):
         patcher = patch('stress_relay.FRAME_LOG', self.frames)
         patcher.start()
         self.addCleanup(patcher.stop)
-    def test_newer_camera_frame_is_sent_old_one_skipped(self):
+    def test_only_the_tracked_head_is_sent(self):
         image = b'\xff\xd8demo\xff\xd9'
-        row = {'fresh': True, 'capture_stamp': 100, 'session_id': 'stream', 'analysis_seq': 1}
-        with patch('stress_relay.read', return_value=image), patch('stress_relay.query', return_value=row):
-            self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0), (100, 'stream', image))
+        row = {'fresh': True, 'capture_stamp': 100, 'session_id': 'stream', 'head_box': [10, 20, 110, 120]}
+        with patch('stress_relay.read', return_value=image) as read, patch('stress_relay.query', return_value=row):
+            self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0), (100, 'stream', image, [10, 20, 110, 120]))
+            self.assertEqual(read.call_args.args[0], 'http://127.0.0.1:8772/head.jpg')
             self.assertIsNone(relay.fresh_frame('http://127.0.0.1:8772', 100))
+        with patch('stress_relay.read') as read, patch('stress_relay.query', return_value=dict(row, head_box=None)):
+            self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0), (100, 'stream', None, None))
+            read.assert_not_called()
 
     def test_no_face_is_reported_and_ends_unavailable(self):
         clock = iter(range(100, 10_000))
         now = iter(x / 2 for x in range(200, 10_000))  # 0.5 s per call: the deadline is reached
-        frames = iter((stamp, 'cam', b'jpg') for stamp in range(1, 1000))
+        frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9]) for stamp in range(1, 1000))
 
         def query(url, **_):
             if url.endswith('/api/worker'):
@@ -203,7 +207,7 @@ class RelayTests(unittest.TestCase):
 
     def test_face_change_restarts_count_instead_of_error(self):
         clock = iter(range(100, 10_000))
-        frames = iter((stamp, 'cam', b'jpg') for stamp in range(1, 100))
+        frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9]) for stamp in range(1, 100))
 
         def query(url, **_):
             if url.endswith('/api/worker'):
@@ -232,7 +236,7 @@ class RelayTests(unittest.TestCase):
 
     def test_stale_reply_is_skipped_and_scores_complete(self):
         clock = iter(range(100, 10_000))
-        frames = iter((stamp, 'cam', b'jpg') for stamp in range(1, 100))
+        frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9]) for stamp in range(1, 100))
         replies = [{'phase': 'stress', 'id': 'S'}]
 
         def query(url, **_):

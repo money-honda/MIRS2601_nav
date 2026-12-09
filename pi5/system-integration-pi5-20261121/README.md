@@ -61,7 +61,7 @@ Pi 5で既存の足回りを `make up` で起動し、障害物停止をONにし
 2. Jetsonでモデル環境を有効にし、必要に応じて既存モデルキャッシュへの `MIRS_MODEL_DIR` を指定して `python3 jetson_stress.py <検証対象GitHubのディレクトリ>` を起動。待受はJetson内の127.0.0.1:8000。試験版は**参加者1人ごとに再起動**して較正状態を引き継がない。
 3. Pi 5で次の転送を開く。既存のVPN等の専用接続先を使い、JetsonのHTTPポートをインターネットに公開しない。
 4. Pi 5で `python3 server.py --mode bench --enable-stress` を実行する。「チェックを開始」を選ぶと測定の同意画面が開く。
-5. Pi 5ではカメラを1つの配信処理で開く。この中継は既存の頭部拡大テストの `/status` と `/frame.jpg` に依存する。Pi 5側でこのHTTPサービスを提供してから `python3 stress_relay.py --once` を起動し、同意画面から測定を選ぶ。配信ポートが違う場合は `--camera http://127.0.0.1:<port>` で合わせる。
+5. Pi 5ではカメラを1つの配信処理で開く。この中継は既存の頭部拡大テストの `/status` と `/head.jpg`(追従中の頭の周りだけを元の解像度から切り出した画像)に依存する。Pi 5側でこのHTTPサービスを提供してから `python3 stress_relay.py --once` を起動し、同意画面から測定を選ぶ。配信ポートが違う場合は `--camera http://127.0.0.1:<port>` で合わせる。
 
 ```bash
 ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8800:127.0.0.1:8000 <Jetsonの専用ネットワーク上のSSH接続先>

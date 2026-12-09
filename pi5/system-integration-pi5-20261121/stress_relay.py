@@ -56,17 +56,22 @@ def query(url, **options):
 
 
 def fresh_frame(camera, last_stamp):
-    """Any frame newer than the last one sent. The image may be a frame or two newer than the stamp:
-    the Jetson only needs the order kept, so it is sent anyway rather than dropped."""
+    """The tracked head of a frame newer than the last one sent: only the area around the face the camera
+    follows (and judges the gaze of) goes to the Jetson, cut from the native-resolution image. The image may
+    be a frame or two newer than the stamp: the Jetson only needs the order kept, so it is sent anyway.
+    Returns (stamp, session, None, None) when that frame has no head."""
     status = query(camera + '/status')
     stamp = status.get('capture_stamp')
     session = status.get('session_id')
     if not status.get('fresh') or type(stamp) not in (float, int) or stamp <= last_stamp:
         return None
-    jpeg = read(camera + '/frame.jpg', limit=MAX_IMAGE)
+    box = status.get('head_box')
+    if not box:
+        return stamp, session, None, None
+    jpeg = read(camera + '/head.jpg', limit=MAX_IMAGE)
     if not jpeg.startswith(b'\xff\xd8') or not jpeg.endswith(b'\xff\xd9'):
         raise ValueError('JPEGの形式が不正です')
-    return stamp, session, jpeg
+    return stamp, session, jpeg, list(box)
 
 
 def log(text):
@@ -96,7 +101,7 @@ def measure(args, token, jetson_token, identifier, deadline):
     samples = []
     first_sample = None
     shown = 0.
-    counts = dict(sent=0, no_face=0, stale=0, loading=0, no_frame=0)
+    counts = dict(sent=0, no_head=0, no_face=0, stale=0, loading=0, no_frame=0)
     waited = 0.  # last frame: seconds from capture to the Jetson's reply
 
     def report():
@@ -105,7 +110,7 @@ def measure(args, token, jetson_token, identifier, deadline):
         if samples or time.monotonic() - shown < 2:
             return
         shown = time.monotonic()
-        log(f"Jetsonへ{counts['sent']}枚送信 / 顔なし {counts['no_face']} / 古い {counts['stale']} / "
+        log(f"Jetsonへ{counts['sent']}枚送信 / カメラが頭を見失い {counts['no_head']} / Jetsonで顔なし {counts['no_face']} / 古い {counts['stale']} / "
             f"準備中 {counts['loading']} / 新しい映像なし {counts['no_frame']} (撮影から応答まで {waited:.2f}秒)")
     log(f'開始(同じ人の値が{MIN_SAMPLES}件以上・{WINDOW_SECONDS:g}秒続けば完了、制限 {deadline - time.time():.0f}秒)')
 
@@ -138,11 +143,18 @@ def measure(args, token, jetson_token, identifier, deadline):
             log('カメラの映像が届きました。Jetsonへ送ります')
         if camera_session is not None and frame[1] != camera_session:
             restart('カメラが再接続されました')
-        stamp, camera_session, jpeg = frame
+        stamp, camera_session, jpeg, box = frame
+        if jpeg is None:  # the camera found no head in this frame: nothing to send
+            counts['no_head'] += 1
+            record(identifier, {'capture': stamp, 'status': 'no_head'})
+            restart('カメラが頭を見失いました')
+            report()
+            time.sleep(0.2)
+            continue
         if time.time() >= deadline - 2:
             break
         counts['sent'] += 1
-        row = {'capture': stamp, 'sent': round(time.time(), 3), 'bytes': len(jpeg)}
+        row = {'capture': stamp, 'sent': round(time.time(), 3), 'bytes': len(jpeg), 'head_box': box}
         try:
             result = query(args.jetson + '/', data=jpeg, headers={
                 'Content-Type': 'image/jpeg', 'X-Token': jetson_token,
