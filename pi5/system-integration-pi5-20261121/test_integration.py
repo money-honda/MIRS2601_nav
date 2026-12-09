@@ -165,15 +165,29 @@ class FlowTests(unittest.TestCase):
 
 
 class RelayTests(unittest.TestCase):
-    def test_inconsistent_camera_frame_rejected(self):
+    def test_newer_camera_frame_is_sent_old_one_skipped(self):
         image = b'\xff\xd8demo\xff\xd9'
         row = {'fresh': True, 'capture_stamp': 100, 'session_id': 'stream', 'analysis_seq': 1}
-        newer = dict(row, analysis_seq=2)
-        with patch('stress_relay.time.time', return_value=100.1), patch('stress_relay.read', return_value=image):
-            with patch('stress_relay.query', side_effect=[row, newer]):
-                self.assertIsNone(relay.fresh_frame('http://127.0.0.1:8772', 0, None))
-            with patch('stress_relay.query', side_effect=[row, row]):
-                self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0, None), (100, 'stream', image))
+        with patch('stress_relay.read', return_value=image), patch('stress_relay.query', return_value=row):
+            self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0), (100, 'stream', image))
+            self.assertIsNone(relay.fresh_frame('http://127.0.0.1:8772', 100))
+
+    def test_face_change_restarts_count_instead_of_error(self):
+        clock = iter(range(100, 10_000))
+        frames = iter((stamp, 'cam', b'jpg') for stamp in range(1, 100))
+
+        def query(url, **_):
+            if url.endswith('/api/worker'):
+                return {'phase': 'stress', 'id': 'S'}
+            stamp = float(_['headers']['X-Timestamp'])
+            return {'timestamp': stamp, 'score': 40. if stamp < 5 else 70., 'face_id': 1 if stamp < 5 else 2}
+        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'jetson': 'https://j:8443'})
+        with patch('stress_relay.query', side_effect=query), patch('stress_relay.fresh_frame', side_effect=lambda *a: next(frames)), \
+                patch('stress_relay.time.time', return_value=100), patch('stress_relay.time.monotonic', side_effect=lambda: next(clock)), \
+                patch('stress_relay.time.sleep'):
+            result = relay.measure(args, 'w', 'j', 'S', 1000)
+        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(result['index'], 70.)  # only the second person's values
 
     def test_measurement_closes_on_session_change(self):
         with patch('stress_relay.time.time', return_value=100), patch('stress_relay.query', return_value={'phase': 'survey'}):

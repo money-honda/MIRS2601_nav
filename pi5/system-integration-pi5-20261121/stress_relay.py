@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 MAX_IMAGE = 2_000_000
 MIN_SAMPLES = 8
+WINDOW_SECONDS = 10
 
 
 def loopback_url(value):
@@ -53,25 +54,22 @@ def query(url, **options):
     return data
 
 
-def fresh_frame(camera, last_stamp, camera_session):
-    before = query(camera + '/status')
-    stamp = before.get('capture_stamp')
-    session = before.get('session_id')
-    if not before.get('fresh') or type(stamp) not in (float, int) or not -0.25 <= time.time() - stamp <= 2:
-        return None
-    if not isinstance(session, str) or not session or (camera_session is not None and session != camera_session):
-        raise ValueError('カメラが再接続されました')
-    if stamp <= last_stamp:
+def fresh_frame(camera, last_stamp):
+    """Any frame newer than the last one sent. The image may be a frame or two newer than the stamp:
+    the Jetson only needs the order kept, so it is sent anyway rather than dropped."""
+    status = query(camera + '/status')
+    stamp = status.get('capture_stamp')
+    session = status.get('session_id')
+    if not status.get('fresh') or type(stamp) not in (float, int) or stamp <= last_stamp:
         return None
     jpeg = read(camera + '/frame.jpg', limit=MAX_IMAGE)
-    after = query(camera + '/status')
-    if not after.get('fresh') or before.get('analysis_seq') is None or any(
-        before.get(key) != after.get(key) for key in ('capture_stamp', 'session_id', 'analysis_seq')
-    ):
-        return None
     if not jpeg.startswith(b'\xff\xd8') or not jpeg.endswith(b'\xff\xd9'):
         raise ValueError('JPEGの形式が不正です')
     return stamp, session, jpeg
+
+
+def log(text):
+    print(f"[ストレス測定] {time.strftime('%H:%M:%S')} {text}", flush=True)
 
 
 def measure(args, token, jetson_token, identifier, deadline):
@@ -79,21 +77,36 @@ def measure(args, token, jetson_token, identifier, deadline):
     stamp = 0.0
     camera_session = face_id = None
     samples = []
-    started = time.monotonic()
     first_sample = None
+    shown = 0.
+    log(f'開始(同じ人の値が{MIN_SAMPLES}件以上・{WINDOW_SECONDS:g}秒続けば完了、制限 {deadline - time.time():.0f}秒)')
+
+    def restart(reason):
+        nonlocal samples, first_sample
+        if samples:
+            log(f'{reason}。{len(samples)}件を捨てて数え直します')
+        samples, first_sample = [], None
+
     while time.time() < deadline - 2:
         state = query(args.coordinator + '/api/worker', headers=worker_headers)
         if state.get('phase') != 'stress' or state.get('id') != identifier:
+            log('測定画面が終わったため中止しました')
             return None
         try:
-            frame = fresh_frame(args.camera, stamp, camera_session)
+            frame = fresh_frame(args.camera, stamp)
         except (OSError, TimeoutError):
             frame = None
         if frame is None:
-            if time.monotonic() - started > 12 and not stamp:
-                return {'status': 'unavailable'}
+            # The measuring camera is slow to start: wait for it until the deadline rather than giving up.
+            if not stamp and time.monotonic() - shown >= 5:
+                log('カメラの映像を待っています')
+                shown = time.monotonic()
             time.sleep(0.2)
             continue
+        if not stamp:
+            log('カメラの映像が届きました。Jetsonへ送ります')
+        if camera_session is not None and frame[1] != camera_session:
+            restart('カメラが再接続されました')
         stamp, camera_session, jpeg = frame
         if time.time() >= deadline - 2:
             break
@@ -117,18 +130,26 @@ def measure(args, token, jetson_token, identifier, deadline):
             if type(score) not in (float, int) or not math.isfinite(score) or not 0 <= score <= 100 or type(person) is not int:
                 raise ValueError('Jetsonの推定結果が不正です')
             if face_id is not None and face_id != person:
-                raise ValueError('測定中に対象が変わりました')
+                restart(f'対象が人物ID {face_id} から {person} に変わりました')
             face_id = person
             if first_sample is None:
                 first_sample = time.monotonic()
+                log(f'人物ID {person} の値を集め始めました')
             samples.append(score)
-            if len(samples) >= MIN_SAMPLES and time.monotonic() - first_sample >= 10:
-                return {'status': 'completed', 'index': round(sum(samples) / len(samples), 2), 'samples': len(samples)}
+            elapsed = time.monotonic() - first_sample
+            if len(samples) >= MIN_SAMPLES and elapsed >= WINDOW_SECONDS:
+                result = {'status': 'completed', 'index': round(sum(samples) / len(samples), 2), 'samples': len(samples)}
+                log(f"完了: 平均 {result['index']} ({len(samples)}件)")
+                return result
+            if time.monotonic() - shown >= 2:
+                log(f'人物ID {person}: {len(samples)}件 / {elapsed:.0f}秒 (最新の値 {score:.1f})')
+                shown = time.monotonic()
         else:
             # Require a new continuous sample window after face loss.
-            samples = []
-            first_sample = None
+            restart('顔が取れませんでした')
         time.sleep(0.2)
+    log(f'制限時間までに完了しませんでした(集まった値 {len(samples)}件)' if stamp else
+        '制限時間までにカメラの映像が届きませんでした')
     return {'status': 'unavailable'}
 
 
@@ -165,7 +186,7 @@ def main():
         try:
             result = measure(args, token, jetson_token, identifier, state['deadline'])
         except (OSError, ValueError, TimeoutError) as exc:
-            print('Measurement stopped:', type(exc).__name__, flush=True)
+            log(f'エラーで中止しました: {type(exc).__name__}: {exc}')
             result = {'status': 'error'}
         if result is not None:
             try:
