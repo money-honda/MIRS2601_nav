@@ -8,7 +8,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import patch
 
 from attention import Attention, HOLD_SECONDS, LookAround, Observation, observation
-from ros_trial import controller_class
+from ros_trial import controller_class, trial_over
 from camera_entry import SFACE_THREADS, add_face_threads, add_face_tracking, face_jpeg, nearest_face
 from stress_node import StressServer, StressWindow, check_url, upload
 from stress_server_tls import FIXED_BASELINE, fixed_baseline, keep_alive, keep_order
@@ -53,6 +53,12 @@ class NoStopTests(unittest.TestCase):
         self.assertTrue(node.armed and node.motion_active)
         self.assertEqual(out.getvalue().count('[停止エラー(無視)] LiDAR tracking is stale'), 1)
         self.assertEqual([(m.linear.x, m.angular.z) for m in sent], [(.1, .2), (.1, .2)])
+        node.attention.stop('カメラの判定が古くなりました')
+        node.resume_search = False
+        node.publisher = None
+        self.assertFalse(trial_over(node))  # armed: a camera fault does not end the run
+        node.armed = False
+        self.assertTrue(trial_over(node))
 
 
 class GuardLatchTests(unittest.TestCase):

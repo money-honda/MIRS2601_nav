@@ -519,6 +519,12 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                         and -.1 <= now - seen.stamp <= MAX_AGE
                         and seen.stamp > self.attention.high_water.stamp):
                     self.attention.current = seen
+                if HD_NO_STOP and self.armed:  # locked: camera faults are printed, never end the attempt
+                    if isinstance(seen, Observation) and seen.identity == self.attention.locked:
+                        self.attention.current = self.attention.high_water = seen
+                    else:
+                        self.stop_error('カメラ判定(無視): ' + reason)
+                    continue
                 self.attention.feed(None if self.searching else seen, reason, now)
             if (self.recognized_at > -math.inf and not self.lost_notified
                     and now - self.recognized_at > PERSON_HOLD):
@@ -530,7 +536,11 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                         self.packets.get_nowait()
                     except Empty:
                         break
-            self.attention.expire(now)
+            if HD_NO_STOP and self.armed:
+                if not self.motion_active and getattr(self, 'one_look', None) is not None:
+                    self.one_look.created = self.clock()  # 'Initial look expired' must not block the start
+            else:
+                self.attention.expire(now)
             track = getattr(self, "one_look", None)
             if track is not None and not track.failed:
                 # The camera keeps estimating where the locked person is; LiDAR looks there first.
@@ -697,6 +707,12 @@ def drive(args, camera, angles):
             wait_zero_output()
 
 
+def trial_over(node):
+    """Attempt finished and stopped. While armed an ended gate is only a camera dropout, never the end
+    (field log 2026-12-09, HD: 'カメラの判定が古くなりました' before the start ended the whole run)."""
+    return node.attention.ended and node.publisher is None and not node.resume_search and not node.armed
+
+
 def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False,
              stress_type=None, require_high=True, repeat=False, fake_approach=False):
     packets = Queue(maxsize=32)
@@ -741,7 +757,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
         rearm = None
         while base.rclpy.ok():
             base.rclpy.spin_once(node, timeout_sec=.05)
-            if node.attention.ended and node.publisher is None and not node.resume_search:
+            if trial_over(node):
                 if not repeat:
                     print('試行を終了しました。再実行するまで待機します。', flush=True)
                     return node.state
