@@ -59,7 +59,7 @@ class SurfaceTrack:
         return self.status(now)
 
     def fail(self,message):
-        self.failed=True
+        self.failed=not DEAD_RECKON  # bench (HD): the caller logs the error and the next update goes on
         raise ValueError(message)
 
     def context(self,source,person_id):

@@ -16,6 +16,7 @@ import cv2
 import numpy
 import ros_trial
 ros_trial.MOTOR_CHECK = False  # tests cover the floor-run path; the bench mode only lifts its stops
+ros_trial.HD_NO_STOP = False
 
 
 def metadata(stamp, person='P01', session='camera'):
@@ -23,6 +24,35 @@ def metadata(stamp, person='P01', session='camera'):
                 people=[dict(person_id=person, identity_state='confirmed',
                              head_yaw_deg=15, head_pitch_deg=10, source_width=1280, source_height=720,
                              face_bbox_xywh=[600, 160, 80, 90])])
+
+
+class NoStopTests(unittest.TestCase):
+    def test_hd_prints_errors_and_keeps_driving(self):
+        import io
+        from contextlib import redirect_stdout
+        sent = []
+        class Legacy(SimulatedLegacy):
+            def create_subscription(self, *_args):
+                pass
+        node = controller_class(NS(GazeApproach=Legacy, base=NS(Twist=lambda: NS(linear=NS(x=0.), angular=NS(z=0.)))),
+                                NS(Request=NS, Response=NS), stress_type=object)(NS(image_width=1280, image_height=720), None, Queue())
+        node.armed = node.motion_active = True
+        node.output = (.1, .2)
+        node.publisher = NS(publish=sent.append)
+        out = io.StringIO()
+        ros_trial.HD_NO_STOP = True
+        try:
+            with redirect_stdout(out):
+                node.finish('error', 'LiDAR tracking is stale')
+                node.finish('error', 'LiDAR tracking is stale')  # repeated within STOP_LOG_SECONDS: printed once
+                node.attention.current = None
+                node.verdict = (('s', 'P01'), node.clock(), True)
+                self.assertFalse(node.stress_passed(node.clock()))  # no face in view: no crash
+        finally:
+            ros_trial.HD_NO_STOP = False
+        self.assertTrue(node.armed and node.motion_active)
+        self.assertEqual(out.getvalue().count('[停止エラー(無視)] LiDAR tracking is stale'), 1)
+        self.assertEqual([(m.linear.x, m.angular.z) for m in sent], [(.1, .2), (.1, .2)])
 
 
 class GuardLatchTests(unittest.TestCase):

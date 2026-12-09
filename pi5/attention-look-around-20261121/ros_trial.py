@@ -24,6 +24,9 @@ MISMATCH_DEG = 15.  # allowed direction gap (base_link) between the LiDAR track 
 MOTOR_CHECK = True  # H4 bench run, wheels lifted (user, 2026-12-09): the trial skips its own obstacle stops so the
 # motors can be watched, and it also runs with the body guard's obstacle stop OFF (motion_settings.py).
 # Set False (and the guard back ON) before driving on the floor.
+HD_NO_STOP = True  # HD branch, bench run (user, 2026-12-09): every stop of the attempt is printed as
+# [停止エラー(無視)] and driving goes on; a latched body guard is reset automatically. Never on the floor.
+STOP_LOG_SECONDS = 2.  # the same ignored error is printed at most this often
 NEAR_STOP_ONLY = True  # H4 field run: only LiDAR near stops; no camera/LiDAR agreement or unobserved-space checks
 TURN_SETTLE_SECONDS = .4  # images captured before this long after a turn output are not compared (.15 before H4)
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
@@ -112,6 +115,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             self.lost_notified = False
             self.command_seen = None  # (monotonic, linear, angular) of the last /cmd_vel from any sender
             super().__init__(config, settings, enable_motion=True, obstacle_stop=not MOTOR_CHECK)
+            self.ignored = {}  # HD: message -> monotonic time it was last printed
+            self.guard_reset = None
+            self.reset_at = -math.inf
             if stress_type is not None:
                 self.create_subscription(stress_type, '/stress/result', self.on_stress, 10)
 
@@ -123,6 +129,31 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             identity = (self.attention.locked or (current.identity if current is not None else None)
                         or (self.verdict[0] if self.verdict else None))
             return identity[1] if identity else None
+
+        def stop_error(self, message):
+            """HD: print a stop that is ignored (at most every STOP_LOG_SECONDS per message)."""
+            now = time.monotonic()
+            if now - self.ignored.get(message, -math.inf) >= STOP_LOG_SECONDS:
+                self.ignored[message] = now
+                print(f'[停止エラー(無視)] {message}', flush=True)
+
+        def release_guard(self):
+            """HD: the body guard latched and zeroes the wheels. Send zero so it counts as stationary, then reset it."""
+            self.zero()
+            now = time.monotonic()
+            if self.guard_reset is None:
+                self.guard_reset = self.create_client(trigger, '/front_stop/reset')
+            if now - self.reset_at < .5 or not self.guard_reset.service_is_ready():
+                return
+            self.reset_at = now
+
+            def done(future):
+                try:
+                    result = future.result()
+                    self.stop_error(f'停止処理の異常停止を自動解除: {"成功" if result.success else "失敗"} ({result.message})')
+                except Exception as error:
+                    self.stop_error(f'停止処理の異常停止を自動解除できません: {error}')
+            self.guard_reset.call_async(trigger.Request()).add_done_callback(done)
 
         def on_command(self, message):
             self.command_seen = (time.monotonic(), message.linear.x, message.angular.z)
@@ -180,7 +211,8 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                 return False
             identity, stamp, high = self.verdict
             # Approach only the face whose stress was measured; require_high=False ignores the value itself.
-            return ((high or not require_high) and identity == self.attention.current.identity
+            return ((high or not require_high) and self.attention.current is not None
+                    and identity == self.attention.current.identity
                     and -.1 <= now - stamp <= VERDICT_AGE)
 
         def on_target(self, _message):
@@ -203,11 +235,25 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             return response
 
         def sensors_ready(self):
-            super().sensors_ready()
-            if not MOTOR_CHECK and self.guard.get('obstacle_stop_enabled') is not True:
-                raise ValueError('本体の障害物停止をONにしてください')
+            try:
+                super().sensors_ready()
+                if not MOTOR_CHECK and self.guard.get('obstacle_stop_enabled') is not True:
+                    raise ValueError('本体の障害物停止をONにしてください')
+            except Exception as error:
+                if not HD_NO_STOP:
+                    raise
+                self.stop_error(str(error))
 
         def person(self):
+            try:
+                return self.checked_person()
+            except ValueError as error:
+                if not HD_NO_STOP or getattr(self, 'one_look', None) is None:
+                    raise
+                self.stop_error(str(error))
+                return 0., self.one_look.image_error(self.config)
+
+        def checked_person(self):
             current = self.attention.current
             if self.attention.ended or current is None or current.identity != self.attention.locked:
                 raise ValueError('同じ対象の新しい顔向きを確認できません')
@@ -251,6 +297,13 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             return math.atan2(cy + length * math.sin(ray), cx + length * math.cos(ray))
 
         def finish(self, state, message):
+            if HD_NO_STOP and state in ('error', 'timeout') and self.armed:
+                self.stop_error(message)
+                if self.motion_active and self.publisher is not None:  # keep the last command fresh for the guard
+                    command = legacy.base.Twist()
+                    command.linear.x, command.angular.z = getattr(self, 'output', (0., 0.))
+                    self.publisher.publish(command)
+                return
             if state == 'arrived':
                 chime(2)
             if getattr(self, 'lidar_range', None) is not None:
@@ -354,7 +407,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                 except (legacy.base.TransformException, legacy.base.RawScanPending):
                     continue
                 allowed, reason = live.allows(0., angular)
-                if not allowed:
+                if not allowed and HD_NO_STOP:
+                    self.stop_error('旋回に必要な空間を確認できません: ' + reason)
+                elif not allowed:
                     raise ValueError('旋回に必要な空間を確認できません: ' + reason)
                 self.live = live
                 return
@@ -397,7 +452,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                     self.zero()
                     return True
                 if self.publisher.get_subscription_count() != 1:
-                    raise ValueError('探索の速度指令の接続先を確認できません')
+                    if not HD_NO_STOP:
+                        raise ValueError('探索の速度指令の接続先を確認できません')
+                    self.stop_error('探索の速度指令の接続先を確認できません')
                 angular = self.look.command(time.monotonic())
                 if not angular:
                     if self.look.finished:
@@ -411,7 +468,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                     return True
                 self.search_space(angular)
                 if time.monotonic() - started > .2 or not self.look.ready(self.clock()):
-                    raise ValueError('カメラまたはLiDARの確認が遅れました')
+                    if not HD_NO_STOP:
+                        raise ValueError('カメラまたはLiDARの確認が遅れました')
+                    self.stop_error('カメラまたはLiDARの確認が遅れました')
                 command = legacy.base.Twist()
                 command.angular.z = angular
                 self.publisher.publish(command)
@@ -430,6 +489,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                 self.attention = Attention()
                 self.look = LookAround()
                 self.resume_search = False
+            if HD_NO_STOP and (self.guard or {}).get('latched'):
+                self.release_guard()
+                return
             if self.armed and self.attention.ended:
                 # Locked and armed (measuring or moving): a camera dropout only pauses; the grace below decides.
                 previous_attention = self.attention
@@ -480,7 +542,10 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             if self.motion_active and getattr(self, 'output', (0., 0.))[0] == 0.:
                 # Stopped or turning in place (obstacle wait, re-check, facing the person) is not "no progress".
                 self.progress_at = time.monotonic()
-            if self.armed and (self.attention.ended or self.attention.current is None):
+            lost = self.armed and (self.attention.ended or self.attention.current is None)
+            if lost and HD_NO_STOP:  # drive on to the dead-reckoned target without the camera
+                self.stop_error('対象のカメラ判定が途切れました: ' + self.attention.reason)
+            elif lost:
                 self.zero()
                 since = self.started if self.motion_active else self.locked_at
                 if time.monotonic() - since >= TARGET_GRACE_SECONDS:
