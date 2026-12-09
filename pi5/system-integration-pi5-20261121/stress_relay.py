@@ -7,6 +7,7 @@ import ssl
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 from urllib.parse import urlsplit
 
 
@@ -72,6 +73,22 @@ def log(text):
     print(f"[ストレス測定] {time.strftime('%H:%M:%S')} {text}", flush=True)
 
 
+FRAME_LOG = Path(__file__).resolve().with_name('data')  # next to the server's session records
+
+
+def record(identifier, row):
+    """One line per frame sent: capture / send / reply times (epoch seconds) to check the delay later.
+    A full disk must not stop the measurement, so a failed write is only reported once."""
+    try:
+        FRAME_LOG.mkdir(mode=0o700, exist_ok=True)
+        with (FRAME_LOG / f'stress-frames-{identifier}.jsonl').open('a', encoding='utf-8') as output:
+            output.write(json.dumps(row, ensure_ascii=False) + '\n')
+    except OSError as exc:
+        if not getattr(record, 'failed', False):
+            record.failed = True
+            log(f'送信記録を書けません: {exc}')
+
+
 def measure(args, token, jetson_token, identifier, deadline):
     worker_headers = {'Authorization': 'Bearer ' + token}
     stamp = 0.0
@@ -79,6 +96,17 @@ def measure(args, token, jetson_token, identifier, deadline):
     samples = []
     first_sample = None
     shown = 0.
+    counts = dict(sent=0, no_face=0, stale=0, loading=0, no_frame=0)
+    waited = 0.  # last frame: seconds from capture to the Jetson's reply
+
+    def report():
+        """Every 2 s while no values are being collected, so a silent stall shows what it is waiting on."""
+        nonlocal shown
+        if samples or time.monotonic() - shown < 2:
+            return
+        shown = time.monotonic()
+        log(f"Jetsonへ{counts['sent']}枚送信 / 顔なし {counts['no_face']} / 古い {counts['stale']} / "
+            f"準備中 {counts['loading']} / 新しい映像なし {counts['no_frame']} (撮影から応答まで {waited:.2f}秒)")
     log(f'開始(同じ人の値が{MIN_SAMPLES}件以上・{WINDOW_SECONDS:g}秒続けば完了、制限 {deadline - time.time():.0f}秒)')
 
     def restart(reason):
@@ -101,6 +129,9 @@ def measure(args, token, jetson_token, identifier, deadline):
             if not stamp and time.monotonic() - shown >= 5:
                 log('カメラの映像を待っています')
                 shown = time.monotonic()
+            elif stamp:
+                counts['no_frame'] += 1
+                report()
             time.sleep(0.2)
             continue
         if not stamp:
@@ -110,21 +141,34 @@ def measure(args, token, jetson_token, identifier, deadline):
         stamp, camera_session, jpeg = frame
         if time.time() >= deadline - 2:
             break
+        counts['sent'] += 1
+        row = {'capture': stamp, 'sent': round(time.time(), 3), 'bytes': len(jpeg)}
         try:
             result = query(args.jetson + '/', data=jpeg, headers={
                 'Content-Type': 'image/jpeg', 'X-Token': jetson_token,
                 'X-Timestamp': repr(stamp), 'X-Session-ID': identifier
             }, timeout=13)
-        except urllib.error.HTTPError as exc:
-            if exc.code == 503:
+        except Exception as exc:
+            row.update(replied=round(time.time(), 3), status=f'{type(exc).__name__}: {exc}')
+            record(identifier, row)
+            if isinstance(exc, urllib.error.HTTPError) and exc.code == 503:
+                counts['loading'] += 1
+                report()
                 time.sleep(0.6)
                 continue
             raise
+        row['replied'] = round(time.time(), 3)
+        waited = row['replied'] - stamp
+        score = result.get('score')
+        row.update(status='stale' if result.get('stale') else 'score' if score is not None else 'no_face',
+                   score=score, face_id=result.get('face_id'))
+        record(identifier, row)
         if result.get('stale'):  # the HTTPS server drops a frame older than one it already scored
+            counts['stale'] += 1
+            report()
             continue
         if result.get('timestamp') != stamp:
             raise ValueError('撮影時刻が応答と一致しません')
-        score = result.get('score')
         if score is not None:
             person = result.get('face_id')
             if type(score) not in (float, int) or not math.isfinite(score) or not 0 <= score <= 100 or type(person) is not int:
@@ -142,11 +186,13 @@ def measure(args, token, jetson_token, identifier, deadline):
                 log(f"完了: 平均 {result['index']} ({len(samples)}件)")
                 return result
             if time.monotonic() - shown >= 2:
-                log(f'人物ID {person}: {len(samples)}件 / {elapsed:.0f}秒 (最新の値 {score:.1f})')
+                log(f'人物ID {person}: {len(samples)}件 / {elapsed:.0f}秒 (最新の値 {score:.1f}、撮影から応答まで {waited:.2f}秒)')
                 shown = time.monotonic()
         else:
             # Require a new continuous sample window after face loss.
+            counts['no_face'] += 1
             restart('顔が取れませんでした')
+            report()
         time.sleep(0.2)
     log(f'制限時間までに完了しませんでした(集まった値 {len(samples)}件)' if stamp else
         '制限時間までにカメラの映像が届きませんでした')

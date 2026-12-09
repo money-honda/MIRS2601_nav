@@ -165,12 +165,41 @@ class FlowTests(unittest.TestCase):
 
 
 class RelayTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.frames = Path(folder.name)
+        patcher = patch('stress_relay.FRAME_LOG', self.frames)
+        patcher.start()
+        self.addCleanup(patcher.stop)
     def test_newer_camera_frame_is_sent_old_one_skipped(self):
         image = b'\xff\xd8demo\xff\xd9'
         row = {'fresh': True, 'capture_stamp': 100, 'session_id': 'stream', 'analysis_seq': 1}
         with patch('stress_relay.read', return_value=image), patch('stress_relay.query', return_value=row):
             self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0), (100, 'stream', image))
             self.assertIsNone(relay.fresh_frame('http://127.0.0.1:8772', 100))
+
+    def test_no_face_is_reported_and_ends_unavailable(self):
+        clock = iter(range(100, 10_000))
+        now = iter(x / 2 for x in range(200, 10_000))  # 0.5 s per call: the deadline is reached
+        frames = iter((stamp, 'cam', b'jpg') for stamp in range(1, 1000))
+
+        def query(url, **_):
+            if url.endswith('/api/worker'):
+                return {'phase': 'stress', 'id': 'S'}
+            return {'timestamp': float(_['headers']['X-Timestamp']), 'score': None}
+        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'jetson': 'https://j:8443'})
+        with patch('stress_relay.query', side_effect=query), patch('stress_relay.fresh_frame', side_effect=lambda *a: next(frames)), \
+                patch('stress_relay.time.time', side_effect=lambda: next(now)), \
+                patch('stress_relay.time.monotonic', side_effect=lambda: next(clock)), \
+                patch('stress_relay.time.sleep'), patch('stress_relay.log') as log:
+            result = relay.measure(args, 'w', 'j', 'S', 120)
+        self.assertEqual(result['status'], 'unavailable')
+        self.assertTrue(any('顔なし' in call.args[0] for call in log.call_args_list))
+        rows = [json.loads(line) for line in (self.frames / 'stress-frames-S.jsonl').read_text().splitlines()]
+        self.assertEqual(rows[0]['capture'], 1)
+        self.assertEqual(rows[0]['status'], 'no_face')
+        self.assertLessEqual(rows[0]['sent'], rows[0]['replied'])
 
     def test_face_change_restarts_count_instead_of_error(self):
         clock = iter(range(100, 10_000))
