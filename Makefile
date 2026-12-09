@@ -49,6 +49,11 @@ usb-uninstall:
 release:
 	@bash /home/mirs2601/mirs260x_migration/tools/mirs-command.sh release
 
+# HD 台上確認: ガードを「止めずにログだけ出す」コピーに置き換える。Ctrl+C で元のガードに戻す。床では使わない。
+.PHONY: hd-guard
+hd-guard:
+	@bash pi5/attention-look-around-20261121/hd-guard.sh
+
 .PHONY: approach
 approach:
 	@bash pi5/attention-look-around-20261121/search-only-trial.sh --approach $(ARGS)
