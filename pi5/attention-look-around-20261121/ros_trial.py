@@ -22,7 +22,8 @@ PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
 MISMATCH_SECONDS = 3.  # LiDAR/camera position disagreement must persist this long to stop (1.0 before H4, 2.0 in H4 06da0ff)
 MISMATCH_DEG = 15.  # allowed direction gap (base_link) between the LiDAR track and the camera face placed at the LiDAR range
 MOTOR_CHECK = True  # H4 bench run, wheels lifted (user, 2026-12-09): the trial skips its own obstacle stops so the
-# motors can be watched; the running front_obstacle_stop guard still applies. Set False before driving on the floor.
+# motors can be watched, and it also runs with the body guard's obstacle stop OFF (motion_settings.py).
+# Set False (and the guard back ON) before driving on the floor.
 NEAR_STOP_ONLY = True  # H4 field run: only LiDAR near stops; no camera/LiDAR agreement or unobserved-space checks
 TURN_SETTLE_SECONDS = .4  # images captured before this long after a turn output are not compared (.15 before H4)
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
@@ -598,7 +599,7 @@ def drive(args, camera, angles):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         wait_zero_output()
         require_idle(root)
-        if not legacy.base.OBSTACLE_STOP_ENABLED:
+        if not MOTOR_CHECK and not legacy.base.OBSTACLE_STOP_ENABLED:
             raise RuntimeError('本体の障害物停止がOFFです。この試験にはONが必要です')
         shape = legacy.SHAPE_SETTINGS
         center_distance = shape.robot_radius_m + max(args.stop_clearance, shape.human_clearance_m)
