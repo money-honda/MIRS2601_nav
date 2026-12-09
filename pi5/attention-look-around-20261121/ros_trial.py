@@ -155,8 +155,6 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                     self.stop_error(f'停止処理の異常停止を自動解除できません: {error}')
             self.guard_reset.call_async(trigger.Request()).add_done_callback(done)
 
-        def on_command(self, message):
-            self.command_seen = (time.monotonic(), message.linear.x, message.angular.z)
 
         def on_guard(self, message):
             """Say once when the independent guard latches its stop: what stopped it, and how to release it."""
@@ -205,7 +203,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                 self.verdict = None
 
         def stress_passed(self, now):
-            if stress_type is None:
+            if stress_type is None or HD_NO_STOP:  # HD: approach whatever the stress (user, 2026-12-09)
                 return True
             if self.verdict is None:
                 return False
@@ -354,8 +352,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                 return
 
         def subscribe_map(self):
-            """Keep the latest /map_dynamic, as the independent guard does (real runs only)."""
-            self.create_subscription(legacy.base.Twist, '/cmd_vel', self.on_command, 10)  # for latch_report
+            """Keep the latest /map_dynamic, as the independent guard does (real runs only).
+            No /cmd_vel subscription here: the base sends motion only while its publisher has exactly one
+            subscriber (the guard), so a second one in this node made every output zero (found 2026-12-09, HD)."""
             from nav_msgs.msg import OccupancyGrid
             from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
             import numpy
@@ -589,6 +588,14 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                     self.finish('error', '接近を中断しました: ' + self.message)
             else:
                 self.waiting_since = None
+            if self.publisher is not None:  # for latch_report: this node is the only /cmd_vel sender
+                self.command_seen = (time.monotonic(), *self.output)
+            if HD_NO_STOP and self.armed and time.monotonic() - getattr(self, 'status_at', -math.inf) >= 1.:
+                self.status_at = time.monotonic()  # HD: what the attempt is doing, once a second
+                count = self.count_subscribers('/cmd_vel')
+                print(f'[HD状態] 状態={self.state} 走行中={self.motion_active} 出力={self.output[0]:.2f}m/s '
+                      f'{self.output[1]:.2f}rad/s 距離={self.lidar_range or 0:.2f}m 指令の受信先={count} {self.message}',
+                      flush=True)
             if self.attention.ended:
                 line = '停止: ' + self.attention.reason
             elif self.attention.locked:
@@ -612,6 +619,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
                         self.destroy_publisher(self.publisher)
                         self.publisher = self.release_at = None
                     result = super().start(trigger.Request(), trigger.Response())
+                    if HD_NO_STOP and result.success:  # an extra listener (ros2 topic echo) must not zero the output
+                        count = self.publisher.get_subscription_count
+                        self.publisher.get_subscription_count = lambda: min(count(), 1)
                     if not result.success:
                         detail = (f' (内部状態: 計測中={self.armed} 状態={self.state} '
                                   f'速度指令の出力={"残っている" if self.publisher is not None else "なし"})')
@@ -641,7 +651,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, re
             if not result.success:
                 self.attention.reason = f'{HOLD_SECONDS:g}秒確認済み・距離確認待ち: ' + result.message
                 return
-            if not self.attention.lock(self.clock(), hold):
+            if HD_NO_STOP:  # armed by preview: an unlocked gate would never start (preview refuses while armed)
+                self.attention.locked = current.identity
+            if not self.attention.locked and not self.attention.lock(self.clock(), hold):
                 self.finish('error', '開始直前に顔向きの判定が古くなりました')
             else:
                 self.locked_at = time.monotonic()

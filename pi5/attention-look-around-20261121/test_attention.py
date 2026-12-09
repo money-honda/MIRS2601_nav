@@ -46,10 +46,11 @@ class NoStopTests(unittest.TestCase):
                 node.finish('error', 'LiDAR tracking is stale')
                 node.finish('error', 'LiDAR tracking is stale')  # repeated within STOP_LOG_SECONDS: printed once
                 node.attention.current = None
-                node.verdict = (('s', 'P01'), node.clock(), True)
-                self.assertFalse(node.stress_passed(node.clock()))  # no face in view: no crash
+                node.verdict = (('s', 'P01'), node.clock(), False)
+                self.assertTrue(node.stress_passed(node.clock()))  # HD: approach whatever the stress
         finally:
             ros_trial.HD_NO_STOP = False
+        self.assertFalse(node.stress_passed(node.clock()))  # no face in view: no crash
         self.assertTrue(node.armed and node.motion_active)
         self.assertEqual(out.getvalue().count('[停止エラー(無視)] LiDAR tracking is stale'), 1)
         self.assertEqual([(m.linear.x, m.angular.z) for m in sent], [(.1, .2), (.1, .2)])
@@ -82,8 +83,7 @@ class GuardLatchTests(unittest.TestCase):
         self.assertEqual(out.getvalue().count('make release'), 1)
         self.assertIn('scan_stale', out.getvalue())
         node.guard = {'latched': False}
-        node.on_command(NS(linear=NS(x=0.), angular=NS(z=.5)))
-        node.command_seen = (node.command_seen[0] - 1., 0., .5)
+        node.command_seen = (ros_trial.time.monotonic() - 1., 0., .5)
         with redirect_stdout(out):
             node.on_guard(NS(data=json.dumps({'latched': True, 'scan_age_s': .1, 'filtered_scan_healthy': True})))
         self.assertIn('command_stale', out.getvalue())
