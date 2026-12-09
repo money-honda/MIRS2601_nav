@@ -173,6 +173,10 @@ class SimulatedLegacy:
         self.range = None  # (distance, bearing) the LiDAR measures with the image; None = no paired scan yet
         self.moves = []
         self.destroyed = []
+        self.scans = []  # (points in base_link, received); empty = no LiDAR scan
+
+    def verified_scan(self, scan):
+        return NS(points=scan), None
 
     def clock(self):
         return self.now
@@ -264,6 +268,37 @@ class DriveTests(unittest.TestCase):
             node.begin(observation(metadata(100.), 100.)[0])
         self.assertEqual(node.destroyed, [left])
         self.assertTrue(node.armed and node.state == 'approaching')
+
+    def drive_with_scans(self, *scans):
+        """Drive toward a point 3 m ahead (dead reckoning alone would go 2 m more), one control step per scan
+        ((points, age)); front = within 30 deg, stop at 1 m ahead and at 0.5 m elsewhere."""
+        node = make_node(front_half_angle=math.radians(30), side_stop_m=.5)
+        node.range = (3., 0.)
+        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now):
+            node.begin(observation(metadata(100.), 100.)[0])
+            for points, age in scans:
+                node.scans.append((points, node.now - age))
+                node.now += .05
+                node.control()
+                if not node.armed:
+                    break
+        return node
+
+    def test_lidar_point_ahead_within_the_stop_distance_ends_as_arrived(self):
+        node = self.drive_with_scans(([(1.5, 0.), (0., -.6)], 0.),   # 0.6 m at the side: beyond 0.5 m, drive on
+                                     ([(.5, 0.)], 1.),               # a stale scan is not used
+                                     ([(.9, .3)], 0.))               # 0.95 m at 18 deg: ahead
+        self.assertEqual(node.state, 'arrived')
+        self.assertIn('0.95m', node.message)
+        self.assertEqual(node.moves[-1], (0., 0.))
+        self.assertIn((.1, 0.), node.moves)
+
+    def test_point_elsewhere_stops_only_at_the_shorter_distance_without_arriving(self):
+        node = self.drive_with_scans(([(-.7, .2)], 0.),              # 0.73 m behind: inside 1 m, outside 0.5 m
+                                     ([(.3, .3)], 0.))               # 0.42 m at 45 deg: not ahead
+        self.assertEqual(node.state, 'blocked')
+        self.assertIn('アンケートなし', node.message)
+        self.assertEqual([m for m in node.moves if m != (0., 0.)], [(.1, 0.)])
 
     def test_fake_approach_arrives_without_ranging_or_driving(self):
         node = make_node(fake_approach=True)

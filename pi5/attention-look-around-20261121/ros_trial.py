@@ -3,7 +3,10 @@ drives to that point by dead reckoning (the commanded motion moves the goal), wi
 
 HD branch (user, 2026-12-09): every safety stop was deleted (obstacle, unobserved space, camera/LiDAR agreement,
 stale camera or LiDAR, reflection tracking, guard latch, endpoint and sensor checks, stress gate). They are to be
-re-implemented. Wheels lifted only; with make hd-guard the guard is a plain relay too."""
+re-implemented. Wheels lifted only; with make hd-guard the guard is a plain relay too.
+Re-implemented so far: while driving, the attempt ends as arrived (the integration server then opens the
+survey) once a LiDAR point ahead is within the stop distance; a point elsewhere within the shorter side
+distance stops it without arriving (no survey)."""
 import json
 import math
 import os
@@ -57,7 +60,10 @@ def chime(times=1, low=False):
         print(f'認識音を鳴らせません: {exc}', flush=True)
 
 
-def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fake_approach=False):
+def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fake_approach=False,
+                     front_half_angle=math.pi, side_stop_m=0.):
+    """front_half_angle [rad]: the sector around straight ahead where the stop distance ends the attempt as
+    arrived; side_stop_m: robot center distance that stops it (not arrived) elsewhere. Defaults: all ahead."""
     class Controller(legacy.GazeApproach):
         def __init__(self, config, settings, packets):
             self.attention = Attention()
@@ -73,6 +79,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             self.lost_notified = False
             self.goal = None  # (x, y) base_link of the measured person, moved by every command since
             self.moved_at = None
+            self.nearest_m = None  # (front, other) robot center to the closest LiDAR point, from the newest scan
             self.status_at = -math.inf
             super().__init__(config, settings, enable_motion=True, obstacle_stop=False)
             if stress_type is not None:  # the stress verdict only picks the face among several people
@@ -220,7 +227,8 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             if self.armed and time.monotonic() - self.status_at >= 1.:
                 self.status_at = time.monotonic()  # what the attempt is doing, once a second
                 print(f'[HD状態] 状態={self.state} 出力={self.output[0]:.2f}m/s {self.output[1]:.2f}rad/s '
-                      f'目標まで={self.lidar_range or 0:.2f}m 指令の受信先={self.count_subscribers("/cmd_vel")}',
+                      f'目標まで={self.lidar_range or 0:.2f}m '
+                      f'最も近い点(中心から)={"なし" if self.nearest_m is None else "前方{:.2f}m・前方以外{:.2f}m".format(*self.nearest_m)} 指令の受信先={self.count_subscribers("/cmd_vel")}',
                       flush=True)
             if self.attention.ended:
                 line = '停止: ' + self.attention.reason
@@ -267,12 +275,45 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             self.attention.locked = current.identity
             self.armed = self.motion_active = True
             self.started = self.moved_at = time.monotonic()
+            self.nearest_m = None
             self.output = (0., 0.)
             self.state = 'approaching'
             self.message = f'目標地点へ走行します(距離{distance:.2f}m・方向{math.degrees(bearing):+.0f}度)'
 
+        def nearest(self):
+            """(front, other): robot center to the closest point of the newest LiDAR scan within / outside
+            front_half_angle of straight ahead (inf if none; the robot's own posts are already filtered out of
+            /scan); None when there is no scan from the last 0.5 s or it cannot be read."""
+            if not self.scans:
+                return None
+            scan, received = self.scans[-1]
+            if time.monotonic() - received > .5:
+                return None
+            try:
+                live, _laser = self.verified_scan(scan)
+            except Exception:  # no transform yet / incomplete scan: the next scan tries again
+                return None
+            front = other = math.inf
+            for x, y in live.points:
+                if abs(math.atan2(y, x)) <= front_half_angle:
+                    front = min(front, math.hypot(x, y))
+                else:
+                    other = min(other, math.hypot(x, y))
+            return front, other
+
         def drive_step(self):
-            """Move the goal by the last command (dead reckoning); turn in place to face it, then drive straight."""
+            """Stop as arrived (the survey follows) when LiDAR sees something ahead within the stop distance;
+            stop without arriving when something elsewhere is within the shorter side distance; otherwise move
+            the goal by the last command (dead reckoning), turn in place to face it, then drive straight."""
+            ranges = self.nearest()
+            if ranges is not None:
+                self.nearest_m = front, other = ranges
+                if front <= self.settings.stop_distance_m:
+                    self.finish('arrived', f'前方の停止距離に達しました(中心から前方の最も近い点まで{front:.2f}m)')
+                    return
+                if other <= side_stop_m:
+                    self.finish('blocked', f'前方以外で停止距離に達したため停止しました(中心から{other:.2f}m・アンケートなし)')
+                    return
             now = time.monotonic()
             dt, self.moved_at = min(now - self.moved_at, .5), now
             linear, angular = self.output
@@ -330,7 +371,9 @@ def drive(args, camera, angles):
         elif getattr(args, 'fake_approach', False):
             print('実機試験: 接近走行は行わず、条件成立で到着したものとして扱います', flush=True)
         else:
-            print(f'HD台上試験(安全機構なし)・外縁からの停止距離 {center_distance - shape.robot_radius_m:.2f}m', flush=True)
+            print(f'HD試験(LiDARの停止距離以外の安全機構なし)・外縁からの停止距離: 前方±{args.front_half_angle:g}度 '
+                  f'{center_distance - shape.robot_radius_m:.2f}m(到着・アンケートへ) / 前方以外 '
+                  f'{args.side_clearance:.2f}m(停止のみ)', flush=True)
         stress_type = None
         if args.stress_url and not args.search_only and not getattr(args, 'skip_stress', False):
             from std_msgs.msg import String as stress_type
@@ -338,7 +381,9 @@ def drive(args, camera, angles):
             outcome = run_node(legacy, Trigger, args.camera_port, angles, child, config, settings, read_status,
                      search_only=args.search_only, stress_type=stress_type,
                      fake_approach=getattr(args, 'fake_approach', False),
-                     repeat=not (args.search_only or args.require_arrival))
+                     repeat=not (args.search_only or args.require_arrival),
+                     front_half_angle=math.radians(args.front_half_angle),
+                     side_stop_m=shape.robot_radius_m + args.side_clearance)
         if args.require_arrival:
             if outcome not in ('arrived', 'at_standoff'):
                 raise RuntimeError('対象への到着を確認できませんでした')
@@ -351,7 +396,7 @@ def trial_over(node):
 
 
 def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False,
-             stress_type=None, repeat=False, fake_approach=False):
+             stress_type=None, repeat=False, fake_approach=False, **zones):
     packets = Queue(maxsize=32)
     stop = threading.Event()
 
@@ -385,7 +430,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
     worker = threading.Thread(target=poll_camera, daemon=True)
     try:
         controller = controller_class(legacy, trigger, search_only=search_only, stress_type=stress_type,
-                                      fake_approach=fake_approach)
+                                      fake_approach=fake_approach, **zones)
         node = controller(config, settings, packets)
         worker.start()
         rearm = None
