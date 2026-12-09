@@ -4,7 +4,7 @@ import argparse
 from getpass import getpass
 import secrets
 import shutil
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import json
 import math
 import os
@@ -267,18 +267,75 @@ def desktop_env():
     return None
 
 
+# GNOME (Ubuntu desktop on the Pi 5) UI that can draw over or behind the kiosk: banners, lock screen, the
+# Super-key overview, hot corner, dock, desktop icons, tiling assistant, tray icons and update pop-ups.
+QUIET_DESKTOP = (
+    ('org.gnome.desktop.notifications', 'show-banners', 'false'),
+    ('org.gnome.desktop.screensaver', 'lock-enabled', 'false'),
+    ('org.gnome.desktop.screensaver', 'idle-activation-enabled', 'false'),
+    ('org.gnome.desktop.session', 'idle-delay', 'uint32 0'),
+    ('org.gnome.settings-daemon.plugins.power', 'sleep-inactive-ac-type', "'nothing'"),
+    ('org.gnome.mutter', 'overlay-key', "''"),
+    ('org.gnome.desktop.interface', 'enable-hot-corners', 'false'),
+    ('org.gnome.desktop.interface', 'enable-animations', 'false'),
+    ('org.gnome.shell', 'disabled-extensions', "['ubuntu-dock@ubuntu.com', 'ding@rastersoft.com', "
+                                               "'tiling-assistant@ubuntu.com', 'ubuntu-appindicators@ubuntu.com']"),
+    ('com.ubuntu.update-notifier', 'no-show-notifications', 'true'),
+)
+
+
+def gsettings(env, *args):
+    """stdout of gsettings, or None when it fails (key missing on this desktop, no session bus)."""
+    try:
+        done = subprocess.run(['gsettings', *args], env=env, stdin=subprocess.DEVNULL, capture_output=True,
+                              text=True, timeout=5, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+@contextmanager
+def quiet_desktop(env):
+    """Switch the desktop UI in QUIET_DESKTOP off while the flow runs; the previous values come back on exit.
+    ponytail: a killed run (SIGKILL, power loss) leaves them off; rerunning and quitting with Ctrl+C restores."""
+    saved = []
+    for schema, key, value in QUIET_DESKTOP:
+        old = gsettings(env, 'get', schema, key)
+        if old is not None and old != value and gsettings(env, 'set', schema, key, value) is not None:
+            saved.append((schema, key, old))
+    try:
+        yield
+    finally:
+        for schema, key, old in reversed(saved):
+            gsettings(env, 'set', schema, key, old)
+
+
+def kiosk_profile(browser):
+    snap = '/snap/' in os.path.realpath(browser) or browser.startswith('/snap/')
+    return Path.home() / ('snap/chromium/common/mirs-kiosk' if snap else '.cache/mirs-kiosk')
+
+
+def kiosk_running(browser):
+    found = subprocess.run(['pgrep', '-f', '--', f'--user-data-dir={kiosk_profile(browser)}'],
+                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, check=False)
+    return found.returncode == 0
+
+
 def kiosk_browser(browser, env):
     """Full screen, no browser UI. Its own profile makes it a separate Chromium, so the flags apply even
     while another Chromium window is already open."""
-    snap = '/snap/' in os.path.realpath(browser) or browser.startswith('/snap/')
-    profile = Path.home() / ('snap/chromium/common/mirs-kiosk' if snap else '.cache/mirs-kiosk')
+    profile = kiosk_profile(browser)
     profile.mkdir(parents=True, exist_ok=True)
     # A kiosk left over from an interrupted run would only receive the URL as a new window: close it first.
     subprocess.run(['pkill', '-f', '--', f'--user-data-dir={profile}'], stdin=subprocess.DEVNULL, check=False)
-    command = [browser, '--kiosk', f'--user-data-dir={profile}', '--no-first-run', '--noerrdialogs',
-               '--disable-session-crashed-bubble', '--disable-infobars', '--password-store=basic', SERVER_URL + '?kiosk=1']
-    return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            env=env, start_new_session=True)
+    command = [browser, '--kiosk', '--start-fullscreen', f'--user-data-dir={profile}', '--no-first-run',
+               '--no-default-browser-check', '--noerrdialogs', '--disable-session-crashed-bubble',
+               '--disable-infobars', '--disable-features=Translate', '--overscroll-history-navigation=0',
+               '--disable-pinch', '--password-store=basic']
+    if env.get('WAYLAND_DISPLAY'):  # a native Wayland window; GNOME keeps it full screen over the panel and dock
+        command.append('--ozone-platform=wayland')
+    return subprocess.Popen(command + [SERVER_URL + '?kiosk=1'], stdin=subprocess.DEVNULL,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, start_new_session=True)
 
 
 def start_session():
@@ -315,7 +372,8 @@ def production(args):
     if args.fake_approach:
         server_command.append('--fake-approach')
     children = []
-    kiosk = None
+    kiosk = browser = None
+    desktop = ExitStack()
     try:
         for command in (server_command, relay):
             children.append(subprocess.Popen(command, cwd=INTEGRATION, env=env, stdin=subprocess.DEVNULL,
@@ -331,13 +389,20 @@ def production(args):
             '/snap/bin/chromium' if os.access('/snap/bin/chromium', os.X_OK) else None)
         screen = desktop_env()
         if browser and screen:
+            desktop.enter_context(quiet_desktop(screen))
             kiosk = kiosk_browser(browser, screen)
+            kiosk_checked = time.monotonic()
         else:
             print('Pi 5の画面が見つからないため、ブラウザーを開けませんでした。', flush=True)
         print(f'本番の流れを開始しました。画面: {SERVER_URL}  終了は Ctrl+C', flush=True)
         returned = None
         while all(child.poll() is None for child in children):
             time.sleep(.5)
+            if kiosk is not None and time.monotonic() - kiosk_checked >= 5:
+                kiosk_checked = time.monotonic()  # leaves Chromium time to start before the next look
+                if not kiosk_running(browser):
+                    print('画面のブラウザーが終了していたため、全画面で開き直します。', flush=True)
+                    kiosk = kiosk_browser(browser, screen)
             session = session_state()
             phase = session.get('phase')
             if phase == 'idle' or (phase == 'finished' and session.get('id') == returned):
@@ -352,8 +417,12 @@ def production(args):
                     print(f'初期位置へ戻れませんでした: {exc}', flush=True)
         raise RuntimeError('統合サーバーまたは中継が終了しました')
     finally:
-        if kiosk is not None and kiosk.poll() is None:
-            os.killpg(kiosk.pid, signal.SIGTERM)
+        if kiosk is not None:
+            if kiosk.poll() is None:
+                os.killpg(kiosk.pid, signal.SIGTERM)
+            subprocess.run(['pkill', '-f', '--', f'--user-data-dir={kiosk_profile(browser)}'],
+                           stdin=subprocess.DEVNULL, check=False)  # a relaunched one may be in another group
+        desktop.close()  # desktop UI back on
         for child in children:
             if child.poll() is None:
                 os.killpg(child.pid, signal.SIGINT)

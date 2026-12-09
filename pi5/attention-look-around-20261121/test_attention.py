@@ -47,6 +47,31 @@ class StressSettingsTests(unittest.TestCase):
             self.assertIsNone(skipped.stress_url)
 
 
+class QuietDesktopTests(unittest.TestCase):
+    def test_desktop_ui_is_switched_off_during_the_flow_and_restored_after(self):
+        import run
+        values = {('org.gnome.desktop.notifications', 'show-banners'): 'true',
+                  ('org.gnome.mutter', 'overlay-key'): "'Super_L'",
+                  ('org.gnome.desktop.session', 'idle-delay'): 'uint32 0'}  # already as wanted: left alone
+
+        def fake(_env, action, schema, key, value=None):
+            if (schema, key) not in values:
+                return None                                   # key missing on this desktop: skipped
+            if action == 'set':
+                values[schema, key] = value
+            return values[schema, key] if action == 'get' else ''
+
+        with patch('run.gsettings', side_effect=fake) as calls:
+            with self.assertRaises(KeyboardInterrupt), run.quiet_desktop({}):
+                self.assertEqual(values[('org.gnome.desktop.notifications', 'show-banners')], 'false')
+                self.assertEqual(values[('org.gnome.mutter', 'overlay-key')], "''")
+                raise KeyboardInterrupt                       # Ctrl+C still restores
+        self.assertEqual(values, {('org.gnome.desktop.notifications', 'show-banners'): 'true',
+                                  ('org.gnome.mutter', 'overlay-key'): "'Super_L'",
+                                  ('org.gnome.desktop.session', 'idle-delay'): 'uint32 0'})
+        self.assertNotIn(('set', 'org.gnome.desktop.session', 'idle-delay'), [c.args[1:4] for c in calls.call_args_list])
+
+
 class StressTargetTests(unittest.TestCase):
     def test_measured_face_is_preferred_among_several_people(self):
         node = make_node(stress_type=object)
@@ -658,7 +683,7 @@ class ProductionTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 run.production(NS(root=run.Path('/r'), fake_approach=True,
                                   stress_url='https://jetson:8443/', stress_ca=run.Path('/c/cert.pem')))
-        self.assertEqual(make.call_args[0][0][-1], 'up')
+        self.assertIn(['make', '-C', str(run.Path('/r')), 'up'], [call[0][0] for call in make.call_args_list])
         self.assertEqual(started[0].command[-3:], ['--enable-approach', '--unattended', '--fake-approach'])
         self.assertEqual(started[1].command[1:4], ['stress_relay.py', '--jetson', 'https://jetson:8443/'])
         self.assertEqual(started[1].command[4], '--jetson-ca')
