@@ -131,6 +131,8 @@ def add_face_endpoint(preview, detector, state):
     handler_for = preview.handler_for
 
     def keep_frame(self, frame):
+        if 'frame' not in latest:
+            print(f'[人検出] カメラ画像の演算を開始しました({frame.shape[1]}x{frame.shape[0]})', flush=True)
         latest['frame'] = frame
         return detect(self, frame)
 
