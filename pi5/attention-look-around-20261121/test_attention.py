@@ -15,8 +15,6 @@ from stress_server_tls import FIXED_BASELINE, fixed_baseline, keep_alive, keep_o
 import cv2
 import numpy
 import ros_trial
-ros_trial.MOTOR_CHECK = False  # tests cover the floor-run path; the bench mode only lifts its stops
-ros_trial.HD_NO_STOP = False
 
 
 def metadata(stamp, person='P01', session='camera'):
@@ -24,73 +22,6 @@ def metadata(stamp, person='P01', session='camera'):
                 people=[dict(person_id=person, identity_state='confirmed',
                              head_yaw_deg=15, head_pitch_deg=10, source_width=1280, source_height=720,
                              face_bbox_xywh=[600, 160, 80, 90])])
-
-
-class NoStopTests(unittest.TestCase):
-    def test_hd_prints_errors_and_keeps_driving(self):
-        import io
-        from contextlib import redirect_stdout
-        sent = []
-        class Legacy(SimulatedLegacy):
-            def create_subscription(self, *_args):
-                pass
-        node = controller_class(NS(GazeApproach=Legacy, base=NS(Twist=lambda: NS(linear=NS(x=0.), angular=NS(z=0.)))),
-                                NS(Request=NS, Response=NS), stress_type=object)(NS(image_width=1280, image_height=720), None, Queue())
-        node.armed = node.motion_active = True
-        node.output = (.1, .2)
-        node.publisher = NS(publish=sent.append)
-        out = io.StringIO()
-        ros_trial.HD_NO_STOP = True
-        try:
-            with redirect_stdout(out):
-                node.finish('error', 'LiDAR tracking is stale')
-                node.finish('error', 'LiDAR tracking is stale')  # repeated within STOP_LOG_SECONDS: printed once
-                node.attention.current = None
-                node.verdict = (('s', 'P01'), node.clock(), False)
-                self.assertTrue(node.stress_passed(node.clock()))  # HD: approach whatever the stress
-        finally:
-            ros_trial.HD_NO_STOP = False
-        self.assertFalse(node.stress_passed(node.clock()))  # no face in view: no crash
-        self.assertTrue(node.armed and node.motion_active)
-        self.assertEqual(out.getvalue().count('[停止エラー(無視)] LiDAR tracking is stale'), 1)
-        self.assertEqual([(m.linear.x, m.angular.z) for m in sent], [(.1, .2), (.1, .2)])
-        node.attention.stop('カメラの判定が古くなりました')
-        node.resume_search = False
-        node.publisher = None
-        self.assertFalse(trial_over(node))  # armed: a camera fault does not end the run
-        node.armed = False
-        self.assertTrue(trial_over(node))
-
-
-class GuardLatchTests(unittest.TestCase):
-    def test_latched_guard_is_reported_once_with_release_hint(self):
-        import io
-        from contextlib import redirect_stdout
-
-        class Legacy(SimulatedLegacy):
-            def on_guard(self, message):
-                self.guard = json.loads(message.data)
-
-            def count_publishers(self, topic):
-                return 1
-        node = controller_class(NS(GazeApproach=Legacy), NS(Request=NS, Response=NS))(
-            NS(image_width=1280, image_height=720), None, Queue())
-        node.guard = {'latched': False, 'reason': 'clear', 'scan_age_s': .1}
-        out = io.StringIO()
-        with redirect_stdout(out):
-            for _ in range(3):
-                node.on_guard(NS(data=json.dumps({'latched': True, 'scan_age_s': .8})))
-        self.assertEqual(out.getvalue().count('make release'), 1)
-        self.assertIn('scan_stale', out.getvalue())
-        node.guard = {'latched': False}
-        node.command_seen = (ros_trial.time.monotonic() - 1., 0., .5)
-        with redirect_stdout(out):
-            node.on_guard(NS(data=json.dumps({'latched': True, 'scan_age_s': .1, 'filtered_scan_healthy': True})))
-        self.assertIn('command_stale', out.getvalue())
-        node.guard = None
-        with redirect_stdout(out):
-            node.on_guard(NS(data=json.dumps({'latched': True})))
-        self.assertIn('開始前から', out.getvalue())
 
 
 class StressSettingsTests(unittest.TestCase):
@@ -117,48 +48,9 @@ class StressSettingsTests(unittest.TestCase):
 
 
 class StressTargetTests(unittest.TestCase):
-    def node(self, require_high):
-        class Legacy(SimulatedLegacy):
-            def create_subscription(self, *_args):
-                pass
-        factory = controller_class(NS(GazeApproach=Legacy), NS(Request=NS, Response=NS),
-                                   stress_type=object, require_high=require_high)
-        node = factory(NS(image_width=1280, image_height=720), None, Queue())
-        node.attention.current = observation(metadata(100., 'A'), 100.)[0]
-        return node
-
-    def verdict(self, person, high):
-        return NS(data=json.dumps(dict(session='camera', person=person, stamp=100., high=high)))
-
-    def test_low_stress_is_approached_only_when_not_required(self):
-        strict, relaxed = self.node(True), self.node(False)
-        for node in (strict, relaxed):
-            node.on_stress(self.verdict('A', False))
-        self.assertFalse(strict.stress_passed(101.))
-        self.assertTrue(relaxed.stress_passed(101.))
-
-    def test_only_the_measured_face_is_approached(self):
-        node = self.node(False)
-        node.on_stress(self.verdict('B', True))
-        self.assertFalse(node.stress_passed(101.))           # A is counted, B was measured
-
-    def test_verdict_starts_the_approach_before_the_gaze_total(self):
-        relaxed, strict = self.node(False), self.node(True)
-        for node in (relaxed, strict):
-            node.allow_range = True
-            node.on_stress(self.verdict('A', False))
-            node.advance(100.2)                             # gaze total 0 s: not yet
-            self.assertIsNone(node.attention.locked)
-            node.attention.totals['A'] = 1.
-            node.last_preview = 0.
-            node.advance(100.2)                             # 1 s of gaze is enough with a verdict
-        self.assertEqual(relaxed.attention.locked, ('camera', 'A'))
-        self.assertIsNone(strict.attention.locked)           # low stress with require_high: keep waiting
-
     def test_measured_face_is_preferred_among_several_people(self):
-        node = self.node(False)
-        node.attention.current = None
-        node.on_stress(self.verdict('B', False))
+        node = make_node(stress_type=object)
+        node.on_stress(NS(data=json.dumps(dict(session='camera', person='B', stamp=100., high=False))))
         self.assertEqual(node.preferred_person, 'B')
 
 
@@ -264,148 +156,46 @@ class GateTests(unittest.TestCase):
 
 
 class SimulatedLegacy:
+    """The base controller as the HD trial uses it: one LiDAR range, an output publisher, finish and the unarmed control."""
     def __init__(self, config, settings, enable_motion, obstacle_stop):
-        assert enable_motion and obstacle_stop
+        assert enable_motion and not obstacle_stop
         self.config = config
+        self.settings = settings or NS(stop_distance_m=1., reference_distance_m=1.5, linear_mps=.1, angular_rps=.4)
         self.now = 100.
         self.state = 'idle'
+        self.message = ''
         self.armed = False
         self.motion_active = False
         self.publisher = None
-        self.allow_range = False
+        self.release_at = None
+        self.lidar_range = None
+        self.output = (0., 0.)
+        self.range = None  # (distance, bearing) the LiDAR measures with the image; None = no paired scan yet
         self.moves = []
+        self.destroyed = []
 
     def clock(self):
         return self.now
 
-    def preview(self, request, response):
+    def distance(self, predicted):
         assert self.body_box == self.target.body_box
-        response.success = self.allow_range
-        response.message = 'distance unavailable'
-        if response.success:
-            self.armed = True
-            self.state = 'preview'
-        return response
-
-    def start(self, request, response):
-        self.started = float('inf')
-        self.motion_active = True
-        self.state = 'approaching'
-        self.message = 'approaching'
-        response.success = True
-        return response
-
-    def finish(self, state, message):
-        self.motion_active = False
-        self.armed = False
-        self.state = state
-        self.message = message
-        self.moves.append('zero')
-
-    def zero(self):
-        self.moves.append('zero')
-
-    def control(self):
-        if self.motion_active:
-            self.moves.append('forward')
-
-
-class DecisionTests(unittest.TestCase):
-    def test_range_gate_and_face_loss_stop_same_cycle(self):
-        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
-        packets = Queue()
-        node = factory(NS(image_width=1280, image_height=720), None, packets)
-        for i in range(21):
-            now = 100. + i * .25
-            packets.put(observation(metadata(now), now))
-            node.now = now
-            node.control()
-        self.assertEqual(node.moves, [])
-        self.assertNotEqual(node.start(None, NS()).success, True)
-        node.allow_range = True
-        for now in (105.25, 105.50):
-            packets.put(observation(metadata(now), now))
-            node.now = now
-            node.control()
-        self.assertEqual(node.moves, ['forward'])
-        packets.put((None, 'look away'))
-        node.now += .25
-        node.control()
-        self.assertEqual(node.moves, ['forward', 'zero'])
-        packets.put(observation(metadata(node.now + .25), node.now + .25))
-        node.now += .25
-        node.control()
-        self.assertEqual(node.moves, ['forward', 'zero', 'forward'])
-        node.started = float('-inf')
-        packets.put((None, 'look away'))
-        node.control()
-        self.assertTrue(node.resume_search)
-        self.assertFalse(node.motion_active)
-        node.control()
-        self.assertFalse(node.attention.ended)
-
-
-    def test_camera_dropout_between_lock_and_start_waits(self):
-        # Field log 2026-12-07: one stale camera reply right after the lock ended the attempt before moving.
-        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
-        packets = Queue()
-        node = factory(NS(image_width=1280, image_height=720), None, packets)
-        node.allow_range = True
-        now = 100.
-        while not node.attention.locked:
-            packets.put(observation(metadata(now), now))
-            node.now = now
-            node.control()
-            now += .25
-        self.assertTrue(node.armed and not node.motion_active)
-        packets.put((None, '新しいカメラ画像を待っています'))
-        node.now += .25
-        node.control()
-        self.assertTrue(node.armed)
-        self.assertNotIn('forward', node.moves)
-        packets.put(observation(metadata(node.now + .25), node.now + .25))
-        node.now += .25
-        node.control()
-        node.control()
-        self.assertIn('forward', node.moves)
-        node.started = float('-inf')  # grace expired while still lost: stop and search again
-        packets.put((None, 'look away'))
-        node.control()
-        self.assertTrue(node.resume_search)
-        self.assertFalse(node.armed)
-
-
-    def test_fake_approach_arrives_without_ranging_or_driving(self):
-        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS), fake_approach=True)
-        packets = Queue()
-        node = factory(NS(image_width=1280, image_height=720), None, packets)
-        with patch('ros_trial.chime') as chime:
-            for i in range(21):
-                now = 100. + i * .25
-                packets.put(observation(metadata(now), now))
-                node.now = now
-                node.control()
-        self.assertEqual(node.state, 'arrived')
-        self.assertTrue(node.attention.ended)
-        self.assertNotIn('forward', node.moves)
-        chime.assert_any_call(2)
-
-
-class SearchLegacy(SimulatedLegacy):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.guard = {'obstacle_stop_enabled': True}
-        self.release_at = None
-        self.output = (0., 0.)
-        self.message = ''
-
-    def sensors_ready(self):
-        pass
+        if self.range is None:
+            raise ValueError('画像と同時刻のLiDARデータを待っています')
+        self.range_details = {'bearing_rad': self.range[1]}
+        return self.range[0]
 
     def create_publisher(self, kind, topic, depth):
         assert topic == '/cmd_vel'
-        return NS(get_subscription_count=lambda: 1,
-                  publish=lambda cmd: self.moves.append((cmd.linear.x, cmd.angular.z)))
+        return NS(publish=lambda cmd: self.moves.append((cmd.linear.x, cmd.angular.z)))
+
+    def destroy_publisher(self, publisher):
+        self.destroyed.append(publisher)
+
+    def create_subscription(self, *_args):
+        pass
+
+    def count_subscribers(self, topic):
+        return 1
 
     def zero(self):
         self.output = (0., 0.)
@@ -414,17 +204,78 @@ class SearchLegacy(SimulatedLegacy):
 
     def finish(self, state, message):
         self.zero()
+        self.armed = self.motion_active = False
+        self.state = state
+        self.message = message
         if self.publisher is not None:
             self.release_at = self.now + .5
-        super().finish(state, message)
 
     def control(self):
-        if not self.armed and self.publisher is not None:
+        if self.publisher is not None:
             self.zero()
             if self.release_at is not None and self.now >= self.release_at:
                 self.publisher = self.release_at = None
-        else:
-            super().control()
+
+
+def twist():
+    return NS(linear=NS(x=0.), angular=NS(z=0.))
+
+
+def make_node(**options):
+    factory = controller_class(NS(GazeApproach=SimulatedLegacy, base=NS(Twist=twist)), NS(Request=NS, Response=NS),
+                               **options)
+    return factory(NS(image_width=1280, image_height=720), None, Queue())
+
+
+class DriveTests(unittest.TestCase):
+    def test_gaze_then_one_range_then_drive_to_the_point_without_the_camera(self):
+        node = make_node()
+        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now), patch('ros_trial.chime'):
+            for i in range(21):                              # 2 s of gaze, but no LiDAR scan paired yet
+                node.now = 100. + i * .25
+                node.packets.put(observation(metadata(node.now), node.now))
+                node.control()
+            self.assertFalse(node.armed)
+            self.assertIn('距離確認待ち', node.attention.reason)
+            node.range = (2., .3)                            # 2 m, 17 deg to the left
+            node.now += .25
+            node.packets.put(observation(metadata(node.now), node.now))
+            node.control()
+            self.assertTrue(node.armed)
+            self.assertEqual(node.attention.locked, ('camera', 'P01'))
+            for _ in range(400):                             # the camera is gone: driving goes on by dead reckoning
+                node.now += .05
+                node.control()
+                if not node.armed:
+                    break
+            self.assertEqual(node.state, 'arrived')
+            moving = [m for m in node.moves if m != (0., 0.)]
+            self.assertEqual((moving[0], moving[-1]), ((0., .4), (.1, 0.)))   # turn to face it, then straight
+            self.assertAlmostEqual(.1 * moving.count((.1, 0.)) * .05, 1., delta=.06)  # 2 m to the 1 m stop
+            node.now += 1.
+            node.control()
+            self.assertTrue(trial_over(node))
+
+    def test_output_left_from_the_previous_attempt_is_replaced(self):
+        node = make_node()
+        left = object()
+        node.publisher, node.release_at, node.range = left, 100.5, (2., 0.)
+        with patch('ros_trial.time.monotonic', return_value=100.):
+            node.begin(observation(metadata(100.), 100.)[0])
+        self.assertEqual(node.destroyed, [left])
+        self.assertTrue(node.armed and node.state == 'approaching')
+
+    def test_fake_approach_arrives_without_ranging_or_driving(self):
+        node = make_node(fake_approach=True)
+        with patch('ros_trial.chime') as chime:
+            for i in range(21):
+                node.now = 100. + i * .25
+                node.packets.put(observation(metadata(node.now), node.now))
+                node.control()
+        self.assertEqual(node.state, 'arrived')
+        self.assertTrue(node.attention.ended)
+        self.assertEqual(node.moves, [])
+        chime.assert_any_call(2)
 
 
 def blank(stamp):
@@ -466,12 +317,6 @@ class SearchTests(unittest.TestCase):
         look.feed(observation(dict(metadata(101.8), people=None), 101.8)[0])
         self.assertFalse(look.ready(101.8))
 
-    def make_node(self, *, search_only=False):
-        twist = lambda: NS(linear=NS(x=0.), angular=NS(z=0.))
-        legacy = NS(GazeApproach=SearchLegacy, base=NS(Twist=twist))
-        factory = controller_class(legacy, NS(Request=NS, Response=NS), search_only=search_only)
-        node = factory(NS(image_width=1280, image_height=720), None, Queue())
-        return node
 
     def step(self, node, now, packet):
         node.now = now
@@ -480,8 +325,8 @@ class SearchTests(unittest.TestCase):
         node.control()
 
     def test_person_stops_search_and_two_second_count_waits_until_after_stop(self):
-        node = self.make_node()
-        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now), patch.object(node, 'search_space'):
+        node = make_node()
+        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now):
             for i in range(25):
                 now = 100. + i * .05
                 self.step(node, now, blank(now))
@@ -496,31 +341,22 @@ class SearchTests(unittest.TestCase):
             self.assertIsNotNone(node.attention.current)
             self.assertEqual(node.attention.seconds, 0.)
             self.assertFalse(node.motion_active)
-            self.assertNotIn('forward', node.moves)
+            self.assertNotIn((.1, 0.), node.moves)
 
-    def test_obstacle_and_camera_loss_stop_search(self):
-        for failure in ('lidar', 'camera', 'guard_off'):
-            with self.subTest(failure=failure):
-                node = self.make_node()
-                with patch('ros_trial.time.monotonic', side_effect=lambda: node.now), patch.object(node, 'search_space') as scan:
-                    for i in range(25):
-                        now = 100. + i * .05
-                        self.step(node, now, blank(now))
-                    self.assertEqual(node.output, (0., -.2))
-                    if failure == 'lidar':
-                        scan.side_effect = ValueError('rotation obstructed')
-                        self.step(node, 101.25, blank(101.25))
-                    elif failure == 'camera':
-                        self.step(node, 102.05, None)
-                    else:
-                        node.guard['obstacle_stop_enabled'] = False
-                        self.step(node, 101.25, blank(101.25))
-                    self.assertEqual(node.output, (0., 0.))
-                    self.assertIsNotNone(node.release_at)
+    def test_camera_loss_stops_search(self):
+        node = make_node()
+        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now):
+            for i in range(25):
+                now = 100. + i * .05
+                self.step(node, now, blank(now))
+            self.assertEqual(node.output, (0., -.2))
+            self.step(node, 102.05, None)
+            self.assertEqual(node.output, (0., 0.))
+            self.assertIsNotNone(node.release_at)
 
     def test_search_only_exits_on_detection_without_entering_approach(self):
-        node = self.make_node(search_only=True)
-        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now), patch.object(node, 'search_space'), patch.object(node, 'advance') as advance:
+        node = make_node(search_only=True)
+        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now), patch.object(node, 'advance') as advance:
             for tick in range(25):
                 now = 100. + tick * .05
                 self.step(node, now, blank(now))
@@ -530,7 +366,7 @@ class SearchTests(unittest.TestCase):
             self.assertEqual(node.output, (0., 0.))
             self.assertTrue(node.attention.ended)
             advance.assert_not_called()
-        self.assertNotIn('forward', node.moves)
+        self.assertNotIn((.1, 0.), node.moves)
 
 
 class StressTests(unittest.TestCase):
@@ -701,32 +537,6 @@ class StressTests(unittest.TestCase):
             self.assertEqual(node.detect(None), node.full)
         self.assertEqual(calls, ['face P01 9', 'full', 'release', 'full', 'select P02'])
 
-    def test_approach_waits_for_high_stress_of_same_person(self):
-        class Legacy(SimulatedLegacy):
-            def create_subscription(self, *_args):
-                pass
-        factory = controller_class(NS(GazeApproach=Legacy), NS(Request=NS, Response=NS), stress_type=object)
-        node = factory(NS(image_width=1280, image_height=720), None, Queue())
-        node.allow_range = True
-
-        def run(first, count):
-            for i in range(count):
-                node.now = first + i * .25
-                node.packets.put(observation(metadata(node.now), node.now))
-                node.control()
-
-        def verdict(person, high):
-            node.on_stress(NS(data=json.dumps(dict(session='camera', person=person, stamp=node.now, high=high))))
-
-        run(100., 25)
-        for person, high in (('P01', False), ('P02', True)):
-            verdict(person, high)
-            run(node.now + .25, 2)
-            self.assertEqual(node.moves, [])
-        verdict('P01', True)
-        run(node.now + .25, 2)
-        self.assertEqual(node.moves, ['forward'])
-
 
 class BridgeTests(unittest.TestCase):
     def test_short_loss_before_lock_keeps_counting(self):
@@ -744,140 +554,6 @@ class BridgeTests(unittest.TestCase):
                 break
         self.assertGreaterEqual(gate.seconds, HOLD_SECONDS)
         self.assertTrue(gate.ready(now) or gate.seconds >= HOLD_SECONDS)
-
-
-@patch('ros_trial.NEAR_STOP_ONLY', False)  # the strict mode
-class MapEvidenceTests(unittest.TestCase):
-    def node_and_calls(self):
-        import sys
-        from pathlib import Path
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mirs260x_migration' / 'tools'))
-        calls = []
-        def fresh_live():  # the real code builds a new LiveScan for every scan
-            return NS(allows=lambda linear, angular, known_free=None, post_gap_free=None:
-                      calls.append((known_free, post_gap_free)) or (True, 'clear'))
-
-        class Legacy(SimulatedLegacy):
-            buffer = NS(lookup_transform=lambda *_a: NS(transform=NS(
-                translation=NS(x=0., y=0., z=0.), rotation=NS(x=0., y=0., z=0., w=1.))))
-
-            def verified_scan(self, scan):
-                return fresh_live(), 'laser'
-        base = NS(rclpy=NS(time=NS(Time=NS(from_msg=lambda stamp: stamp))), TransformException=RuntimeError)
-        factory = controller_class(NS(GazeApproach=Legacy, base=base), NS(Request=NS, Response=NS))
-        return factory(NS(image_width=1280, image_height=720), None, Queue()), calls
-
-    def test_fresh_map_is_passed_to_allows_and_stale_one_is_not(self):
-        import time
-        node, calls = self.node_and_calls()
-        scan = NS(header=NS(stamp=None))
-        node.verified_scan(scan)[0].allows(.1, 0.)
-        self.assertEqual(calls[-1], (None, None))          # no map yet: as strict as before
-        info = NS(resolution=.05, width=80, height=80, origin=NS(orientation=NS(z=0., w=1.), position=NS(x=-2., y=-2.)))
-        node.free_map = (info, numpy.zeros((80, 80), int), time.monotonic())
-        node.verified_scan(scan)[0].allows(.1, 0.)
-        known_free, post_gap_free = calls[-1]
-        self.assertTrue(known_free(.30, -.246) and post_gap_free())   # an all-free map vouches for the shadow
-        info_busy = numpy.zeros((80, 80), int)
-        info_busy[40, 46] = 100                             # an occupied cell next to the sample
-        node.free_map = (info, info_busy, time.monotonic())
-        node.verified_scan(scan)[0].allows(.1, 0.)
-        self.assertFalse(calls[-1][0](.30, -.246))
-        node.free_map = (info, numpy.zeros((80, 80), int), time.monotonic() - 6)
-        node.verified_scan(scan)[0].allows(.1, 0.)
-        self.assertEqual(calls[-1], (None, None))          # a stale map is ignored
-
-
-class LeftoverPublisherTests(unittest.TestCase):
-    def test_output_left_from_previous_attempt_does_not_block_the_start(self):
-        class Legacy(SimulatedLegacy):
-            def destroy_publisher(self, publisher):
-                self.destroyed = publisher
-
-            def start(self, request, response):  # the real base refuses while an output exists
-                if not self.armed or self.state != 'preview' or self.publisher is not None:
-                    response.success, response.message = False, '先に安定した距離を確認してください'
-                    return response
-                return super().start(request, response)
-        node = controller_class(NS(GazeApproach=Legacy), NS(Request=NS, Response=NS))(
-            NS(image_width=1280, image_height=720), None, Queue())
-        left = object()
-        node.publisher, node.release_at, node.armed, node.state = left, 100.5, True, 'preview'
-        node.attention.locked = ('camera', 'P01')
-        node.advance(100.)
-        self.assertIs(node.destroyed, left)
-        self.assertEqual(node.state, 'approaching')
-
-
-class NearStopOnlyTests(unittest.TestCase):
-    def test_only_the_near_stop_remains(self):
-        import sys
-        from pathlib import Path
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mirs260x_migration' / 'tools'))
-        from ros_trial import near_stop_only
-        from robot_geometry import GEOMETRY
-        live = NS(points=[(3., 0.)], geometry=GEOMETRY,
-                  allows=lambda *a, **k: (False, 'travel_direction_unobserved'))
-        near_stop_only(live)
-        self.assertTrue(live.allows(.3, 0., known_free=None, post_gap_free=None)[0])  # unobserved space: ignored
-        live.points = [(.30, 0.)]                                                     # a return inside the stop circle
-        self.assertFalse(live.allows(.3, 0.)[0])
-
-    def test_camera_lidar_mismatch_does_not_stop(self):
-        node = FieldStopTests().node()
-        node.attention.current = observation(metadata(100.), 100.)[0]
-        node.attention.locked = node.attention.current.identity
-        node.target = NS(source='s', person_id='P01')
-        node.one_look = NS(x=2., y=1.5, context=lambda *_: None, image_error=lambda _c: 0.)  # 37 deg off the face
-        node.turned_at = 90.
-        with patch('ros_trial.time.monotonic', side_effect=[10., 20., 30.]):
-            for _ in range(3):
-                node.person()
-
-
-class PostShadowTests(unittest.TestCase):
-    def test_post_shadow_counts_as_seen_only_for_the_travel_direction(self):
-        from ros_trial import post_shadow_counts_as_seen
-
-        class Live:  # the real LiveScan's shape: direction_clear() and the body sweep both ask observed()
-            self_model = NS(shadowed=lambda x, y: (x, y) == (.31, -.29))
-            def observed(self, x, y, margin=.04):
-                return (x, y) not in ((.31, -.29), (.31, .29))
-            def direction_clear(self, linear, known_free=None, post_gap_free=None):
-                return all(self.observed(x, y, margin=0.) for x, y in self.samples), 'travel_direction_unobserved'
-
-        live = Live()
-        post_shadow_counts_as_seen(live)
-        live.samples = [(.31, -.29)]                       # hidden by the frame post: now accepted
-        self.assertTrue(live.direction_clear(.1)[0])
-        live.samples = [(.31, .29)]                        # unseen without a post shadow: still a stop
-        self.assertFalse(live.direction_clear(.1)[0])
-        self.assertFalse(live.observed(.31, -.29))         # outside direction_clear (body sweep): unchanged
-
-
-class WaitTests(unittest.TestCase):
-    def test_transient_obstacle_wait_is_tolerated_then_aborts(self):
-        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
-        node = factory(NS(image_width=1280, image_height=720), None, Queue())
-        node.allow_range = True
-
-        def run(first, count):
-            for i in range(count):
-                node.now = first + i * .25
-                node.packets.put(observation(metadata(node.now), node.now))
-                node.control()
-        run(100., 12)
-        self.assertTrue(node.motion_active)
-        node.state = 'waiting_obstacle'
-        run(node.now + .25, 4)    # 1 s stopped and waiting: still on
-        self.assertTrue(node.motion_active)
-        node.state = 'approaching'
-        run(node.now + .25, 2)    # cleared: the timer starts over
-        node.state = 'waiting_obstacle'
-        run(node.now + .25, 8)    # 2 s
-        self.assertTrue(node.motion_active)
-        run(node.now + .25, 6)    # beyond WAIT_SECONDS
-        self.assertFalse(node.motion_active)
 
 
 class RestartTests(unittest.TestCase):
@@ -929,63 +605,6 @@ class PortTests(unittest.TestCase):
                 pass
         server.server_close()                       # the server side closed first: its port is in TIME-WAIT
         self.assertEqual(free_port(port), port)
-
-
-class FieldStopTests(unittest.TestCase):
-    """Stops seen in the 2026-12-07 field logs."""
-    def node(self):
-        factory = controller_class(NS(GazeApproach=SimulatedLegacy), NS(Request=NS, Response=NS))
-        config = NS(image_width=1280, image_height=720, camera_x_m=0., camera_y_m=0., camera_yaw_deg=0.,
-                    cx_px=640., fx_px=900.)
-        return factory(config, None, Queue())
-
-    @patch('ros_trial.NEAR_STOP_ONLY', False)  # the strict mode
-    def test_mismatch_is_judged_only_on_images_taken_after_turning(self):
-        node = self.node()
-        node.attention.current = observation(metadata(100.), 100.)[0]
-        node.attention.locked = node.attention.current.identity
-        node.target = NS(source='s', person_id='P01')
-        node.one_look = NS(x=2., y=.8, context=lambda *_: None, image_error=lambda _c: 0.)  # ~360 px off the face
-        node.turned_at = 99.95                       # the image is from the turn: never a stop
-        with patch('ros_trial.time.monotonic', side_effect=[10., 13.5, 14.]):  # 3.5 s > MISMATCH_SECONDS (3.0); 21.8 deg > MISMATCH_DEG (15)
-            node.person()
-            node.person()
-            node.turned_at = 90.                     # settled images: a persisting mismatch stops
-            with self.assertRaises(ValueError):
-                node.person()
-
-    def test_small_angle_gap_at_lidar_range_is_allowed(self):
-        node = self.node()
-        node.attention.current = observation(metadata(100.), 100.)[0]
-        node.attention.locked = node.attention.current.identity
-        node.target = NS(source='s', person_id='P01')
-        node.one_look = NS(x=2., y=.3, context=lambda *_: None, image_error=lambda _c: 0.)  # 8.5 deg < MISMATCH_DEG
-        node.turned_at = 90.
-        with patch('ros_trial.time.monotonic', side_effect=[10., 20.]):
-            node.person()
-            node.person()
-
-    def test_turning_in_place_is_not_counted_as_no_progress(self):
-        node = self.node()
-        node.motion_active = True
-        node.progress_at = 0.
-        node.output = (0., .3)
-        node.control()
-        self.assertGreater(node.progress_at, 0.)
-
-    def test_lidar_track_is_kept_while_the_camera_is_lost(self):
-        node = self.node()
-        updates = []
-        node.armed = True
-        node.locked_at = float('inf')                # inside the grace period
-        node.attention.locked = ('camera', 'P01')
-        node.one_look = NS(failed=False, last_stamp=99.8,
-                           update=lambda points, stamp, now, lin, ang: updates.append((stamp, lin, ang)))
-        node.scans = [(NS(header=NS(stamp=NS(sec=100, nanosec=0))), float('inf'))]
-        node.verified_scan = lambda scan: (NS(points=[]), 'laser')
-        node.control()
-        self.assertEqual(updates, [(100., 0., 0.)])
-        self.assertTrue(node.armed)
 
 
 class ProductionTests(unittest.TestCase):
