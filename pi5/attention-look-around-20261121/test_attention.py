@@ -778,5 +778,33 @@ class HomeTests(unittest.TestCase):
                 module.go_home({'x': 0., 'y': 0., 'a': 0.})
 
 
+class GuardReleaseTests(unittest.TestCase):
+    """Each run.py start calls /front_stop/reset once, so a latched body guard does not keep the wheels at zero."""
+    def fake_rclpy(self, service=True, success=True):
+        calls = []
+        class Future:
+            def done(self): return True
+            def result(self): return NS(success=success, message='Need fresh clear scan and no active motion command')
+        class Client:
+            def wait_for_service(self, timeout_sec): return service
+            def call_async(self, request): calls.append(request); return Future()
+        class Node:
+            def create_client(self, kind, name): calls.append(name); return Client()
+            def destroy_node(self): calls.append('destroyed')
+        rclpy = NS(create_node=lambda name: Node(), spin_until_future_complete=lambda node, future, timeout_sec: None)
+        return rclpy, calls
+
+    def test_reset_is_called_and_the_node_closed(self):
+        rclpy, calls = self.fake_rclpy()
+        self.assertTrue(ros_trial.release_guard(rclpy, NS(Request=lambda: 'request')))
+        self.assertEqual(calls, ['/front_stop/reset', 'request', 'destroyed'])
+
+    def test_missing_service_or_refusal_does_not_stop_the_attempt(self):
+        for options in ({'service': False}, {'success': False}):
+            rclpy, calls = self.fake_rclpy(**options)
+            self.assertFalse(ros_trial.release_guard(rclpy, NS(Request=lambda: 'request'), wait=0))
+            self.assertEqual(calls[-1], 'destroyed')
+
+
 if __name__ == '__main__':
     unittest.main()

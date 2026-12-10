@@ -401,6 +401,28 @@ def trial_over(node):
     return node.attention.ended and node.publisher is None and not node.resume_search and not node.armed
 
 
+def release_guard(rclpy, trigger, wait=3.):
+    """Release the body guard (/front_stop/reset) before this attempt sends anything. The original guard latches
+    when a moving command or the scan stops short (Ctrl+C mid-drive, a load spike) and only this service clears
+    it; until then every command becomes zero. Each attempt is a fresh run.py, so this runs on every restart."""
+    node = rclpy.create_node('attention_guard_reset')
+    try:
+        client = node.create_client(trigger, '/front_stop/reset')
+        if not client.wait_for_service(timeout_sec=wait):
+            print('ガードの解除サービス(/front_stop/reset)が見つかりません。そのまま続けます。', flush=True)
+            return False
+        future = client.call_async(trigger.Request())
+        rclpy.spin_until_future_complete(node, future, timeout_sec=wait)
+        reply = future.result() if future.done() else None
+        if reply is None:
+            print('ガードの解除に応答がありません。そのまま続けます。', flush=True)
+            return False
+        print('ガードを解除しました。' if reply.success else f'ガードを解除できませんでした: {reply.message}', flush=True)
+        return reply.success
+    finally:
+        node.destroy_node()
+
+
 def run_node(legacy, trigger, port, angles, child, config, settings, read_status, *, search_only=False,
              stress_type=None, repeat=False, fake_approach=False, **zones):
     packets = Queue(maxsize=32)
@@ -435,6 +457,7 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
     node = None
     worker = threading.Thread(target=poll_camera, daemon=True)
     try:
+        release_guard(base.rclpy, trigger)  # before the controller exists, so no command of ours is pending
         controller = controller_class(legacy, trigger, search_only=search_only, stress_type=stress_type,
                                       fake_approach=fake_approach, **zones)
         node = controller(config, settings, packets)
