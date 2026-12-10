@@ -22,7 +22,7 @@ from types import SimpleNamespace
 from attention import Attention, HOLD_SECONDS, MAX_AGE, LookAround, Observation
 
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
-SHORTFALL_OK_M = .30  # stopped by something elsewhere this close (or closer) to the goal counts as arrived
+SHORTFALL_OK_M = .60  # stopped by something elsewhere this close (or closer) to the goal counts as arrived
 TURN_TOLERANCE = .05  # rad: turn in place until the goal is this close to straight ahead, then drive straight
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
 # from the runtime folder, so on-site tuning there applies to this trial as well; all other code comes from the repo.

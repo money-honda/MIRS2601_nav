@@ -325,10 +325,10 @@ class DriveTests(unittest.TestCase):
         self.assertIn('アンケートなし', node.message)
         self.assertEqual([m for m in node.moves if m != (0., 0.)], [(.1, 0.)])
 
-    def test_stopped_within_30cm_short_of_the_goal_counts_as_arrived(self):
-        near = self.drive_with_scans(([(.3, .3)], 0.), goal=1.2)     # 0.2 m still to go to the 1 m stop
+    def test_stopped_within_60cm_short_of_the_goal_counts_as_arrived(self):
+        near = self.drive_with_scans(([(.3, .3)], 0.), goal=1.5)     # 0.5 m still to go to the 1 m stop
         self.assertEqual(near.state, 'arrived')
-        far = self.drive_with_scans(([(.3, .3)], 0.), goal=1.4)      # 0.4 m to go: still blocked
+        far = self.drive_with_scans(([(.3, .3)], 0.), goal=1.7)      # 0.7 m to go: still blocked
         self.assertEqual(far.state, 'blocked')
 
     def test_fake_approach_arrives_without_ranging_or_driving(self):
