@@ -12,9 +12,13 @@ LINK=/dev/v4l/by-id/mirs-pi4-camera-video-index0
 case "${1:-}" in
 run)
     # Pi 4 が送ってくる間 MJPEG を展開して仮想カメラへ書く。切れたら2秒後につなぎ直す。
+    ERR=/dev/shm/mirs-pi4-camera.err
     while true; do
         ffmpeg -hide_banner -nostdin -loglevel warning -fflags nobuffer -f mjpeg -i "$PI4_URL" \
-            -vf scale=in_range=pc:out_range=tv -pix_fmt yuyv422 -f v4l2 "$LINK"  # カメラは全範囲、読む側は制限範囲として扱う
+            -vf scale=in_range=pc:out_range=tv -pix_fmt yuyv422 -f v4l2 "$LINK" 2>&1 | tee "$ERR" >&2  # カメラは全範囲、読む側は制限範囲として扱う
+        # 配信が途中で切れると仮想カメラが固まり、以後書き込めなくなる(v4l2loopback 0.12)。
+        # 終了すると systemd が ExecStartPre でドライバーを入れ直してから起動し直す。
+        grep -q VIDIOC_G_FMT "$ERR" && exit 1
         sleep 2
     done
     ;;
@@ -31,12 +35,16 @@ install)
 [Unit]
 Description=MIRS2601 camera from the Pi 4 -> $LINK
 After=network.target
+StartLimitIntervalSec=0
 
 [Service]
 User=$USER
 SupplementaryGroups=video
+# 起動のたびにドライバーを入れ直し、固まった仮想カメラを戻す(誰かが開いたままなら失敗するが、そのまま起動する)
+ExecStartPre=-+/bin/sh -c 'modprobe -r v4l2loopback; modprobe v4l2loopback && udevadm trigger --subsystem-match=video4linux && udevadm settle'
 ExecStart=/bin/bash "$(realpath "$0")" run
 Restart=always
+RestartSec=2
 
 [Install]
 WantedBy=multi-user.target

@@ -98,6 +98,7 @@ make camera-status    # 動作確認。解除は make camera-uninstall
 | --- | --- |
 | Pi 5 で仮想カメラを開けない | 映像が届いていない。Pi 4 で `ls /dev/v4l/by-id` にカメラがあるか、両方の `make camera-status`、Pi 5 から `ping 192.168.50.4` |
 | 映像が止まった | ケーブルやカメラの抜き差し後は数秒で自動復帰する |
+| Pi 5 の `journalctl -u mirs-pi4-camera` に `VIDIOC_G_FMT: Invalid argument` が続く | Pi 4 の再起動などで配信が途中で切れ、仮想カメラが固まった。受信サービスがドライバーを入れ直して自動で戻す(数秒)。Pi 5 で仮想カメラを開いたままのプログラムがあると戻らないので、それを止める |
 
 Pi 4 は認証なしで映像を渡す。直結ケーブル専用。
 
