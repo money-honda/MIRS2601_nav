@@ -5,13 +5,13 @@ from encoder_runtime import USE_ENCODERS,MOTOR_CONTROL
 from motion_settings import (OBSTACLE_STOP_ENABLED,MIN_LINEAR_SPEED,MAX_LINEAR_SPEED,MAX_ANGULAR_SPEED,
                              MIN_TURN_ANGULAR_SPEED,TURN_IN_PLACE_THRESHOLD_RAD,HEADING_TOLERANCE_RAD,MOTION_SETTINGS_ID)
 
-POLICY_VERSION = 17
-REVERSE_ENABLED = False
+POLICY_VERSION = 18
+REVERSE_ENABLED = True  # 2026-12-10 user: back straight up to the startup pose after a session
 CAUTIOUS_SPEED = MIN_LINEAR_SPEED
 AVOID_DISTANCE = 2.0
 ACCELERATION = .10
 REVERSE_SPEED = MIN_LINEAR_SPEED
-REVERSE_DISTANCE = .50
+REVERSE_DISTANCE = 3.0  # covers the 20 s approach at 0.1 m/s with margin
 # Goal distance is measured from the current position, not the map origin.
 # Allow up to 10 m from the current position with obstacle avoidance enabled.
 OFF_MAX_GOAL_DISTANCE = 20.0
