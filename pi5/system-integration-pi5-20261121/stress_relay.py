@@ -14,6 +14,8 @@ from urllib.parse import urlsplit
 MAX_IMAGE = 2_000_000
 MIN_SAMPLES = 8
 WINDOW_SECONDS = 10
+GAZE_SECONDS = 2.0  # this long facing the robot ends the measurement with what it has, so the approach starts
+GAZE_GAP = 2.0  # facing frames further apart than this start the count again
 
 
 def loopback_url(value):
@@ -59,19 +61,20 @@ def fresh_frame(camera, last_stamp):
     """The tracked head of a frame newer than the last one sent: only the area around the face the camera
     follows (and judges the gaze of) goes to the Jetson, cut from the native-resolution image. The image may
     be a frame or two newer than the stamp: the Jetson only needs the order kept, so it is sent anyway.
-    Returns (stamp, session, None, None) when that frame has no head."""
+    Returns (stamp, session, None, None, facing) when that frame has no head; facing is the camera's gaze check."""
     status = query(camera + '/status')
     stamp = status.get('capture_stamp')
     session = status.get('session_id')
     if not status.get('fresh') or type(stamp) not in (float, int) or stamp <= last_stamp:
         return None
     box = status.get('head_box')
+    facing = status.get('facing_robot') is True
     if not box:
-        return stamp, session, None, None
+        return stamp, session, None, None, facing
     jpeg = read(camera + '/head.jpg', limit=MAX_IMAGE)
     if not jpeg.startswith(b'\xff\xd8') or not jpeg.endswith(b'\xff\xd9'):
         raise ValueError('JPEGの形式が不正です')
-    return stamp, session, jpeg, list(box)
+    return stamp, session, jpeg, list(box), facing
 
 
 def log(text):
@@ -103,6 +106,7 @@ def measure(args, token, jetson_token, identifier, deadline):
     shown = 0.
     counts = dict(sent=0, no_head=0, no_face=0, stale=0, loading=0, no_frame=0)
     waited = 0.  # last frame: seconds from capture to the Jetson's reply
+    gazed, last_facing = 0., None  # seconds facing the robot, capture stamp of the last facing frame
 
     def report():
         """Every 2 s while no values are being collected, so a silent stall shows what it is waiting on."""
@@ -111,8 +115,9 @@ def measure(args, token, jetson_token, identifier, deadline):
             return
         shown = time.monotonic()
         log(f"Jetsonへ{counts['sent']}枚送信 / カメラが頭を見失い {counts['no_head']} / Jetsonで顔なし {counts['no_face']} / 古い {counts['stale']} / "
-            f"準備中 {counts['loading']} / 新しい映像なし {counts['no_frame']} (撮影から応答まで {waited:.2f}秒)")
-    log(f'開始(同じ人の値が{MIN_SAMPLES}件以上・{WINDOW_SECONDS:g}秒続けば完了、制限 {deadline - time.time():.0f}秒)')
+            f"準備中 {counts['loading']} / 新しい映像なし {counts['no_frame']} / こちらを向いて {gazed:.1f}秒 (撮影から応答まで {waited:.2f}秒)")
+    log(f'開始(同じ人の値が{MIN_SAMPLES}件以上・{WINDOW_SECONDS:g}秒続くか、{GAZE_SECONDS:g}秒こちらを向けば完了、'
+        f'制限 {deadline - time.time():.0f}秒)')
 
     def restart(reason):
         nonlocal samples, first_sample
@@ -143,11 +148,22 @@ def measure(args, token, jetson_token, identifier, deadline):
             log('カメラの映像が届きました。Jetsonへ送ります')
         if camera_session is not None and frame[1] != camera_session:
             restart('カメラが再接続されました')
-        stamp, camera_session, jpeg, box = frame
+        stamp, camera_session, jpeg, box, facing = frame
+        if facing:
+            # ponytail: one camera check per Jetson round trip; replies slower than GAZE_GAP never add up
+            # (then poll /status in a thread).
+            gazed = gazed + stamp - last_facing if last_facing is not None and 0 < stamp - last_facing <= GAZE_GAP else 0.
+            last_facing = stamp
+            if gazed >= GAZE_SECONDS:
+                if samples:
+                    result = {'status': 'completed', 'index': round(sum(samples) / len(samples), 2), 'samples': len(samples)}
+                    log(f"{GAZE_SECONDS:g}秒こちらを向いたため完了: 平均 {result['index']} ({len(samples)}件)")
+                    return result
+                log(f'{GAZE_SECONDS:g}秒こちらを向いたため、値なしで接近へ進みます')
+                return {'status': 'gazed'}
         if jpeg is None:  # the camera found no head in this frame: nothing to send
             counts['no_head'] += 1
             record(identifier, {'capture': stamp, 'status': 'no_head'})
-            restart('カメラが頭を見失いました')
             report()
             time.sleep(0.2)
             continue
@@ -200,10 +216,8 @@ def measure(args, token, jetson_token, identifier, deadline):
             if time.monotonic() - shown >= 2:
                 log(f'人物ID {person}: {len(samples)}件 / {elapsed:.0f}秒 (最新の値 {score:.1f}、撮影から応答まで {waited:.2f}秒)')
                 shown = time.monotonic()
-        else:
-            # Require a new continuous sample window after face loss.
+        else:  # the same face ID keeps its values across a face loss
             counts['no_face'] += 1
-            restart('顔が取れませんでした')
             report()
         time.sleep(0.2)
     log(f'制限時間までに完了しませんでした(集まった値 {len(samples)}件)' if stamp else

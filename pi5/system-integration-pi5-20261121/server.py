@@ -134,19 +134,20 @@ class SessionStore:
             record['stress'] = {'status': 'cancelled'}
             self.transition(record, 'survey', 'stress_cancelled', SURVEY_SECONDS)
         elif action == 'stress-result' and phase == 'stress':
-            if args.get('status') not in ('completed', 'unavailable', 'error'):
+            if args.get('status') not in ('completed', 'gazed', 'unavailable', 'error'):
                 raise InvalidEvent('測定状態が不正です')
             record['stress'] = {'status': args['status'], 'at': utc()}
             if args['status'] == 'completed':
                 score = args.get('index')
                 count = args.get('samples')
-                if type(score) not in (int, float) or not 0 <= score <= 100 or type(count) is not int or not 8 <= count <= 1000:
+                if type(score) not in (int, float) or not 0 <= score <= 100 or type(count) is not int or not 1 <= count <= 1000:
                     raise InvalidEvent('測定データが不正です')
                 record['stress'].update(index=score, samples=count)
-            approach = self.approach_enabled and args['status'] == 'completed'
+            # Whatever the value: 'gazed' is a person who faced the robot before any value came back.
+            approach = self.approach_enabled and args['status'] in ('completed', 'gazed')
             if approach:
-                self.transition(record, 'approach', 'stress_completed')
-            elif self.unattended and args['status'] != 'completed':
+                self.transition(record, 'approach', 'stress_' + args['status'])
+            elif self.unattended and args['status'] not in ('completed', 'gazed'):
                 self.transition(record, 'finished', 'stress_' + args['status'])
             else:
                 self.transition(record, 'survey', 'stress_' + args['status'], SURVEY_SECONDS)

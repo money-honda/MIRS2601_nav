@@ -76,6 +76,9 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(self.event('stress-result', status='unavailable')['phase'], 'finished')
         self.session_id = self.state.apply('start', {})['id']
         self.assertEqual(self.event('stress-result', status='completed', index=50, samples=8)['phase'], 'approach')
+        self.state = SessionStore(self.root, 'bench', True, True, unattended=True, approach_enabled=True)
+        self.session_id = self.state.apply('start', {})['id']
+        self.assertEqual(self.event('stress-result', status='gazed')['phase'], 'approach')  # no value needed
 
     def test_camera_stays_on_between_sessions_and_closes_only_for_approach(self):
         self.state = SessionStore(self.root, 'bench', True, True, unattended=True, approach_enabled=True)
@@ -176,17 +179,17 @@ class RelayTests(unittest.TestCase):
         image = b'\xff\xd8demo\xff\xd9'
         row = {'fresh': True, 'capture_stamp': 100, 'session_id': 'stream', 'head_box': [10, 20, 110, 120]}
         with patch('stress_relay.read', return_value=image) as read, patch('stress_relay.query', return_value=row):
-            self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0), (100, 'stream', image, [10, 20, 110, 120]))
+            self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0), (100, 'stream', image, [10, 20, 110, 120], False))
             self.assertEqual(read.call_args.args[0], 'http://127.0.0.1:8772/head.jpg')
             self.assertIsNone(relay.fresh_frame('http://127.0.0.1:8772', 100))
         with patch('stress_relay.read') as read, patch('stress_relay.query', return_value=dict(row, head_box=None)):
-            self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0), (100, 'stream', None, None))
+            self.assertEqual(relay.fresh_frame('http://127.0.0.1:8772', 0), (100, 'stream', None, None, False))
             read.assert_not_called()
 
     def test_no_face_is_reported_and_ends_unavailable(self):
         clock = iter(range(100, 10_000))
         now = iter(x / 2 for x in range(200, 10_000))  # 0.5 s per call: the deadline is reached
-        frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9]) for stamp in range(1, 1000))
+        frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9], False) for stamp in range(1, 1000))
 
         def query(url, **_):
             if url.endswith('/api/worker'):
@@ -207,7 +210,7 @@ class RelayTests(unittest.TestCase):
 
     def test_face_change_restarts_count_instead_of_error(self):
         clock = iter(range(100, 10_000))
-        frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9]) for stamp in range(1, 100))
+        frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9], False) for stamp in range(1, 100))
 
         def query(url, **_):
             if url.endswith('/api/worker'):
@@ -221,6 +224,34 @@ class RelayTests(unittest.TestCase):
             result = relay.measure(args, 'w', 'j', 'S', 1000)
         self.assertEqual(result['status'], 'completed')
         self.assertEqual(result['index'], 70.)  # only the second person's values
+
+    def run_frames(self, frames, scores):
+        """measure() over frames (stamp, facing); scores maps a stamp to the Jetson's (score, face_id)."""
+        clock = iter(range(100, 10_000))
+        frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9], facing) for stamp, facing in frames)
+
+        def query(url, **_):
+            if url.endswith('/api/worker'):
+                return {'phase': 'stress', 'id': 'S'}
+            stamp = float(_['headers']['X-Timestamp'])
+            score, person = scores(stamp)
+            return {'timestamp': stamp, 'score': score, 'face_id': person}
+        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'jetson': 'https://j:8443'})
+        with patch('stress_relay.query', side_effect=query), patch('stress_relay.fresh_frame', side_effect=lambda *a: next(frames)),                 patch('stress_relay.time.time', return_value=100), patch('stress_relay.time.monotonic', side_effect=lambda: next(clock)),                 patch('stress_relay.time.sleep'):
+            return relay.measure(args, 'w', 'j', 'S', 1000)
+
+    def test_face_loss_keeps_values_of_the_same_id(self):
+        result = self.run_frames(((s, False) for s in range(1, 100)),
+                                 lambda s: (None, None) if s % 2 == 0 else (40. if s < 5 else 60., 1))
+        self.assertEqual(result['status'], 'completed')
+        self.assertLess(result['index'], 60.)  # the values before the face losses still count
+
+    def test_two_seconds_facing_ends_with_the_values_so_far(self):
+        frames = [(1, False), (2, True), (2.5, True), (3.5, True), (4, True)]  # facing 2.0 s by stamp 4
+        self.assertEqual(self.run_frames(frames, lambda s: (30., 1)), {'status': 'completed', 'index': 30., 'samples': 4})
+        self.assertEqual(self.run_frames(frames, lambda s: (None, None)), {'status': 'gazed'})
+        gap = [(1, True), (4, True), (5, True), (6, True)]  # a 3 s gap starts the count again at stamp 4
+        self.assertEqual(self.run_frames(gap, lambda s: (None, None)), {'status': 'gazed'})
 
     def test_measurement_closes_on_session_change(self):
         with patch('stress_relay.time.time', return_value=100), patch('stress_relay.query', return_value={'phase': 'survey'}):
@@ -236,7 +267,7 @@ class RelayTests(unittest.TestCase):
 
     def test_stale_reply_is_skipped_and_scores_complete(self):
         clock = iter(range(100, 10_000))
-        frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9]) for stamp in range(1, 100))
+        frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9], False) for stamp in range(1, 100))
         replies = [{'phase': 'stress', 'id': 'S'}]
 
         def query(url, **_):
