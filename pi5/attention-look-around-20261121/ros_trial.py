@@ -23,6 +23,7 @@ from attention import Attention, HOLD_SECONDS, MAX_AGE, LookAround, Observation
 
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
 SHORTFALL_OK_M = .60  # stopped by something elsewhere this close (or closer) to the goal counts as arrived
+NO_APPROACH_M = .30  # never drive into the last 30 cm to the goal: arrived when this close
 TURN_TOLERANCE = .05  # rad: turn in place until the goal is this close to straight ahead, then drive straight
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
 # from the runtime folder, so on-site tuning there applies to this trial as well; all other code comes from the repo.
@@ -326,7 +327,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             x, y = self.goal[0] - linear * dt, self.goal[1]
             self.goal = (math.cos(a) * x - math.sin(a) * y, math.sin(a) * x + math.cos(a) * y)
             self.lidar_range = math.hypot(*self.goal)
-            if self.lidar_range <= self.settings.stop_distance_m:
+            if self.lidar_range <= self.settings.stop_distance_m + NO_APPROACH_M:
                 self.finish('arrived', '目標地点に到着しました')
                 return
             heading = math.atan2(self.goal[1], self.goal[0])

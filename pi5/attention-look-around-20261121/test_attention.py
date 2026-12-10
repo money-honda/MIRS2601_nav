@@ -280,7 +280,7 @@ class DriveTests(unittest.TestCase):
             self.assertEqual(node.state, 'arrived')
             moving = [m for m in node.moves if m != (0., 0.)]
             self.assertEqual((moving[0], moving[-1]), ((0., .4), (.1, 0.)))   # turn to face it, then straight
-            self.assertAlmostEqual(.1 * moving.count((.1, 0.)) * .05, 1., delta=.06)  # 2 m to the 1 m stop
+            self.assertAlmostEqual(.1 * moving.count((.1, 0.)) * .05, .7, delta=.06)  # 2 m to the 1 m stop, minus the last 0.3 m
             node.now += 1.
             node.control()
             self.assertTrue(trial_over(node))
@@ -330,6 +330,11 @@ class DriveTests(unittest.TestCase):
         self.assertEqual(near.state, 'arrived')
         far = self.drive_with_scans(([(.3, .3)], 0.), goal=1.7)      # 0.7 m to go: still blocked
         self.assertEqual(far.state, 'blocked')
+
+    def test_goal_within_30cm_is_not_driven_to(self):
+        node = self.drive_with_scans(([(5., 5.)], 0.), goal=1.25)     # 0.25 m to the 1 m stop
+        self.assertEqual(node.state, 'arrived')
+        self.assertNotIn((.1, 0.), node.moves)
 
     def test_fake_approach_arrives_without_ranging_or_driving(self):
         node = make_node(fake_approach=True)
