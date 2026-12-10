@@ -294,11 +294,11 @@ class DriveTests(unittest.TestCase):
         self.assertEqual(node.destroyed, [left])
         self.assertTrue(node.armed and node.state == 'approaching')
 
-    def drive_with_scans(self, *scans):
+    def drive_with_scans(self, *scans, goal=3.):
         """Drive toward a point 3 m ahead (dead reckoning alone would go 2 m more), one control step per scan
         ((points, age)); front = within 30 deg, stop at 1 m ahead and at 0.5 m elsewhere."""
         node = make_node(front_half_angle=math.radians(30), side_stop_m=.5)
-        node.range = (3., 0.)
+        node.range = (goal, 0.)
         with patch('ros_trial.time.monotonic', side_effect=lambda: node.now):
             node.begin(observation(metadata(100.), 100.)[0])
             for points, age in scans:
@@ -324,6 +324,12 @@ class DriveTests(unittest.TestCase):
         self.assertEqual(node.state, 'blocked')
         self.assertIn('アンケートなし', node.message)
         self.assertEqual([m for m in node.moves if m != (0., 0.)], [(.1, 0.)])
+
+    def test_stopped_within_30cm_short_of_the_goal_counts_as_arrived(self):
+        near = self.drive_with_scans(([(.3, .3)], 0.), goal=1.2)     # 0.2 m still to go to the 1 m stop
+        self.assertEqual(near.state, 'arrived')
+        far = self.drive_with_scans(([(.3, .3)], 0.), goal=1.4)      # 0.4 m to go: still blocked
+        self.assertEqual(far.state, 'blocked')
 
     def test_fake_approach_arrives_without_ranging_or_driving(self):
         node = make_node(fake_approach=True)

@@ -22,6 +22,7 @@ from types import SimpleNamespace
 from attention import Attention, HOLD_SECONDS, MAX_AGE, LookAround, Observation
 
 PERSON_HOLD = 5.  # same as camera_entry.LOST_SECONDS
+SHORTFALL_OK_M = .30  # stopped by something elsewhere this close (or closer) to the goal counts as arrived
 TURN_TOLERANCE = .05  # rad: turn in place until the goal is this close to straight ahead, then drive straight
 # Settings the running guard services read too (each loads its .json beside its own file). They are taken
 # from the runtime folder, so on-site tuning there applies to this trial as well; all other code comes from the repo.
@@ -312,6 +313,10 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
                     self.finish('arrived', f'前方の停止距離に達しました(中心から前方の最も近い点まで{front:.2f}m)')
                     return
                 if other <= side_stop_m:
+                    short = math.hypot(*self.goal) - self.settings.stop_distance_m  # still to go to the goal
+                    if short <= SHORTFALL_OK_M:
+                        self.finish('arrived', f'停止しましたが目標地点まであと{max(short, 0):.2f}mで許容範囲のため到着扱いにしました(中心から{other:.2f}m)')
+                        return
                     self.finish('blocked', f'前方以外で停止距離に達したため停止しました(中心から{other:.2f}m・アンケートなし)')
                     return
             now = time.monotonic()
