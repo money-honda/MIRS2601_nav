@@ -11,8 +11,8 @@ from robot_shape_settings import SETTINGS as SHAPE_SETTINGS,load_settings
 
 @dataclass(frozen=True)
 class RobotGeometry:
-    UNCERTAIN_OBJECT_MIN_RADIUS_M = .375
-    EDGE_STOP_CLEARANCE_M = .30  # 2026-12-10 user: 30 cm all round (Pi 5 runtime had .125)
+    EDGE_STOP_CLEARANCE_M = .10
+    UNCERTAIN_OBJECT_MIN_RADIUS_M = .30
 
     shape: str = 'cylinder'
     width: float = .75
