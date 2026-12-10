@@ -285,14 +285,46 @@ class DriveTests(unittest.TestCase):
             node.control()
             self.assertTrue(trial_over(node))
 
-    def test_output_left_from_the_previous_attempt_is_replaced(self):
+    def test_output_left_from_the_previous_attempt_is_reused_without_waiting(self):
         node = make_node()
         left = object()
         node.publisher, node.release_at, node.range = left, 100.5, (2., 0.)
         with patch('ros_trial.time.monotonic', return_value=100.):
             node.begin(observation(metadata(100.), 100.)[0])
-        self.assertEqual(node.destroyed, [left])
+        self.assertEqual(node.destroyed, [])
+        self.assertIs(node.publisher, left)
+        self.assertIsNone(node.release_at)
+        self.assertEqual(node.drive_after, 100.)
         self.assertTrue(node.armed and node.state == 'approaching')
+
+    def test_new_sender_sends_only_zero_for_the_first_300ms(self):
+        node = make_node()
+        node.range = (3., 0.)
+        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now):
+            node.begin(observation(metadata(100.), 100.)[0])
+            for _ in range(5):                                # 100.05 .. 100.25: before the guard has seen it
+                node.now += .05
+                node.control()
+            self.assertEqual(set(node.moves), {(0., 0.)})
+            self.assertAlmostEqual(math.hypot(*node.goal), 3.)  # no dead reckoning while waiting
+            node.now += .1
+            node.control()
+        self.assertEqual(node.moves[-1], (.1, 0.))
+
+    def test_last_command_is_repeated_only_while_the_loop_is_late(self):
+        node = make_node()
+        node.range = (3., 0.)
+        with patch('ros_trial.time.monotonic', side_effect=lambda: node.now):
+            node.begin(observation(metadata(100.), 100.)[0])
+            node.now += .35
+            node.control()                                    # drives: (.1, 0) sent at 100.35
+        sent = len(node.moves)
+        self.assertFalse(node.repeat_output(100.40))          # on time: nothing extra
+        self.assertTrue(node.repeat_output(100.50))           # 0.15 s late: same command again
+        self.assertEqual(node.moves[sent:], [(.1, 0.)])
+        self.assertFalse(node.repeat_output(101.40))          # over 1 s: left to the guard to stop
+        node.destroy_publisher(node.publisher)
+        self.assertFalse(node.repeat_output(100.50))          # closed sender: never
 
     def drive_with_scans(self, *scans, goal=3.):
         """Drive toward a point 3 m ahead (dead reckoning alone would go 2 m more), one control step per scan
@@ -301,6 +333,7 @@ class DriveTests(unittest.TestCase):
         node.range = (goal, 0.)
         with patch('ros_trial.time.monotonic', side_effect=lambda: node.now):
             node.begin(observation(metadata(100.), 100.)[0])
+            node.now += ros_trial.NEW_SENDER_WAIT              # past the new sender's wait
             for points, age in scans:
                 node.scans.append((points, node.now - age))
                 node.now += .05
