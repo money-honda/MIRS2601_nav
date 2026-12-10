@@ -1,6 +1,6 @@
 {
   "require_high_stress": false,
-  "stop_clearance_m": 0.70,
+  "stop_clearance_m": 0.30,
   "side_stop_clearance_m": 0.30,
   "front_half_angle_deg": 30,
   "stress_url": "https://100.64.96.104:8443/",

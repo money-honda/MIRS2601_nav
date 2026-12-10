@@ -451,7 +451,7 @@ def main():
     cli.add_argument('--skip-stress', action='store_true',
                      help='ストレス評価を使わず、顔向き確認だけで接近する(複数人から最大の顔を選ぶ処理は使う)')
     cli.add_argument('--stop-clearance', type=float,
-                     help='接近を止める、ロボット外縁から周囲(LiDARの最も近い点)までの距離[m](0.5～5)。'
+                     help='接近を止める、ロボット外縁から周囲(LiDARの最も近い点)までの距離[m](0.3～5)。'
                           '省略時は approach_settings.json の stop_clearance_m、それも無ければ0.70。'
                           '既存の設定がこれより大きければそちらを使う')
     cli.add_argument('--require-arrival', action='store_true')
@@ -472,10 +472,10 @@ def main():
             cli.error(str(exc))
     if not (1 <= args.stress_seconds <= 600 and 0 <= args.stress_threshold <= 100):
         cli.error('--stress-seconds は1～600、--stress-threshold は0～100を指定してください')
-    if type(args.stop_clearance) not in (int, float) or not 0.5 <= args.stop_clearance <= 5:
-        cli.error('停止距離(--stop-clearance または approach_settings.json の stop_clearance_m)は0.5～5(m)を指定してください')
-    if type(args.side_clearance) not in (int, float) or not 0.05 <= args.side_clearance < args.stop_clearance:
-        cli.error('approach_settings.json の side_stop_clearance_m は0.05(m)以上で、前方の停止距離より短くしてください')
+    if type(args.stop_clearance) not in (int, float) or not 0.3 <= args.stop_clearance <= 5:
+        cli.error('停止距離(--stop-clearance または approach_settings.json の stop_clearance_m)は0.3～5(m)を指定してください')
+    if type(args.side_clearance) not in (int, float) or not 0.05 <= args.side_clearance <= args.stop_clearance:
+        cli.error('approach_settings.json の side_stop_clearance_m は0.05(m)以上で、前方の停止距離以下にしてください')
     if type(args.front_half_angle) not in (int, float) or not 5 <= args.front_half_angle <= 90:
         cli.error('approach_settings.json の front_half_angle_deg は5～90(度)を指定してください')
     if args.require_arrival and (not args.drive or args.search_only):

@@ -362,7 +362,7 @@ def drive(args, camera, angles):
         wait_zero_output()
         require_idle(root)
         shape = legacy.SHAPE_SETTINGS
-        center_distance = shape.robot_radius_m + max(args.stop_clearance, shape.human_clearance_m)
+        center_distance = shape.robot_radius_m + args.stop_clearance  # approach_settings.json decides (30 cm on 2026-12-10)
         settings = legacy.ShapeApproachSettings(linear_mps=.1, angular_rps=.4, max_duration_s=None,
             stop_distance_m=center_distance, reference_distance_m=max(1.5, center_distance+.1))
         config = legacy.base.Configuration.load(CODE/'tools/camera_approach/config.json')
