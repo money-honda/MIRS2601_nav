@@ -176,9 +176,9 @@ class SessionStore:
 
 
 ASSETS = {
-    '/games/Reversi': ('content/Reversi_mirs_ver1.html', 'text/html; charset=utf-8'),
-    '/games/Tetrinu': ('content/Tetrinu_mirs_ver1.3.html', 'text/html; charset=utf-8'),
-    '/games/Morio': ('content/Morio_mirs_ver1.1.html', 'text/html; charset=utf-8'),
+    '/games/Reversi': ('content/reversi1.2.html', 'text/html; charset=utf-8'),
+    '/games/Tetrinu': ('content/tetrinu_mirs1.4.html', 'text/html; charset=utf-8'),
+    '/games/Morio': ('content/morio1.1.html', 'text/html; charset=utf-8'),
     '/': ('web/index.html', 'text/html; charset=utf-8'),
     '/app.js': ('web/app.js', 'text/javascript; charset=utf-8'),
     '/app.css': ('web/app.css', 'text/css; charset=utf-8'),

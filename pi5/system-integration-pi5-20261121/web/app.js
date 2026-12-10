@@ -149,6 +149,7 @@ function render(next) {
       frame('/games/' + encodeURIComponent(state.game), state.game, true);
       break;
     case 'finished':
+      frame('/standby', 'ペンギンの待機画面');
       title.textContent = state.survey_completed ? 'セルフチェックが完了しました' : 'チェックを終了しました';
       if (state.approach === 'failed') message.textContent = '機体の到着を確認できませんでした。端末のログを確認してください。';
       if (state.survey_saved) message.textContent = '回答を保存しました。';

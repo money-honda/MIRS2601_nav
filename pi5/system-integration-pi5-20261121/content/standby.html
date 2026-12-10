@@ -5,35 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>待機画面</title>
   <style>
-    body {
+    html, body {
       margin: 0;
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
+      height: 100%;
       background: #f5f6f8;
     }
     .face {
       position: relative;
-      width: min(72vw, 72vh, 480px);
-      aspect-ratio: 2 / 1;
+      width: 100%;
+      height: 100%;
     }
     .eye {
       position: absolute;
-      top: 20%;
-      width: 15%;
+      top: 40%;
+      width: min(10.5vw, 14vh);
+      transform: translate(-50%, -50%);
       aspect-ratio: 1;
       border-radius: 50%;
       background: radial-gradient(circle at 56% 29%, white 4%, #a9abad 12%, transparent 22%),
                   radial-gradient(circle at 45% 35%, #45484b, #101114 70%);
     }
-    .left { left: 13%; }
-    .right { right: 13%; }
+    .left { left: 32%; }
+    .right { left: 68%; }
     .beak {
       position: absolute;
-      top: 48%;
-      left: 32%;
-      width: 36%;
-      height: 40%;
+      top: 55%;
+      left: 50%;
+      width: min(25vw, 33vh);
+      aspect-ratio: 1.8;
+      transform: translate(-50%, -50%);
       border-radius: 50%;
       background: radial-gradient(ellipse at 48% 25%, #fff09b, transparent 35%),
                   linear-gradient(#ffdb3d, #f3a900);
