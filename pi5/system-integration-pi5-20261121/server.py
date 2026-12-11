@@ -183,7 +183,7 @@ class SessionStore:
 
 
 # Keep the D1-30 URLs for the original games. New games use the filename stem.
-ORIGINAL_GAMES = {'reversi': 'Reversi', 'tetrinu': 'Tetrinu', 'morio': 'Morio'}
+ORIGINAL_GAMES = {'reversi': 'Reversi', 'tetrinu': 'Tetrinu', 'morio': 'Morio', 'ping': 'Ping', 'mine': 'Mine'}
 
 
 def game_files():

@@ -4,6 +4,8 @@
     ['リバーシ', 'Reversi'],
     ['パズル', 'Tetrinu'],
     ['森尾', 'Morio'],
+    ['PING', 'Ping'],
+    ['マインスイーパー', 'Mine'],
     ['ミニゲーム拒否', null]
   ]);
   const timer = setInterval(() => {
