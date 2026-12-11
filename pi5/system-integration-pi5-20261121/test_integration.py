@@ -36,7 +36,7 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(self.event('stress-result', status='completed', index=20, samples=8)['phase'],
                          'approach')
         with self.assertRaises(InvalidEvent):
-            self.event('survey', answers=[1] * 20)
+            self.event('survey', answers=[1] * 6)
         self.assertEqual(self.event('cancel')['phase'], 'approach_stopping')
         with self.assertRaises(InvalidEvent):
             self.state.apply('start', {})
@@ -45,7 +45,7 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(self.state.view()['phase'], 'consent')
         self.event('consent', allow=True)
         self.event('stress-result', status='unavailable')
-        answers = [1, 2, 3, 4] * 5
+        answers = [1, 2, 3, 4, 1, 2]
         self.assertEqual(self.event('survey', answers=answers)['phase'], 'offer')
         self.assertEqual(self.event('game-choice', play=False)['phase'], 'finished')
         self.assertNotIn('survey', self.saved())
@@ -78,7 +78,7 @@ class FlowTests(unittest.TestCase):
                 file.write_bytes(b'<body>first</body>')
                 self.assertIn(b'data-game="maze"', get('/game')[1])
                 self.event('consent', allow=False)
-                self.event('survey', answers=[1] * 20)
+                self.event('survey', answers=[1] * 6)
                 with self.assertRaises(InvalidEvent):
                     self.event('game-choice', play=True, game='missing')
                 self.assertEqual(self.event('game-choice', play=True, game='maze')['phase'], 'game')
@@ -102,9 +102,15 @@ class FlowTests(unittest.TestCase):
             self.event('stress-result', status='completed', index=30, samples=8)
         self.assertEqual(self.saved()['stress']['status'], 'cancelled')
 
+    def test_survey_score_is_shown_with_camera_value(self):
+        self.event('consent', allow=True)
+        self.event('stress-result', status='completed', index=42, samples=8)
+        view = self.event('survey', answers=[4, 1, 1, 4, 4, 1])  # calm/relaxed/content high, rest low: least anxious
+        self.assertEqual((view['survey_score'], view['stress_index']), (20.0, 42))
+
     def test_duplicate_submit_and_accepted_game(self):
         self.event('consent', allow=False)
-        answers = [4] * 20
+        answers = [4] * 6
         with self.assertRaises(InvalidEvent):
             self.event('survey', answers=[0] + answers[1:])
         self.event('survey', answers=answers)
@@ -177,14 +183,14 @@ class FlowTests(unittest.TestCase):
     def test_enabled_saves_all_answers_and_rejects_changed_duplicate(self):
         self.start(record_answers=True)
         self.event('consent', allow=False)
-        answers = [1, 2, 3, 4] * 5
+        answers = [1, 2, 3, 4, 1, 2]
         view = self.event('survey', answers=answers)
         self.assertTrue(view['survey_completed'])
         self.assertTrue(view['survey_saved'])
         self.assertEqual(self.saved()['survey']['answers'], answers)
-        self.assertIsNone(self.saved()['survey']['score'])
+        self.assertEqual(self.saved()['survey']['score'], 53.3)
         with self.assertRaises(InvalidEvent):
-            self.event('survey', answers=[3] * 20)
+            self.event('survey', answers=[3] * 6)
 
     def test_setting_defaults_off_and_requires_json_boolean(self):
         path = self.root / 'settings.json'
@@ -209,7 +215,7 @@ class FlowTests(unittest.TestCase):
         self.session_id = view['id']
         self.assertEqual(view['phase'], 'survey')
         self.assertNotIn('voice', self.saved())
-        self.assertEqual(self.event('survey', answers=[2] * 20)['phase'], 'finished')
+        self.assertEqual(self.event('survey', answers=[2] * 6)['phase'], 'finished')
 
 
 class RelayTests(unittest.TestCase):

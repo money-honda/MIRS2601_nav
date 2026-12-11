@@ -29,6 +29,12 @@ TURN_TOLERANCE = .05  # rad: turn in place until the goal is this close to strai
 # from the runtime folder, so on-site tuning there applies to this trial as well; all other code comes from the repo.
 SHARED_MODULES = ('motion_settings', 'robot_shape_settings', 'robot_geometry', 'self_filter_model', 'encoder_runtime')
 RESTART_SECONDS = 10.  # pause after a finished attempt before the next search
+# The body guard latches when a moving command is not renewed within 0.3 s. A control-loop stall (0.25 s seen
+# on 2026-12-10, right after the drive started) must not do that, so the last command is sent again from
+# another thread after REPEAT_AFTER; a stall longer than REPEAT_LIMIT is left to the guard to stop.
+REPEAT_AFTER = .1
+REPEAT_LIMIT = 1.
+NEW_SENDER_WAIT = .3  # a new /cmd_vel sender only sends zero this long, so the guard sees it before any motion
 
 
 LOW_TONE = '/tmp/mirs_lost_tone.wav'
@@ -83,6 +89,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             self.moved_at = None
             self.nearest_m = None  # (front, other) robot center to the closest LiDAR point, from the newest scan
             self.status_at = -math.inf
+            self.drive_after = 0.  # no motion before this (monotonic): a new sender's wait
+            self.output_lock = threading.Lock()  # the command repeater thread shares the publisher
+            self.sent = None  # (publisher, command, monotonic) of the last real command
             super().__init__(config, settings, enable_motion=True, obstacle_stop=False)
             if stress_type is not None:  # the stress verdict only picks the face among several people
                 self.create_subscription(stress_type, '/stress/result', self.on_stress, 10)
@@ -121,6 +130,32 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             response.success = False
             response.message = f'この試験では{HOLD_SECONDS:g}秒の顔確認から開始します'
             return response
+
+        def send(self, command):
+            with self.output_lock:
+                self.publisher.publish(command)
+                self.sent = (self.publisher, command, time.monotonic())
+
+        def zero(self):
+            self.output = (0., 0.)
+            if self.publisher is not None:
+                self.send(legacy.base.Twist())
+
+        def destroy_publisher(self, publisher):
+            with self.output_lock:
+                self.sent = None
+                return super().destroy_publisher(publisher)
+
+        def repeat_output(self, now):
+            """Called from the repeater thread: send the last command again while the control loop is late."""
+            with self.output_lock:
+                if self.sent is None:
+                    return False
+                publisher, command, at = self.sent
+                if publisher is not self.publisher or not REPEAT_AFTER <= now - at <= REPEAT_LIMIT:
+                    return False
+                publisher.publish(command)
+                return True
 
         def finish(self, state, message):
             if state == 'arrived':
@@ -173,7 +208,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
                 return True
             command = legacy.base.Twist()
             command.angular.z = angular
-            self.publisher.publish(command)
+            self.send(command)
             self.output = (0., angular)
             self.state = 'search_turning'
             self.message = '右に向いて人を探しています' if angular < 0 else '左に向いて人を探しています'
@@ -270,9 +305,13 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             distance = self.distance(self.settings.reference_distance_m)
             bearing = self.range_details['bearing_rad']
             self.goal = (distance * math.cos(bearing), distance * math.sin(bearing))
-            if self.publisher is not None:  # output left from the previous attempt
-                self.destroy_publisher(self.publisher)
-            self.publisher = self.create_publisher(legacy.base.Twist, '/cmd_vel', 10)
+            # Reuse a sender still open (the guard already knows it); replacing it right before moving could show
+            # the guard two senders. A new one sends zero for NEW_SENDER_WAIT first, as the search does.
+            if self.publisher is None:
+                self.publisher = self.create_publisher(legacy.base.Twist, '/cmd_vel', 10)
+                self.drive_after = time.monotonic() + NEW_SENDER_WAIT
+            else:
+                self.drive_after = time.monotonic()
             self.release_at = None
             self.attention.locked = current.identity
             self.armed = self.motion_active = True
@@ -321,6 +360,10 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
                     self.finish('blocked', f'前方以外で停止距離に達したため停止しました(中心から{other:.2f}m・アンケートなし)')
                     return
             now = time.monotonic()
+            if now < self.drive_after:  # new sender: zero (no dead reckoning) until the guard has seen it
+                self.moved_at = now
+                self.zero()
+                return
             dt, self.moved_at = min(now - self.moved_at, .5), now
             linear, angular = self.output
             a = -angular * dt
@@ -337,7 +380,7 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
                 linear, angular = self.settings.linear_mps, 0.
             command = legacy.base.Twist()
             command.linear.x, command.angular.z = linear, angular
-            self.publisher.publish(command)
+            self.send(command)
             self.output = (linear, angular)
 
     return Controller
@@ -456,12 +499,19 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
     base.rclpy.init(args=remaps, signal_handler_options=SignalHandlerOptions.NO)
     node = None
     worker = threading.Thread(target=poll_camera, daemon=True)
+
+    def keep_output():  # renews the last command while the control loop is late (see REPEAT_AFTER)
+        while not stop.wait(.05):
+            node.repeat_output(time.monotonic())
+
+    repeater = threading.Thread(target=keep_output, daemon=True)
     try:
         release_guard(base.rclpy, trigger)  # before the controller exists, so no command of ours is pending
         controller = controller_class(legacy, trigger, search_only=search_only, stress_type=stress_type,
                                       fake_approach=fake_approach, **zones)
         node = controller(config, settings, packets)
         worker.start()
+        repeater.start()
         rearm = None
         while base.rclpy.ok():
             base.rclpy.spin_once(node, timeout_sec=.05)
@@ -479,8 +529,9 @@ def run_node(legacy, trigger, port, angles, child, config, settings, read_status
         pass
     finally:
         stop.set()
-        if worker.is_alive():
-            worker.join(timeout=1)
+        for thread in (worker, repeater):
+            if thread.is_alive():
+                thread.join(timeout=1)
         if node is not None:
             if base.rclpy.ok():
                 node.zero()

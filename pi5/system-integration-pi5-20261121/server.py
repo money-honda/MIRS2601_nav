@@ -98,7 +98,9 @@ class SessionStore:
         return {**response, 'service': SERVICE, 'mode': self.mode, 'stress_enabled': self.stress_enabled,
                 'game_available': self.game_available, 'record_answers': self.record_answers,
                 'survey_completed': current.get('survey_completed', False),
-                'survey_saved': bool(current.get('survey'))}
+                'survey_saved': bool(current.get('survey')),
+                # Shown for a moment right after the survey is sent.
+                'survey_score': current.get('survey_score'), 'stress_index': (current.get('stress') or {}).get('index')}
 
     def apply(self, action, args):
         self.expire()
@@ -154,11 +156,13 @@ class SessionStore:
                 self.transition(record, 'survey', 'stress_' + args['status'], SURVEY_SECONDS)
         elif action == 'survey' and phase == 'survey':
             values = args.get('answers')
-            if not isinstance(values, list) or len(values) != 20 or any(type(v) is not int or v not in (1, 2, 3, 4) for v in values):
-                raise InvalidEvent('20問すべての有効な回答が必要です')
+            if not isinstance(values, list) or len(values) != 6 or any(type(v) is not int or v not in (1, 2, 3, 4) for v in values):
+                raise InvalidEvent('6問すべての有効な回答が必要です')
             record['survey_completed'] = True
+            # STAI-6: calm, upset, tense, relaxed, content, worried; calm/relaxed/content are reverse-scored. 20 (calm) to 80.
+            record['survey_score'] = round(sum(5 - v if i in (0, 3, 4) else v for i, v in enumerate(values)) * 20 / 6, 1)
             if self.record_answers:
-                record['survey'] = {'instrument': 'ui3-20', 'at': utc(), 'answers': values, 'score': None}
+                record['survey'] = {'instrument': 'stai6', 'at': utc(), 'answers': values, 'score': record['survey_score']}
             offer_games = self.game_available and bool(game_files())
             self.transition(record, 'offer' if offer_games else 'finished', 'survey_completed',
                             SURVEY_SECONDS if offer_games else None)
