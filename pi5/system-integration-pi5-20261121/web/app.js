@@ -178,7 +178,7 @@ window.addEventListener('message', event => {
   if (event.origin !== 'null' || event.source !== content.querySelector('iframe')?.contentWindow) return;
   if (state.phase === 'offer' && event.data?.type === 'mirs-game-selected') {
     const game = event.data.game;
-    if (game === null || ['Reversi', 'Tetrinu', 'Morio'].includes(game)) {
+    if (game === null || typeof game === 'string') {
       run(async () => {
         await post('game-choice', {play: game !== null, game});
         if (standalone && game === null) window.close();

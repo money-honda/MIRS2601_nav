@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
 import os
+import re
 from pathlib import Path
 import socket
 import signal
@@ -158,12 +159,13 @@ class SessionStore:
             record['survey_completed'] = True
             if self.record_answers:
                 record['survey'] = {'instrument': 'ui3-20', 'at': utc(), 'answers': values, 'score': None}
-            self.transition(record, 'offer' if self.game_available else 'finished', 'survey_completed',
-                            SURVEY_SECONDS if self.game_available else None)
+            offer_games = self.game_available and bool(game_files())
+            self.transition(record, 'offer' if offer_games else 'finished', 'survey_completed',
+                            SURVEY_SECONDS if offer_games else None)
         elif action == 'game-choice' and phase == 'offer' and type(args.get('play')) is bool:
             if args['play']:
                 game = args.get('game')
-                if game not in ('Reversi', 'Tetrinu', 'Morio'):
+                if not isinstance(game, str) or game not in game_files():
                     raise InvalidEvent('ゲームを選んでください')
                 record['game'] = game
             self.transition(record, 'game' if args['play'] else 'finished',
@@ -176,10 +178,20 @@ class SessionStore:
         return self.view()
 
 
+# Keep the D1-30 URLs for the original games. New games use the filename stem.
+ORIGINAL_GAMES = {'reversi': 'Reversi', 'tetrinu': 'Tetrinu', 'morio': 'Morio'}
+
+
+def game_files():
+    games = {}
+    for file in sorted((ROOT / 'games').glob('*.html')):
+        if (re.fullmatch(r'[a-z0-9][a-z0-9_-]*\.html', file.name)
+                and not file.is_symlink() and file.is_file()):
+            games[ORIGINAL_GAMES.get(file.stem, file.stem)] = file
+    return games
+
+
 ASSETS = {
-    '/games/Reversi': ('content/reversi1.2.html', 'text/html; charset=utf-8'),
-    '/games/Tetrinu': ('content/tetrinu_mirs1.4.html', 'text/html; charset=utf-8'),
-    '/games/Morio': ('content/morio1.1.html', 'text/html; charset=utf-8'),
     '/': ('web/index.html', 'text/html; charset=utf-8'),
     '/app.js': ('web/app.js', 'text/javascript; charset=utf-8'),
     '/app.css': ('web/app.css', 'text/css; charset=utf-8'),
@@ -234,17 +246,33 @@ class Handler(BaseHTTPRequestHandler):
                 state.expire()
                 view = state.view()
             return self.reply(200, view)
-        if path not in ASSETS:
-            return self.reply(404, {'error': 'ファイルがありません'})
-        file, mime = ASSETS[path]
+        custom_menu = False
+        if path.startswith('/games/'):
+            file = game_files().get(path[len('/games/'):])
+            if file is None:
+                return self.reply(404, {'error': 'Game not found'})
+            mime = 'text/html; charset=utf-8'
+        elif path in ASSETS:
+            file, mime = ASSETS[path]
+            if path == '/game':
+                games = game_files()
+                custom_menu = set(games) != set(ORIGINAL_GAMES.values())
+                if custom_menu:
+                    file = 'web/game-menu.html'
+        else:
+            return self.reply(404, {'error': 'File not found'})
         try:
             data = (ROOT / file).read_bytes()
-            if path == '/game' or path.startswith('/games/'):
-                # Games open as the whole page (no wrapper UI); each gets an exit button instead.
+            if custom_menu:
+                # IDs contain only ASCII letters, numbers, hyphens and underscores.
+                buttons = ''.join(f'<button data-game="{name}">{name}</button>' for name in games)
+                data = data.replace(b'<!-- games -->', buttons.encode('ascii'))
+            elif path == '/game' or path.startswith('/games/'):
                 bridge = (ROOT / 'web' / ('game-select.js' if path == '/game' else 'game-exit.js')).read_bytes()
                 # TurboWarp's embedded runtime also contains this text.
                 body, closing, tail = data.rpartition(b'</body>')
-                data = body + b'<script>' + bridge + b'</script>' + closing + tail
+                script = b'<script>' + bridge + b'</script>'
+                data = body + script + closing + tail if closing else data + script
         except FileNotFoundError:
             return self.reply(404, {'error': '未登録'})
         csp = None

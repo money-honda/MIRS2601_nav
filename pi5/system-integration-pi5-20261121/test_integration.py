@@ -1,5 +1,7 @@
 """Exercise the local coordinator and stress relay without hardware."""
 import json
+from http.client import HTTPConnection
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 import tempfile
 import threading
@@ -7,7 +9,7 @@ import time
 import unittest
 from unittest.mock import MagicMock, patch
 
-from server import InvalidEvent, SessionStore, load_record_answers, run_robot_flow
+from server import Handler, InvalidEvent, ROOT, SessionStore, load_record_answers, run_robot_flow
 import stress_relay as relay
 
 
@@ -49,6 +51,49 @@ class FlowTests(unittest.TestCase):
         self.assertNotIn('survey', self.saved())
         self.assertTrue(self.saved()['survey_completed'])
         self.assertEqual(self.saved()['stress']['status'], 'unavailable')
+
+    def test_new_game_discovery_selection_update_and_removal(self):
+        games = self.root / 'games'
+        games.mkdir()
+        web = self.root / 'web'
+        web.mkdir()
+        for name in ('game-menu.html', 'game-exit.js'):
+            (web / name).write_bytes((ROOT / 'web' / name).read_bytes())
+        with patch('server.ROOT', self.root), ThreadingHTTPServer(('127.0.0.1', 0), Handler) as http:
+            http.state = self.state
+            worker = threading.Thread(target=http.serve_forever)
+            worker.start()
+            try:
+                def get(path):
+                    conn = HTTPConnection('127.0.0.1', http.server_port, timeout=5)
+                    try:
+                        conn.request('GET', path)
+                        response = conn.getresponse()
+                        return response.status, response.read()
+                    finally:
+                        conn.close()
+
+                file = games / 'maze.html'
+                self.assertEqual(get('/games/maze')[0], 404)
+                file.write_bytes(b'<body>first</body>')
+                self.assertIn(b'data-game="maze"', get('/game')[1])
+                self.event('consent', allow=False)
+                self.event('survey', answers=[1] * 20)
+                with self.assertRaises(InvalidEvent):
+                    self.event('game-choice', play=True, game='missing')
+                self.assertEqual(self.event('game-choice', play=True, game='maze')['phase'], 'game')
+                status, body = get('/games/maze')
+                self.assertEqual(status, 200)
+                self.assertIn(b'first', body)
+                self.assertIn(b'/api/game-end', body)
+                file.write_bytes(b'<body>second</body>')
+                self.assertIn(b'second', get('/games/maze')[1])
+                file.unlink()
+                self.assertEqual(get('/games/maze')[0], 404)
+                self.assertNotIn(b'data-game="maze"', get('/game')[1])
+            finally:
+                http.shutdown()
+                worker.join()
 
     def test_late_result_does_not_replace_cancellation(self):
         self.event('consent', allow=True)
