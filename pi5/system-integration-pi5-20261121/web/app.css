@@ -25,3 +25,5 @@ iframe { display: block; margin-top: 16px; width: 100%; height: min(65vh, 540px)
 .kiosk iframe, #standby { position: fixed; inset: 0; width: 100vw; height: 100dvh; min-height: 0; margin: 0; border: 0; border-radius: 0; }
 #standby { z-index: 0; pointer-events: none; }
 .kiosk #content iframe { z-index: 1; background: white; }
+
+#result { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; color: #fff; font-size: 2rem; text-align: center; }

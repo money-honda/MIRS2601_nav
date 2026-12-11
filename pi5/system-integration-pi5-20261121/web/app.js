@@ -72,11 +72,23 @@ function frame(url, label, game = false) {
 function render(next) {
   if (state.phase === 'survey' && next.id === state.id && next.survey_completed && next.phase !== 'survey') {
     if (surveyTransitionTimer === undefined) {
+      // Show both stress values for 2 s before the game-selection page starts loading.
+      const result = document.createElement('div');
+      result.id = 'result';
+      const line = (label, value) => {
+        const row = document.createElement('p');
+        row.textContent = label + '：' + (value ?? '測定なし');
+        result.append(row);
+      };
+      line('アンケートのストレス値(STAI-6, 20〜80)', next.survey_score ?? state.survey_score);
+      line('カメラのストレス値(0〜100)', next.stress_index ?? state.stress_index);
+      document.body.append(result);
       surveyTransitionTimer = setTimeout(() => {
+        result.remove();
         state = next;
         surveyTransitionTimer = undefined;
         render(next);
-      }, 1000);
+      }, 2000);
     }
     return;
   }
@@ -108,7 +120,7 @@ function render(next) {
   switch (state.phase) {
     case 'idle':
       title.textContent = 'セルフチェック';
-      message.textContent = state.mode === 'demo' ? '接近・停止を模擬し、コントローラー版の20問を試せます。' :
+      message.textContent = state.mode === 'demo' ? '接近・停止を模擬し、コントローラー版の6問を試せます。' :
         '設置試験用です。機体を停止させてから開始してください。';
       button('チェックを開始', () => post('start', {}));
       break;
@@ -131,7 +143,7 @@ function render(next) {
       break;
     case 'survey':
       title.textContent = 'セルフチェック';
-      message.textContent = '画面を選択し、コントローラーで20問に回答して送信してください。';
+      message.textContent = '画面を選択し、コントローラーで6問に回答して送信してください。';
       if (['error', 'timeout', 'unavailable'].includes(state.stress)) {
         message.textContent = 'カメラ測定を完了できませんでした。' + message.textContent;
       }
