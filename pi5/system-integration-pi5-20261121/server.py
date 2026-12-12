@@ -25,7 +25,6 @@ SETTINGS = ROOT / 'settings.json'
 SERVICE = 'mirs2601-integration'
 MAX_STRESS_SECONDS = 180
 SURVEY_SECONDS = 900
-GAME_SECONDS = 120
 
 
 def utc():
@@ -173,12 +172,7 @@ class SessionStore:
                     raise InvalidEvent('ゲームを選んでください')
                 record['game'] = game
             self.transition(record, 'game' if args['play'] else 'finished',
-                            'game_accepted' if args['play'] else 'game_declined',
-                            SURVEY_SECONDS if args['play'] else None)
-        elif action == 'game-start' and phase == 'game':
-            if not record.get('game_started'):
-                record['game_started'] = True
-                self.transition(record, 'game', 'game_started', GAME_SECONDS)
+                            'game_accepted' if args['play'] else 'game_declined')
         elif action == 'game-end' and phase == 'game':
             self.transition(record, 'finished', 'game_ended')
         else:
@@ -208,7 +202,7 @@ ASSETS = {
     '/standby': ('content/standby.html', 'text/html; charset=utf-8'),
     '/game': ('content/select.html', 'text/html; charset=utf-8'),
 }
-UI_ACTIONS = {'start', 'consent', 'skip', 'survey', 'cancel', 'game-choice', 'game-start', 'game-end'}
+UI_ACTIONS = {'start', 'consent', 'skip', 'survey', 'cancel', 'game-choice', 'game-end'}
 
 
 class Handler(BaseHTTPRequestHandler):
