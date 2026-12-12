@@ -72,7 +72,7 @@ function frame(url, label, game = false) {
 function render(next) {
   if (state.phase === 'survey' && next.id === state.id && next.survey_completed && next.phase !== 'survey') {
     if (surveyTransitionTimer === undefined) {
-      // Show both stress values for 2 s before the game-selection page starts loading.
+      // Show both stress values for 5 s before the game-selection page starts loading.
       const result = document.createElement('div');
       result.id = 'result';
       const line = (label, value) => {
@@ -88,7 +88,7 @@ function render(next) {
         state = next;
         surveyTransitionTimer = undefined;
         render(next);
-      }, 2000);
+      }, 5000);
     }
     return;
   }
