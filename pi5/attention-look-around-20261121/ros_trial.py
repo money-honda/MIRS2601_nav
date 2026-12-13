@@ -81,6 +81,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             self.packets = packets
             self.last_preview = 0.
             self.last_line = ''
+            self.session_id = os.environ.get('MIRS_SESSION_ID', '-')
+            self.gaze_logged_for = set()
+            self.drive_command_logged = False
             self.verdict = None
             self.person_seen = -math.inf
             self.recognized_at = -math.inf
@@ -135,6 +138,9 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             with self.output_lock:
                 self.publisher.publish(command)
                 self.sent = (self.publisher, command, time.monotonic())
+
+        def log_timing(self, message):
+            print(f'[接近計測] 時刻={time.time():.3f} セッション={self.session_id} {message}', flush=True)
 
         def zero(self):
             self.output = (0., 0.)
@@ -219,6 +225,8 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             if self.resume_search and self.publisher is None:
                 self.attention = Attention()
                 self.look = LookAround()
+                self.gaze_logged_for.clear()
+                self.drive_command_logged = False
                 self.resume_search = False
             while not self.attention.ended:
                 try:
@@ -282,10 +290,16 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
                 self.last_line = line
 
         def advance(self, now):
-            if not self.attention.ready(now) or now - self.last_preview < .25:
+            if not self.attention.ready(now):
+                return
+            current = self.attention.current
+            if current.identity not in self.gaze_logged_for:
+                self.gaze_logged_for.add(current.identity)
+                self.log_timing(f'顔向き条件成立 人物ID={current.person} 撮影時刻={current.stamp:.3f} '
+                                f'顔向きの累積={self.attention.seconds:.2f}秒')
+            if now - self.last_preview < .25:
                 return
             self.last_preview = now
-            current = self.attention.current
             if fake_approach:  # skip LiDAR ranging and driving; everything around it runs as usual
                 self.attention.locked = current.identity
                 self.finish('arrived', '接近は成功したものとして扱いました(走行なし)')
@@ -382,6 +396,10 @@ def controller_class(legacy, trigger, *, search_only=False, stress_type=None, fa
             command.linear.x, command.angular.z = linear, angular
             self.send(command)
             self.output = (linear, angular)
+            if not self.drive_command_logged and (linear or angular):
+                self.drive_command_logged = True
+                self.log_timing(f'接近開始（最初の非ゼロ走行指令を送信） '
+                                f'並進={linear:.2f}m/s 旋回={angular:.2f}rad/s')
 
     return Controller
 

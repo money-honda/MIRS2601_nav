@@ -415,6 +415,7 @@ def run_robot_flow(state, stopping, fake_approach=False):
                     if stopping.is_set() or (current['id'], current['phase']) != (identifier, phase):
                         continue
                     process = subprocess.Popen(approach_command, cwd=root, stdin=subprocess.DEVNULL,
+                                               env=dict(os.environ, MIRS_SESSION_ID=identifier),
                                                start_new_session=True)
                 with process as child:
                     try:

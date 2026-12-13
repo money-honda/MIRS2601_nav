@@ -105,6 +105,8 @@ def measure(args, token, jetson_token, identifier, deadline):
     first_sample = None
     shown = 0.
     counts = dict(sent=0, no_head=0, no_face=0, stale=0, loading=0, no_frame=0)
+    first_head_logged = False
+    response_seconds = None
     waited = 0.  # last frame: seconds from capture to the Jetson's reply
     gazed, last_facing = 0., None  # seconds facing the robot, capture stamp of the last facing frame
 
@@ -114,8 +116,10 @@ def measure(args, token, jetson_token, identifier, deadline):
         if samples or time.monotonic() - shown < 2:
             return
         shown = time.monotonic()
+        timing = (f'Jetson送信から応答まで {response_seconds:.2f}秒、撮影から応答まで {waited:.2f}秒'
+                  if response_seconds is not None else 'Jetson応答待ち')
         log(f"Jetsonへ{counts['sent']}枚送信 / カメラが頭を見失い {counts['no_head']} / Jetsonで顔なし {counts['no_face']} / 古い {counts['stale']} / "
-            f"準備中 {counts['loading']} / 新しい映像なし {counts['no_frame']} / こちらを向いて {gazed:.1f}秒 (撮影から応答まで {waited:.2f}秒)")
+            f"準備中 {counts['loading']} / 新しい映像なし {counts['no_frame']} / こちらを向いて {gazed:.1f}秒 ({timing})")
     log(f'開始(同じ人の値が{MIN_SAMPLES}件以上・{WINDOW_SECONDS:g}秒続くか、{GAZE_SECONDS:g}秒こちらを向けば完了、'
         f'制限 {deadline - time.time():.0f}秒)')
 
@@ -145,10 +149,13 @@ def measure(args, token, jetson_token, identifier, deadline):
             time.sleep(0.2)
             continue
         if not stamp:
-            log('カメラの映像が届きました。Jetsonへ送ります')
+            log('カメラの映像が届きました')
         if camera_session is not None and frame[1] != camera_session:
             restart('カメラが再接続されました')
         stamp, camera_session, jpeg, box, facing = frame
+        if not first_head_logged and box:
+            first_head_logged = True
+            log(f'人物の初検出（測定用カメラで頭部を検出） セッション={identifier} 撮影時刻={stamp:.3f}')
         if facing:
             # ponytail: one camera check per Jetson round trip; replies slower than GAZE_GAP never add up
             # (then poll /status in a thread).
@@ -186,7 +193,12 @@ def measure(args, token, jetson_token, identifier, deadline):
                 continue
             raise
         row['replied'] = round(time.time(), 3)
+        first_reply = response_seconds is None
+        response_seconds = row['response_seconds'] = round(row['replied'] - row['sent'], 3)
         waited = row['replied'] - stamp
+        if first_reply:
+            log(f'Jetsonの初回応答 セッション={identifier} 応答時刻={row["replied"]:.3f} '
+                f'送信から応答まで {response_seconds:.2f}秒、撮影から応答まで {waited:.2f}秒')
         score = result.get('score')
         row.update(status='stale' if result.get('stale') else 'score' if score is not None else 'no_face',
                    score=score, face_id=result.get('face_id'))
@@ -214,7 +226,8 @@ def measure(args, token, jetson_token, identifier, deadline):
                 log(f"完了: 平均 {result['index']} ({len(samples)}件)")
                 return result
             if time.monotonic() - shown >= 2:
-                log(f'人物ID {person}: {len(samples)}件 / {elapsed:.0f}秒 (最新の値 {score:.1f}、撮影から応答まで {waited:.2f}秒)')
+                log(f'人物ID {person}: {len(samples)}件 / {elapsed:.0f}秒 (最新の値 {score:.1f}、'
+                    f'Jetson送信から応答まで {response_seconds:.2f}秒、撮影から応答まで {waited:.2f}秒)')
                 shown = time.monotonic()
         else:  # the same face ID keeps its values across a face loss
             counts['no_face'] += 1
