@@ -104,6 +104,8 @@ STRESS_CERT=cert.pem STRESS_KEY=key.pem STRESS_TOKEN=<共有トークン> PORT=8
   python stress_server_tls.py <MIRS2601_mental-detectのフォルダー>
 ```
 
+停止は Jetson の `~/stress/tls/` で `./stop.sh`(このフォルダーの `stop.sh` を同じ場所にコピーして使う)。
+
 Pi 5では上記のROS 2環境を読み込み、同じトークンを設定する。`--drive` を外すと走行せずに判定だけを確認できる。
 
 ```bash

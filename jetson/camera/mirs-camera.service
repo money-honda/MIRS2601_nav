@@ -1,0 +1,15 @@
+# インストール: sudo cp mirs-camera.service /etc/systemd/system/ && sudo systemctl enable --now mirs-camera
+# User と WorkingDirectory はこの Jetson のものに直す(既定: mirs2601 / ~/MIRS2601_nav)。
+[Unit]
+Description=MIRS camera recognition (Jetson)
+After=network-online.target
+
+[Service]
+User=mirs2601
+SupplementaryGroups=video
+ExecStart=/home/mirs2601/MIRS2601_nav/jetson/camera/run_camera.sh
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

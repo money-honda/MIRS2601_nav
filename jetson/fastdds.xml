@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Jetson(192.168.50.6) 用。Pi 5(192.168.50.5) と LAN で直接つなぐ。IP を変えたら両側の fastdds を直す。 -->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors><transport_descriptor>
+    <transport_id>lan_udp</transport_id><type>UDPv4</type>
+    <interfaceWhiteList><address>192.168.50.6</address><address>127.0.0.1</address></interfaceWhiteList>
+  </transport_descriptor></transport_descriptors>
+  <participant profile_name="jetson" is_default_profile="true"><rtps>
+    <builtin><initialPeersList>
+      <locator><udpv4><address>192.168.50.5</address></udpv4></locator>
+      <locator><udpv4><address>127.0.0.1</address></udpv4></locator>
+    </initialPeersList></builtin>
+    <userTransports><transport_id>lan_udp</transport_id></userTransports>
+    <useBuiltinTransports>false</useBuiltinTransports>
+  </rtps></participant>
+</profiles>

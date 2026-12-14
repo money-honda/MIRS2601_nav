@@ -1,0 +1,21 @@
+# 起動: docker compose -f jetson/compose.yaml up -d   (起動時に自動で立ち上がる)
+services:
+  sensing:
+    build: .
+    container_name: mirs-sensing
+    restart: unless-stopped
+    network_mode: host      # DDS(Pi 5 との通信)と USB を素通しする
+    privileged: true
+    volumes:
+      - ..:/work            # リポジトリの tools/ をそのまま使う
+      - /dev:/dev
+      - ${HOME}/mirs-data/logs:/work/pi5/mirs260x_migration/logs
+      - ${HOME}/mirs-data/maps:/work/pi5/mirs260x_migration/maps
+    working_dir: /work/pi5/mirs260x_migration
+    environment:
+      ROS_DOMAIN_ID: "90"
+      RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+      FASTRTPS_DEFAULT_PROFILES_FILE: /work/jetson/fastdds.xml
+    command: >
+      bash -c "source /opt/ros/jazzy/setup.bash && source /opt/sllidar/install/setup.bash &&
+      exec ros2 launch /work/jetson/sensing.launch.py"

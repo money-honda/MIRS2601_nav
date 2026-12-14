@@ -96,7 +96,7 @@ class StressServer:
 
 def fetch(camera_port, last_stamp):
     """Return a new face crop as (identity, stamp, jpeg), or None if it was already taken."""
-    with HTTP.open(f'http://127.0.0.1:{camera_port}/face.jpg', timeout=1) as response:
+    with HTTP.open(f'http://{os.environ.get("MIRS_CAMERA_HOST") or "127.0.0.1"}:{camera_port}/face.jpg', timeout=1) as response:
         stamp = float(response.headers['X-Stamp'])
         if stamp == last_stamp:
             return None

@@ -8,7 +8,8 @@ PORTS={
  'lidar':'usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_467ff0fae9766644a3df8de4a4e8cc7b-if00-port0',
  'agent':'usb-Silicon_Labs_CP2102N_USB_to_UART_Bridge_Controller_44dcbf303dfbeb1193273ca4c6d924ec-if00-port0',
 }
-EXECUTABLES={'lidar':'sllidar_node','filter':'scan_self_filter.py','agent':'micro_ros_agent','map':'async_slam_toolbox_node','guard':'front_obstacle_stop.py','nav':'pin_navigation.py'}
+from remote_sensing import REMOTE
+EXECUTABLES={'lidar':'sllidar_node','filter':'scan_self_filter.py','agent':'micro_ros_agent','map':'async_slam_toolbox_node','guard':'front_obstacle_stop.py','nav':'pin_navigation.py','odom':'odometry_publisher'}
 
 def processes(executable):
     found=[]
@@ -26,6 +27,8 @@ def processes(executable):
     return found
 
 def start(kind):
+    if REMOTE and kind in ('lidar','filter','map'):
+        raise RuntimeError(f'{kind} はJetsonで動かしています(jetson/README.md)')
     from self_filter_model import active_model
     # Mapping reuses the running LiDAR and does not configure the scan filter.
     filtering=kind!='map' and active_model() is not None
@@ -51,6 +54,9 @@ def start(kind):
         command=['python3',str(ROOT/'tools/scan_self_filter.py')]
     elif kind=='nav':
         command=['python3',str(ROOT/'tools/pin_navigation.py')]
+    elif kind=='odom':  # on the Pi 5 next to the ESP32 agent; mapping-y-forward.launch.py starts it when sensing is local
+        command=['ros2','run','mirs','odometry_publisher','--ros-args','-r','__node:=odometry_publisher',
+                 '-p','wheel_radius:=0.04','-p','wheel_base:=0.397','-p','count_per_rev:=4096.0','-p','initial_yaw:=1.5707963267948966']
     elif kind=='guard':
         command=['python3',str(ROOT/'tools/front_obstacle_stop.py')]
     elif kind=='lidar':
@@ -119,7 +125,9 @@ def main():
                     raise RuntimeError('Another command is still running; retry after it finishes')
                 time.sleep(.2)
         if args.command=='status':
-            for kind,exe in EXECUTABLES.items(): print(f'{kind}: {processes(exe) or "stopped"}')
+            for kind,exe in EXECUTABLES.items():
+                if not(REMOTE and kind in('lidar','map')): print(f'{kind}: {processes(exe) or "stopped"}')
+            if REMOTE: print('lidar/map/camera: Jetson')
             for exe in ['odometry_publisher','lidar_reference_frame.py','static_transform_publisher']: print(f'{exe}: {processes(exe) or "stopped"}')
         elif args.command in ('prepare-view','up'):
             from view_startup import prepare_view

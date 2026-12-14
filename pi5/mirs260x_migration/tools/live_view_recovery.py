@@ -153,7 +153,21 @@ def ensure_export(root,processes):
         raise RuntimeError('点群は受信しましたが地図上の表示を確認できません。地図はリセットしていません')
 
 
+def recover_remote(root,processes):
+    """LiDAR and SLAM run in the Jetson container (restart: unless-stopped): only check the streams here."""
+    if not processes('front_obstacle_stop.py'):
+        raise RuntimeError('Piの起動処理が未実行です。先にmake upを実行してください')
+    state=probe_streams()
+    if not all(v['fresh'] and v['finite']>=3 for v in state.values()):
+        raise RuntimeError('Jetsonからの点群が届いていません。Jetsonの電源・LAN・LiDAR(docker logs mirs-sensing)を確認してください')
+    ensure_export(root,processes)
+    print('点群と地図表示の更新を確認しました。',flush=True)
+    return {'ready':True,'streams':state,'map_reset':False,'motion_requested':False}
+
+
 def recover_view(root,start,processes,port):
+    from remote_sensing import REMOTE
+    if REMOTE:return recover_remote(root,processes)
     if not port.exists():raise RuntimeError('LiDARのUSBが認識されていません。USBと補助電源を接続して再実行してください')
     if not processes('front_obstacle_stop.py'):
         raise RuntimeError('Piの起動処理が未実行です。先にmake upを実行してください')

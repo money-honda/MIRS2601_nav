@@ -25,6 +25,10 @@ SETTINGS_FILE = Path(__file__).resolve().parents[2] / 'approach_settings.json'  
 DEFAULT_ROOT = Path('/home/mirs2601/mirs260x_migration')  # runtime: ROS install, logs, camera models and venv
 CODE = Path(__file__).resolve().parents[1] / 'mirs260x_migration'  # approach code: this repository's copy
 HTTP = build_opener(ProxyHandler({}))
+_FLAG = DEFAULT_ROOT / 'tools/remote_sensing.flag'  # runtime copy (same file mirs_command.py checks); holds the Jetson's address
+CAMERA_HOST = os.environ.get('MIRS_CAMERA_HOST') or (_FLAG.read_text().strip() if _FLAG.is_file() else None)
+if CAMERA_HOST:  # the Jetson runs the camera recognition all the time; stress_node.py reads this too
+    os.environ['MIRS_CAMERA_HOST'] = CAMERA_HOST
 
 
 def startup_sound():
@@ -69,7 +73,7 @@ def apply_stress_settings(args, values):
 
 def read_status(port, yaw, pitch, prefer=None):
     try:
-        with HTTP.open(f'http://127.0.0.1:{port}/target-status', timeout=.25) as response:
+        with HTTP.open(f'http://{CAMERA_HOST or "127.0.0.1"}:{port}/target-status', timeout=.25) as response:
             raw = response.read(65537)
         if len(raw) > 65536:
             raise ValueError('Camera status too large')
@@ -104,6 +108,19 @@ def port_owner(port):
 
 @contextmanager
 def camera(args):
+    if CAMERA_HOST:  # already running (and warmed up) on the Jetson: wait for its first answer only
+        waited = False
+        while True:
+            try:
+                HTTP.open(f'http://{CAMERA_HOST}:{args.camera_port}/target-status', timeout=1).close()
+                break
+            except OSError:
+                if not waited:
+                    print(f'Jetson({CAMERA_HOST})のカメラ認識を待っています', flush=True)
+                    waited = True
+                time.sleep(.5)
+        yield None
+        return
     preview = args.root / 'tools/camera_identity_approach/preview.py'
     python = args.root / '.venvs/camera-pose-20261019/bin/python'
     if not preview.is_file() or not python.is_file():

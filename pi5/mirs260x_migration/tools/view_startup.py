@@ -25,12 +25,15 @@ def wait_usb(port,timeout=20):
 
 def prepare_view(root,start,processes,port):
     from live_view_recovery import require_idle,recover_view
-    needed={'guard':'front_obstacle_stop.py','agent':'micro_ros_agent','lidar':'sllidar_node',
-            'map':'async_slam_toolbox_node','nav':'pin_navigation.py'}
+    from remote_sensing import REMOTE
+    needed={'guard':'front_obstacle_stop.py','agent':'micro_ros_agent','nav':'pin_navigation.py'}
+    from encoder_runtime import USE_ENCODERS
+    if REMOTE and USE_ENCODERS:needed['odom']='odometry_publisher'  # LiDAR and SLAM run on the Jetson
+    if not REMOTE:needed.update(lidar='sllidar_node',map='async_slam_toolbox_node')
     state={kind:processes(name) for kind,name in needed.items()}
     if any(len(ids)>1 for ids in state.values()):
         raise RuntimeError('同じ機能の処理が重複しています。make statusを確認してください')
-    wait_usb(port)
+    if not REMOTE:wait_usb(port)
     missing=[kind for kind in needed if not state[kind]]
     if missing:
         if not state['guard']:
@@ -38,7 +41,7 @@ def prepare_view(root,start,processes,port):
         # An existing moving robot is never reconfigured for a display request.
         require_idle(root)
         print('表示に必要な処理を起動します: '+', '.join(missing),flush=True)
-        for kind in ('agent','lidar','map','nav'):
+        for kind in ('agent','odom','lidar','map','nav'):
             if kind in missing:start(kind)
     result=recover_view(root,start,processes,port)
     result['boot_started']=missing

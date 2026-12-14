@@ -39,6 +39,8 @@ def wait_idle():
     finally:node.destroy_node();rclpy.shutdown()
 
 def reset_map(root,save,start):
+    from remote_sensing import REMOTE
+    if REMOTE:raise RuntimeError('SLAMはJetsonで動いています。Jetsonで docker compose -f jetson/compose.yaml restart を実行してください')
     group=mapping_group(root)
     # Stop/cancel a browser goal before touching its map/coordinate frame.
     request=urllib.request.Request('http://127.0.0.1:8767/stop',data=b'{}',headers={'Content-Type':'application/json'})
