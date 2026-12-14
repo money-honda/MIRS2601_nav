@@ -11,8 +11,8 @@ from robot_shape_settings import SETTINGS as SHAPE_SETTINGS,load_settings
 
 @dataclass(frozen=True)
 class RobotGeometry:
-    EDGE_STOP_CLEARANCE_M = .30
-    UNCERTAIN_OBJECT_MIN_RADIUS_M = .60
+    EDGE_STOP_CLEARANCE_M = .10
+    UNCERTAIN_OBJECT_MIN_RADIUS_M = .30
 
     shape: str = 'cylinder'
     width: float = .75

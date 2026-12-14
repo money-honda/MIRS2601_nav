@@ -169,7 +169,10 @@ class CameraLidarApproach(Node):
             if time.monotonic()-received>.5 or not -.1<=now-stamp<=.5:continue
             if self.one_look.last_stamp is not None and stamp<self.one_look.last_stamp:continue
             try:live,laser=self.verified_scan(scan)
-            except (TransformException,RawScanPending):continue
+            except (TransformException,RawScanPending) as e:
+                self.get_logger().warning(f'GAPLOG scan skipped stamp={stamp:.3f} {type(e).__name__}');continue
+            last=self.one_look.last_stamp
+            if last is not None and stamp-last>.3:self.get_logger().warning(f'GAPLOG update gap {stamp-last:.3f}s now-stamp={now-stamp:.3f}')
             detail=self.one_look.update(live.points,stamp,now,*self.output)
             self.live=live;self.lidar_stamp=stamp;self.lidar_range=detail['distance_m'];self.range_details=detail
             break
@@ -201,7 +204,7 @@ class CameraLidarApproach(Node):
             if not self.armed or self.state!='preview' or self.publisher is not None:raise ValueError('先に安定した距離を確認してください')
             self.person();self.sensors_ready()
             if self.one_look is not None and self.clock()-self.one_look.created>5.:raise ValueError('Initial look expired')
-            if self.lidar_stamp is None or self.clock()-self.lidar_stamp>.3:raise ValueError('最新の人物距離を確認してください')
+            if self.lidar_stamp is None or self.clock()-self.lidar_stamp>.5:raise ValueError('最新の人物距離を確認してください')  # .3 before H4
             if self.lidar_range<=self.settings.stop_distance_m:raise ValueError('すでに停止距離の内側です')
             self.publisher=self.create_publisher(Twist,'/cmd_vel',10);self.motion_active=True
             self.started=time.monotonic();self.observer_heartbeat_at=self.started;self.progress_at=self.started;self.progress_range=self.lidar_range;self.turn=TurnPulse(self.settings);self.zero()
@@ -251,6 +254,8 @@ class CameraLidarApproach(Node):
         if self.clock()-self.lidar_stamp>.5:raise ValueError('人物の距離データが古くなりました')
         msg=Twist();msg.linear.x=linear;msg.angular.z=angular;self.publisher.publish(msg);self.output=(linear,angular)
     def tick(self):
+        t0=time.monotonic();prev=getattr(self,'_tick_t0',None);self._tick_t0=t0
+        if prev is not None and t0-prev>.2:self.get_logger().warning(f'GAPLOG tick delayed {t0-prev:.3f}s (period .05)')
         try:self.control()
         except WaitingForScan:
             self.zero();self.requested=(0.,0.)

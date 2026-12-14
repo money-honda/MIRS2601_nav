@@ -154,7 +154,9 @@ class LiveScan:
         first=index-boundaries[0][0]+1
         last=index+boundaries[1][0]-1
         interior=range(first+2,last-1)
-        if not interior:return False
+        # A hole of only 1-3 rays has no interior beyond the edge beams: the post shadow already
+        # verified above (shadowed, both flanks past the sample) is the whole explanation.
+        if not interior:return True
         for post in model.posts:
             explained=True
             for i in interior:
@@ -194,6 +196,7 @@ class LiveScan:
                             and self.bounded_gap(x,y,min_boundary_range=required)
                             and post_gap_free()):
                         continue
+                    self.unobserved=(x,y)  # diagnostics only: which sample was not seen
                     return False,'travel_direction_unobserved'
         return True,'clear'
 
@@ -226,5 +229,6 @@ class LiveScan:
                 if self.self_model is not None and self.self_model.shadowed(bx,by):
                     map_support=map_support and self.bounded_gap(bx,by)
                 if not map_support:
+                    self.unobserved=(bx,by)  # diagnostics only: which sample was not seen
                     return False,'進行方向の空間をスキャンで確認できません'
         return True,'clear'

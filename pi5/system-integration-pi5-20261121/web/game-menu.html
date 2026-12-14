@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゲーム選択</title>
+<style>
+body { margin: 0; padding: 4vh 7vw; background: #10243a; color: white; font: 1.25rem system-ui, sans-serif; }
+main { max-width: 40rem; margin: auto; }
+button { display: block; width: 100%; padding: .8em; margin: .45em 0; font: inherit; border: 0; border-radius: .5em; }
+button:focus { outline: .2em solid #ffd259; outline-offset: .1em; background: #d9edff; }
+</style>
+<main>
+<h1>ゲームを選んでください</h1>
+<!-- games -->
+<button>今回は終了</button>
+</main>
+<script>
+const buttons = Array.from(document.querySelectorAll('button'));
+buttons[0].focus();
+function move(step) {
+  const current = buttons.indexOf(document.activeElement);
+  buttons[(current + step + buttons.length) % buttons.length].focus();
+}
+for (const button of buttons) {
+  button.onclick = () => parent.postMessage({
+    type: 'mirs-game-selected', game: button.dataset.game ?? null
+  }, location.origin);
+}
+window.addEventListener('keydown', event => {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    move(event.key === 'ArrowDown' ? 1 : -1);
+  }
+});
+let previous = {};
+function pollPad() {
+  const pad = Array.from(navigator.getGamepads()).find(Boolean);
+  if (pad) {
+    const up = pad.buttons[12]?.pressed || pad.axes[1] < -.5;
+    const down = pad.buttons[13]?.pressed || pad.axes[1] > .5;
+    const accept = pad.buttons[0]?.pressed;
+    if (up && !previous.up) move(-1);
+    if (down && !previous.down) move(1);
+    if (accept && !previous.accept) document.activeElement.click();
+    previous = {up, down, accept};
+  } else {
+    previous = {};
+  }
+  requestAnimationFrame(pollPad);
+}
+if (navigator.getGamepads) requestAnimationFrame(pollPad);
+</script>
+</html>

@@ -19,6 +19,11 @@ from identity import IdentitySession
 from tracking_crop import region,restore
 from face_tracking import search_roi,range_box
 from recognition_settings import SETTINGS
+import timing  # field measurement: [計測] line
+
+# ponytail: face ID (SFace) runs on every n-th tracked frame; between them the last confirmed result is reused.
+# Ceiling: an identity change is seen up to n frames late. Raise n if the Pi 5 CPU is still short.
+FACE_ID_EVERY = 2
 
 
 class PoseTap:
@@ -67,6 +72,8 @@ class PersonDetector:
         self.last_boxes={}
         self.fast_selected=os.environ.get('MIRS_SELECTED_FACE_TRACKING','0')=='1'
         self.last_face=None
+        self.face_turn=0
+        self.last_identity=None  # (time, person_id, identity) of the last confirmed SFace result
 
     def detect(self,frame):
         height,width=frame.shape[:2]
@@ -96,19 +103,32 @@ class PersonDetector:
         self.last_face=(selected,matching[0]['face_bbox_xywh'],time.monotonic()) if len(matching)==1 else None
 
     def detect_selected_face(self,frame,selected,previous):
-        height,width=frame.shape[:2];roi=search_roi(previous,width,height)
+        height,width=frame.shape[:2];roi=supplied.square_box(*search_roi(previous,width,height),width,height)  # square: see square_box
         x0,y0,x1,y1=roi
+        t=time.monotonic()
         rgb=np.ascontiguousarray(cv2.cvtColor(frame[y0:y1,x0:x1],cv2.COLOR_BGR2RGB))
+        t=timing.lap('選択顔:色変換',t)
         self.face.records=[];self.face.matrices=[]
         result=self.face.detect(supplied.mp.Image(image_format=supplied.mp.ImageFormat.SRGB,data=rgb))
+        t=timing.lap('選択顔:顔推論',t)
         if not result.face_landmarks or not result.facial_transformation_matrixes:return []
         landmarks=result.face_landmarks[0];matrix=result.facial_transformation_matrixes[0]
         yaw=supplied.head_yaw(matrix)
         pitch=math.degrees(math.atan2(-float(matrix[1][2]),math.hypot(float(matrix[0][2]),float(matrix[2][2]))))
         if not all(math.isfinite(v) for v in (yaw,pitch)):return []
         face=face_row(landmarks,roi,frame.shape)
-        vector=self.features.extract(frame,landmarks,roi,yaw)
-        identity=self.identity.update([vector])[0]
+        self.face_turn+=1
+        now=time.monotonic();last=self.last_identity
+        if (self.face_turn%FACE_ID_EVERY and last is not None and last[1]==selected and now-last[0]<=1.
+                and face is not None and abs(yaw)<=SETTINGS.face_yaw_deg):
+            identity=last[2]  # thinned: the face position above is still per frame
+            timing.hit('選択顔:識別を再利用')
+        else:
+            timing.hit('選択顔:識別を実行')
+            vector=self.features.extract(frame,landmarks,roi,yaw)
+            identity=self.identity.update([vector])[0]
+            confirmed=identity.get('identity_state')=='confirmed' and identity.get('person_id')==selected
+            self.last_identity=(now,selected,identity) if confirmed else None
         if (face is None or identity.get('identity_state')!='confirmed'
                 or identity.get('person_id')!=selected):return []
         box=range_box(face[:4],width,height);ray=supplied.pixel_to_ray(face[0]+face[2]/2,face[1]+face[3]/2,width,height,self.hfov)
@@ -120,14 +140,18 @@ class PersonDetector:
                     source_width=width,source_height=height,face_quality=dict(self.features.quality),
                     range_box_source='current_confirmed_face_envelope')
         person.update(identity)
+        timing.lap('選択顔:特徴・識別', t)
         return [person]
 
     def detect_frame(self,frame):
+        t=time.monotonic()
         rgb=np.ascontiguousarray(cv2.cvtColor(frame,cv2.COLOR_BGR2RGB))
+        t=timing.lap('全体:色変換',t)
         self.last_ts=max(int(time.monotonic()*1000),self.last_ts+1)
         self.face.records=[]
         self.face.matrices=[]
         detected=supplied.detect(rgb,self.pose,self.face,self.last_ts,self.hfov,self.vis_min,SETTINGS.min_face_roi_px,1,1)
+        t=timing.lap('全体:姿勢・顔推論',t)
         height,width=frame.shape[:2]
         boxes=[];face_index=0
         for norm,world in zip(self.pose.result.pose_landmarks,self.pose.result.pose_world_landmarks):
@@ -169,6 +193,7 @@ class PersonDetector:
         for person,identity in zip(people,identities):
             person.update(identity)
             person['label']=(identity['person_id'] or 'Face unconfirmed')+' / '+person['label']
+        timing.lap('全体:特徴・識別', t)
         return people
 
     def close(self):

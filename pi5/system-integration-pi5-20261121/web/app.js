@@ -4,9 +4,27 @@ const message = document.getElementById('message');
 const error = document.getElementById('error');
 const actions = document.getElementById('actions');
 const content = document.getElementById('content');
+const standalone = new URLSearchParams(location.search).get('standalone') === '1';
+if (standalone) document.body.classList.add('standalone');
+// Robot screen (?kiosk=1): the standby face is created once and stays; pages are layered on top of it.
+const kiosk = new URLSearchParams(location.search).get('kiosk') === '1';
+if (kiosk) {
+  document.body.classList.add('kiosk');
+  const face = document.createElement('iframe');
+  face.id = 'standby';
+  face.src = '/standby';
+  face.title = '待機画面';
+  face.tabIndex = -1;
+  document.body.prepend(face);
+  // Keep the monitor on (Screen Wake Lock); it is released whenever the page is hidden, so ask again.
+  const awake = () => navigator.wakeLock?.request('screen').catch(() => {});
+  awake();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') awake(); });
+}
 let state = {};
 let activeKey = '';
 let busy = false;
+let surveyTransitionTimer;
 const connectionError = 'セルフチェックのサーバーに再接続しています。';
 
 async function post(action, args) {
@@ -52,19 +70,57 @@ function frame(url, label, game = false) {
 }
 
 function render(next) {
+  if (state.phase === 'survey' && next.id === state.id && next.survey_completed && next.phase !== 'survey') {
+    if (surveyTransitionTimer === undefined) {
+      // Show both stress values for 5 s before the game-selection page starts loading.
+      const result = document.createElement('div');
+      result.id = 'result';
+      const line = (label, value) => {
+        const row = document.createElement('p');
+        row.textContent = label + '：' + (value ?? '測定なし');
+        result.append(row);
+      };
+      line('アンケートのストレス値(STAI-6, 20〜80)', next.survey_score ?? state.survey_score);
+      line('カメラのストレス値(0〜100)', next.stress_index ?? state.stress_index);
+      document.body.append(result);
+      surveyTransitionTimer = setTimeout(() => {
+        result.remove();
+        state = next;
+        surveyTransitionTimer = undefined;
+        render(next);
+      }, 5000);
+    }
+    return;
+  }
   state = next;
   const key = String(state.id) + ':' + state.phase;
   if (activeKey === key) return;
   activeKey = key;
+  if (state.phase === 'game') {  // the game is the whole page; its exit button ends the session
+    location.replace('/games/' + encodeURIComponent(state.game) + '?id=' + encodeURIComponent(state.id) +
+                     (kiosk ? '&kiosk=1' : ''));
+    return;
+  }
   document.getElementById('mode').textContent = state.mode === 'demo' ? 'PCデモ・走行模擬' : '停止状態での統合試験';
   actions.replaceChildren();
   content.replaceChildren();
   message.textContent = '';
   error.textContent = '';
+  if (kiosk) {  // everything else (waiting, measuring, approaching, finished) shows only the standby face
+    if (state.phase === 'survey') frame('/ui3?id=' + encodeURIComponent(state.id), 'セルフチェック');
+    if (state.phase === 'offer') frame('/game', 'ゲームを選択', true);
+    return;
+  }
+  if (standalone) {
+    if (state.phase === 'survey') frame('/ui3?id=' + encodeURIComponent(state.id), 'セルフチェック');
+    if (state.phase === 'offer') frame('/game', 'ゲームを選択', true);
+    if (state.phase === 'game') frame('/games/' + encodeURIComponent(state.game), state.game, true);
+    return;
+  }
   switch (state.phase) {
     case 'idle':
       title.textContent = 'セルフチェック';
-      message.textContent = state.mode === 'demo' ? '接近・停止を模擬し、コントローラー版の20問を試せます。' :
+      message.textContent = state.mode === 'demo' ? '接近・停止を模擬し、コントローラー版の6問を試せます。' :
         '設置試験用です。機体を停止させてから開始してください。';
       button('チェックを開始', () => post('start', {}));
       break;
@@ -76,12 +132,18 @@ function render(next) {
       break;
     case 'stress':
       title.textContent = 'カメラで測定中';
-      message.textContent = '顔を映した状態でお待ちください。測定が終わるとセルフチェックへ進みます。';
-      button('測定を中止して次へ', () => post('skip', {}));
+      frame('/standby', '待機画面');
+      break;
+    case 'approach':
+      title.textContent = '人物探索・接近';
+      frame('/standby', '待機画面');
+      break;
+    case 'approach_stopping':
+      title.textContent = '接近を中止しています';
       break;
     case 'survey':
       title.textContent = 'セルフチェック';
-      message.textContent = '画面を選択し、コントローラーで20問に回答して送信してください。';
+      message.textContent = '画面を選択し、コントローラーで6問に回答して送信してください。';
       if (['error', 'timeout', 'unavailable'].includes(state.stress)) {
         message.textContent = 'カメラ測定を完了できませんでした。' + message.textContent;
       }
@@ -90,21 +152,25 @@ function render(next) {
     case 'offer':
       title.textContent = 'ゲームを遊びますか？';
       message.textContent = state.survey_saved ? 'セルフチェックの回答を保存しました。' : 'セルフチェックが完了しました。';
-      button('遊ぶ', () => post('game-choice', {play: true}));
+      frame('/game', 'ゲームを選択', true);
       button('今回は終了', () => post('game-choice', {play: false}));
       break;
     case 'game':
       title.textContent = 'ゲーム';
       button('ゲームを終了', () => post('game-end', {}));
-      frame('/game', 'ミニゲーム', true);
+      frame('/games/' + encodeURIComponent(state.game), state.game, true);
       break;
     case 'finished':
+      frame('/standby', 'ペンギンの待機画面');
       title.textContent = state.survey_completed ? 'セルフチェックが完了しました' : 'チェックを終了しました';
+      if (state.approach === 'failed') message.textContent = '機体の到着を確認できませんでした。端末のログを確認してください。';
       if (state.survey_saved) message.textContent = '回答を保存しました。';
       button('新しいチェックを開始', () => post('start', {}));
       break;
   }
   if (!['idle', 'finished', 'game'].includes(state.phase)) button('チェックを中止', () => post('cancel', {}));
+  // Pages (standby face, self-check, game selection) fill the screen; the wrapper's own UI stays hidden.
+  document.body.classList.toggle('framed', content.childElementCount > 0);
 }
 
 async function poll() {
@@ -121,7 +187,16 @@ async function poll() {
 }
 
 window.addEventListener('message', event => {
-  if (state.phase !== 'game' || event.origin !== 'null' || event.source !== content.querySelector('iframe')?.contentWindow) return;
-  if (event.data?.type === 'mirs-game-finished') run(() => post('game-end', {}));
+  if (event.origin !== 'null' || event.source !== content.querySelector('iframe')?.contentWindow) return;
+  if (state.phase === 'offer' && event.data?.type === 'mirs-game-selected') {
+    const game = event.data.game;
+    if (game === null || typeof game === 'string') {
+      run(async () => {
+        await post('game-choice', {play: game !== null, game});
+        if (standalone && game === null) window.close();
+      });
+    }
+  }
+  if (state.phase === 'game' && event.data?.type === 'mirs-game-finished') run(() => post('game-end', {}));
 });
 poll();

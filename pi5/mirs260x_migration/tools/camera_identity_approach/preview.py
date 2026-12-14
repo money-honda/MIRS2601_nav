@@ -14,6 +14,7 @@ import cv2
 from detector import PersonDetector
 from state import FrameStore
 from pipeline import LatestDetection
+import timing  # field measurement: [計測] line
 
 ROOT = Path(__file__).resolve().parent
 
@@ -70,13 +71,16 @@ def capture_loop(store, stop, pipeline, device, width=640, height=480):
             capture.set(cv2.CAP_PROP_BUFFERSIZE, 1)
             previous = None
             while not stop.is_set():
+                read_started = time.monotonic()
                 ok, frame = capture.read()
+                timing.lap('カメラ読み取り待ち', read_started)
                 captured, stamp = time.monotonic(), time.time()
                 if not ok or frame is None or not frame.size:
                     raise RuntimeError('Camera frame unavailable')
                 pipeline.submit(frame, captured, stamp)
                 people, detection_age, inference_ms, detection_fps = pipeline.snapshot(captured)
                 # Inference reads the original frame; annotate only a separate copy.
+                draw_started = time.monotonic()
                 source_height,source_width=frame.shape[:2]
                 preview_height=round(480*source_height/source_width)
                 frame = cv2.resize(frame, (480,preview_height), interpolation=cv2.INTER_AREA)
@@ -90,6 +94,7 @@ def capture_loop(store, stop, pipeline, device, width=640, height=480):
                     cv2.putText(frame, person['label'], (x1,max(20,y1-8)),
                                 cv2.FONT_HERSHEY_SIMPLEX, .55, color, 2)
                 encoded, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 65])
+                timing.lap('縮小・描画・JPEG化', draw_started)
                 if not encoded:
                     raise RuntimeError('Cannot encode preview')
                 fps = 0. if previous is None else 1/max(.001,captured-previous)

@@ -132,9 +132,18 @@ def yaw_quat(yaw_deg):
     return 0.0, -math.sin(h), 0.0, math.cos(h)
 
 
+def square_box(x0, y0, x1, y1, w, h):
+    """画像内に収まる正方形の切り出し枠 (x0,y0,x1,y1)。中心は保ち、大きい方の辺を採る。
+    MediaPipe の顔検出は IMAGE_DIMENSIONS を渡さないと正方形でないROIの座標がずれるため、必ずこれを通す。"""
+    side = int(round(min(max(x1 - x0, y1 - y0), w, h)))
+    x0 = int(round(min(max((x0 + x1 - side) / 2, 0), w - side)))
+    y0 = int(round(min(max((y0 + y1 - side) / 2, 0), h - side)))
+    return x0, y0, x0 + side, y0 + side
+
+
 def head_roi(vis, uv, w, h, vis_min, min_px):
-    """顔が検出できそうなら頭部ROI (x0,y0,x1,y1)[px, 画像内にクリップ]、無理なら None。
-    鼻と片目以上が見えていること、クリップ後の短辺が min_px 以上であること。"""
+    """顔が検出できそうなら頭部ROI (x0,y0,x1,y1)[px, 画像内・正方形]、無理なら None。
+    鼻と片目以上が見えていること、一辺が min_px 以上であること。"""
     if vis[NOSE] < vis_min or max(vis[L_EYE], vis[R_EYE]) < vis_min:
         return None
     ids = [i for i in (NOSE, L_EYE, R_EYE, L_EAR, R_EAR, MOUTH_L, MOUTH_R) if vis[i] >= vis_min]
@@ -142,9 +151,8 @@ def head_roi(vis, uv, w, h, vis_min, min_px):
     # 一辺 = 外接の2.2倍。耳が見えず外接が小さい時は両目間隔の5倍を下限にする (経験則)
     side = max(2.2 * (hi - lo).max(), 5.0 * np.linalg.norm(uv[L_EYE] - uv[R_EYE]))
     c = (lo + hi) / 2
-    x0, y0 = np.maximum(c - side / 2, 0).astype(int)
-    x1, y1 = np.minimum(c + side / 2, (w, h)).astype(int)
-    return None if min(x1 - x0, y1 - y0) < min_px else (x0, y0, x1, y1)
+    x0, y0, x1, y1 = square_box(c[0] - side / 2, c[1] - side / 2, c[0] + side / 2, c[1] + side / 2, w, h)
+    return None if x1 - x0 < min_px else (x0, y0, x1, y1)
 
 
 def head_yaw(matrix):

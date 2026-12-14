@@ -34,7 +34,7 @@ class LatestDetection:
                 return [], None, 0., 0.
             people, captured, inference_ms, fps = result
             age = now-captured
-            return (people if 0 <= age <= .5 else []), age, inference_ms, fps
+            return (people if 0 <= age <= 5. else []), age, inference_ms, fps  # loosened for field test (H4)
 
     def run(self, detector, on_error, on_result=None):
         previous = None

@@ -5,17 +5,40 @@ case "${1-}" in
     --approach) trial_args=() ;;
     *) exit 2 ;;
 esac
+shift $(( $# ? 1 : 0 ))  # remaining arguments (e.g. --stress-url ...) go to run.py
 
 root=/home/mirs2601/mirs260x_migration
-trial=/home/mirs2601/attention-look-around-20261121/run.py
+trial=${TRIAL:-$(dirname "$(readlink -f "$0")")/run.py}  # this copy's run.py, not an old deployed folder
 settings="$root/tools/motion_settings.py"
 cd "$root"
+mkdir -p "$root/logs"
+exec > >(tee -a "$root/logs/trial-$(date +%Y%m%d-%H%M%S).log") 2>&1  # keep every run's console output
 test -f "$trial"
 
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 export ROS_DOMAIN_ID=90 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 export FASTRTPS_DEFAULT_PROFILES_FILE="$root/tools/lidar-tailscale/fastdds.xml"
+
+# The LiDAR can stall after a USB glitch while its process keeps running. Check before changing any setting.
+lidar_ok() { timeout 10 ros2 topic echo --once --field header.stamp.sec /scan_raw >/dev/null 2>&1; }
+if ! lidar_ok; then
+    echo 'LiDARの出力が止まっています。復旧します。'
+    bash tools/mirs-command.sh recover-view || true
+    lidar_ok || { echo 'LiDARを復旧できません。配線・電源・USBを確認してください。' >&2; exit 1; }
+fi
+echo 'LiDARの出力を確認しました。'
+
+# While the trial runs, keep checking. recover-view refuses to act while the robot is moving.
+stop_watchdog() { [[ -n "${watchdog-}" ]] && kill "$watchdog" 2>/dev/null || true; }
+trap stop_watchdog EXIT
+(
+    while sleep 15; do
+        lidar_ok || { echo 'LiDARの出力が止まりました。復旧を試みます。'
+                      bash tools/mirs-command.sh recover-view || echo 'いまは復旧できません(走行中など)。次の確認で再試行します。'; }
+    done
+) &
+watchdog=$!
 
 mkdir -p "$root/logs" "$root/backups"
 exec 9>"$root/logs/search-only-trial.lock"
@@ -99,6 +122,7 @@ PY
 if [[ -f "$enabled" ]]; then
     restore() {
         local result=$?
+        stop_watchdog
         trap - EXIT
         if cmp -s -- "$settings" "$enabled"; then
             if cp -p -- "$original" "$settings.search-only-restore" &&
@@ -124,4 +148,4 @@ if [[ -f "$enabled" ]]; then
     bash tools/mirs-command.sh reload-motion
 fi
 
-python3 "$trial" --drive "${trial_args[@]}"
+python3 "$trial" --drive "${trial_args[@]}" "$@"

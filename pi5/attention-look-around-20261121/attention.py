@@ -3,12 +3,12 @@ from dataclasses import dataclass
 import math
 
 
-MAX_AGE = 0.5
+MAX_AGE = 0.8  # measured detection latency is 0.2-0.5 s on the Pi 5
 MAX_GAP = 0.65
 ACQUISITION_GAP = 1.5
 WAITING_IMAGE = '新しいカメラ画像を待っています'
 STALE_IMAGE = 'カメラの判定が古くなりました'
-HOLD_SECONDS = 5.0
+HOLD_SECONDS = 2.0
 
 
 def number(value):
@@ -41,8 +41,16 @@ class EmptyView:
     stamp: float
 
 
-def observation(status, now, yaw_limit=45., pitch_limit=50.):
-    """Use the timestamp of inference input. Repeated HTTP polls do not count."""
+def face_area(person):
+    box = person.get('face_bbox_xywh')
+    return box[2] * box[3] if isinstance(box, list) and len(box) == 4 and all(number(v) for v in box) else 0.
+
+
+def observation(status, now, yaw_limit=45., pitch_limit=50., prefer=None):
+    """Use the timestamp of inference input. Repeated HTTP polls do not count.
+
+    Several people: keep the face ID being counted (prefer); otherwise take the biggest (nearest) face.
+    """
     if not isinstance(status, dict) or status.get('fresh') is not True or status.get('detection_fresh') is not True:
         return None, WAITING_IMAGE
     session = status.get('session_id')
@@ -56,12 +64,14 @@ def observation(status, now, yaw_limit=45., pitch_limit=50.):
         return None, '人物検出の結果を確認できません'
     if not people:
         return EmptyView(session, stamp), '人を探しています'
-    if len(people) != 1 or not isinstance(people[0], dict):
-        return None, '候補が複数いるため待機しています'
-    person = people[0]
-    pid = person.get('person_id')
-    if person.get('identity_state') != 'confirmed' or not isinstance(pid, str) or not 1 <= len(pid) <= 40:
+    if not all(isinstance(p, dict) for p in people):
+        return None, '人物検出の結果を確認できません'
+    confirmed = [p for p in people if p.get('identity_state') == 'confirmed'
+                 and isinstance(p.get('person_id'), str) and 1 <= len(p['person_id']) <= 40]
+    if not confirmed:
         return None, '同じ人か確認しています'
+    person = next((p for p in confirmed if p['person_id'] == prefer), None) or max(confirmed, key=face_area)
+    pid = person['person_id']
     yaw, pitch = person.get('head_yaw_deg'), person.get('head_pitch_deg')
     if not number(yaw) or not number(pitch) or abs(yaw) > yaw_limit or abs(pitch) > pitch_limit:
         return None, '顔がこちらを向くのを待っています'
@@ -117,6 +127,11 @@ class Attention:
             if self.locked is None and seen is None and reason in (WAITING_IMAGE, STALE_IMAGE):
                 self.waiting_image = True
                 return
+            if self.locked is None:
+                # Before the lock a short loss (gaze off, unconfirmed, several people) is bridged: the next frame
+                # of the same person within ACQUISITION_GAP keeps counting. expire() ends a longer loss.
+                self.reason = reason
+                return
             self.reset(reason)
             return
         if self.high_water and seen.session == self.high_water.session and seen.stamp <= self.high_water.stamp:
@@ -144,13 +159,13 @@ class Attention:
         self.current = seen
         self.reason = reason
 
-    def ready(self, now):
+    def ready(self, now, hold=HOLD_SECONDS):
         return (not self.ended and not self.waiting_image and self.current is not None
-                and -.1 <= now - self.current.stamp <= MAX_AGE and self.seconds >= HOLD_SECONDS)
+                and -.1 <= now - self.current.stamp <= MAX_AGE and self.seconds >= hold)
 
-    def lock(self, now):
+    def lock(self, now, hold=HOLD_SECONDS):
         self.expire(now)
-        if not self.ready(now):
+        if not self.ready(now, hold):
             return False
         self.locked = self.current.identity
         return True
