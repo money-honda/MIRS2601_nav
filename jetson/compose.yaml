@@ -1,7 +1,7 @@
 # 起動: docker compose -f jetson/compose.yaml up -d   (起動時に自動で立ち上がる)
 services:
   sensing:
-    build: .
+    image: mirs-sensing     # setup.sh が docker build --network host で作る(この Jetson は標準ブリッジから外に出られない)
     container_name: mirs-sensing
     restart: unless-stopped
     network_mode: host      # DDS(Pi 5 との通信)と USB を素通しする

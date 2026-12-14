@@ -12,6 +12,6 @@ code=$repo/pi5/mirs260x_migration/tools/camera_identity_approach
 (cd "$code" && "$venv/bin/python" fetch_models.py && "$venv/bin/python" fetch_identity_models.py)
 
 mkdir -p "$HOME/mirs-data/logs" "$HOME/mirs-data/maps"
-docker compose -f "$repo/jetson/compose.yaml" build
+docker build --network host -t mirs-sensing "$repo/jetson"
 echo "次: sudo cp jetson/camera/mirs-camera.service /etc/systemd/system/ && sudo systemctl enable --now mirs-camera"
 echo "    docker compose -f jetson/compose.yaml up -d"
