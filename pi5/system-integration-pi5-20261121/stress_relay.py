@@ -4,6 +4,7 @@ import json
 import math
 import os
 import ssl
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -66,12 +67,38 @@ def query(url, **options):
     return data
 
 
+def status_path():
+    return '/head-status' if os.environ.get('MIRS_CAMERA_HOST') else '/status'
+
+
+class GazeWatch(threading.Thread):
+    """Adds up the seconds the person faces the robot, polling the camera on its own so that the sum does not
+    wait for the stress server's round trips (those run in measure(), in parallel)."""
+
+    def __init__(self, camera):
+        super().__init__(daemon=True)
+        self.camera, self.seconds, self.last, self.stopped = camera, 0., None, threading.Event()
+
+    def run(self):
+        while not self.stopped.wait(.1):
+            try:
+                status = query(self.camera + status_path(), timeout=1)
+            except (OSError, ValueError):
+                continue
+            stamp = status.get('capture_stamp')
+            if not status.get('fresh') or type(stamp) not in (float, int) or stamp == self.last:
+                continue
+            if status.get('facing_robot') is True:
+                self.seconds = self.seconds + stamp - self.last if self.last is not None and 0 < stamp - self.last <= GAZE_GAP else 0.
+                self.last = stamp
+
+
 def fresh_frame(camera, last_stamp):
     """The tracked head of a frame newer than the last one sent: only the area around the face the camera
     follows (and judges the gaze of) goes to the Jetson, cut from the native-resolution image. The image may
     be a frame or two newer than the stamp: the Jetson only needs the order kept, so it is sent anyway.
     Returns (stamp, session, None, None, facing) when that frame has no head; facing is the camera's gaze check."""
-    status = query(camera + ('/head-status' if os.environ.get('MIRS_CAMERA_HOST') else '/status'))
+    status = query(camera + status_path())
     stamp = status.get('capture_stamp')
     session = status.get('session_id')
     if not status.get('fresh') or type(stamp) not in (float, int) or stamp <= last_stamp:
@@ -87,6 +114,18 @@ def fresh_frame(camera, last_stamp):
 
 
 CAMERA = 'Jetsonのカメラ' if os.environ.get('MIRS_CAMERA_HOST') else '測定用カメラ'
+
+
+def gazed(gaze, samples):
+    """The result once the person has faced the robot for GAZE_SECONDS, else None."""
+    if gaze.seconds < GAZE_SECONDS:
+        return None
+    if samples:
+        result = {'status': 'completed', 'index': round(sum(samples) / len(samples), 2), 'samples': len(samples)}
+        log(f"{GAZE_SECONDS:g}秒こちらを向いたため完了: 平均 {result['index']} ({len(samples)}件)")
+        return result
+    log(f'{GAZE_SECONDS:g}秒こちらを向いたため、値なしで接近へ進みます')
+    return {'status': 'gazed'}
 
 
 def log(text):
@@ -110,6 +149,15 @@ def record(identifier, row):
 
 
 def measure(args, token, jetson_token, identifier, deadline):
+    gaze = GazeWatch(args.camera)
+    gaze.start()
+    try:
+        return collect(args, token, jetson_token, identifier, deadline, gaze)
+    finally:
+        gaze.stopped.set()
+
+
+def collect(args, token, jetson_token, identifier, deadline, gaze):
     worker_headers = {'Authorization': 'Bearer ' + token}
     stamp = 0.0
     camera_session = face_id = None
@@ -120,7 +168,6 @@ def measure(args, token, jetson_token, identifier, deadline):
     first_head_logged = False
     response_seconds = None
     waited = 0.  # last frame: seconds from capture to the Jetson's reply
-    gazed, last_facing = 0., None  # seconds facing the robot, capture stamp of the last facing frame
 
     def report():
         """Every 2 s while no values are being collected, so a silent stall shows what it is waiting on."""
@@ -131,7 +178,7 @@ def measure(args, token, jetson_token, identifier, deadline):
         timing = (f'送信から応答まで {response_seconds:.2f}秒、撮影から応答まで {waited:.2f}秒'
                   if response_seconds is not None else '評価サーバーの応答待ち')
         log(f"評価サーバーへ{counts['sent']}枚送信 / カメラに顔なし {counts['no_head']} / 評価サーバーで顔なし {counts['no_face']} / 古い {counts['stale']} / "
-            f"準備中 {counts['loading']} / 新しい映像なし {counts['no_frame']} / こちらを向いて {gazed:.1f}秒 ({timing})")
+            f"準備中 {counts['loading']} / 新しい映像なし {counts['no_frame']} / こちらを向いて {gaze.seconds:.1f}秒 ({timing})")
     log(f'開始(同じ人の値が{MIN_SAMPLES}件以上・{WINDOW_SECONDS:g}秒続くか、{GAZE_SECONDS:g}秒こちらを向けば完了、'
         f'制限 {deadline - time.time():.0f}秒)')
 
@@ -146,6 +193,9 @@ def measure(args, token, jetson_token, identifier, deadline):
         if state.get('phase') != 'stress' or state.get('id') != identifier:
             log('測定画面が終わったため中止しました')
             return None
+        done = gazed(gaze, samples)
+        if done:
+            return done
         try:
             frame = fresh_frame(args.camera, stamp)
         except (OSError, TimeoutError):
@@ -164,22 +214,10 @@ def measure(args, token, jetson_token, identifier, deadline):
             log(f'{CAMERA}の映像が届きました')
         if camera_session is not None and frame[1] != camera_session:
             restart('カメラが再接続されました')
-        stamp, camera_session, jpeg, box, facing = frame
+        stamp, camera_session, jpeg, box, _ = frame
         if not first_head_logged and box:
             first_head_logged = True
             log(f'人物の初検出（{CAMERA}が顔を検出） セッション={identifier} 撮影時刻={stamp:.3f}')
-        if facing:
-            # ponytail: one camera check per Jetson round trip; replies slower than GAZE_GAP never add up
-            # (then poll /status in a thread).
-            gazed = gazed + stamp - last_facing if last_facing is not None and 0 < stamp - last_facing <= GAZE_GAP else 0.
-            last_facing = stamp
-            if gazed >= GAZE_SECONDS:
-                if samples:
-                    result = {'status': 'completed', 'index': round(sum(samples) / len(samples), 2), 'samples': len(samples)}
-                    log(f"{GAZE_SECONDS:g}秒こちらを向いたため完了: 平均 {result['index']} ({len(samples)}件)")
-                    return result
-                log(f'{GAZE_SECONDS:g}秒こちらを向いたため、値なしで接近へ進みます')
-                return {'status': 'gazed'}
         if jpeg is None:  # the camera found no head in this frame: nothing to send
             counts['no_head'] += 1
             record(identifier, {'capture': stamp, 'status': 'no_head'})
@@ -205,6 +243,9 @@ def measure(args, token, jetson_token, identifier, deadline):
                 continue
             raise
         row['replied'] = round(time.time(), 3)
+        done = gazed(gaze, samples)  # the sum ran during the upload
+        if done:
+            return done
         first_reply = response_seconds is None
         response_seconds = row['response_seconds'] = round(row['replied'] - row['sent'], 3)
         waited = row['replied'] - stamp

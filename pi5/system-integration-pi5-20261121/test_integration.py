@@ -297,16 +297,33 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(result['status'], 'completed')
         self.assertLess(result['index'], 60.)  # the values before the face losses still count
 
+    def watch(self, statuses):
+        """The seconds GazeWatch has added up after polling the given (stamp, facing) statuses."""
+        watch = relay.GazeWatch('c')
+        waits = iter([False] * len(statuses) + [True])
+        watch.stopped = type('E', (), {'wait': lambda self, _: next(waits)})()
+        rows = iter(dict(fresh=True, capture_stamp=stamp, facing_robot=facing) for stamp, facing in statuses)
+        with patch('stress_relay.query', side_effect=lambda *a, **k: next(rows)):
+            watch.run()
+        return watch.seconds
+
+    def test_gaze_seconds_add_up_in_their_own_thread(self):
+        self.assertEqual(self.watch([(1, False), (2, True), (2.5, True), (3.5, True), (4, True)]), 2.0)
+        self.assertEqual(self.watch([(1, True), (4, True), (5, True), (6, True)]), 2.0)  # a 3 s gap starts again at 4
+        self.assertEqual(self.watch([(1, True), (1, True), (1.5, True)]), .5)  # a repeated stamp counts once
+
     def test_two_seconds_facing_ends_with_the_values_so_far(self):
-        frames = [(1, False), (2, True), (2.5, True), (3.5, True), (4, True)]  # facing 2.0 s by stamp 4
-        self.assertEqual(self.run_frames(frames, lambda s: (30., 1)), {'status': 'completed', 'index': 30., 'samples': 4})
-        self.assertEqual(self.run_frames(frames, lambda s: (None, None)), {'status': 'gazed'})
-        gap = [(1, True), (4, True), (5, True), (6, True)]  # a 3 s gap starts the count again at stamp 4
-        self.assertEqual(self.run_frames(gap, lambda s: (None, None)), {'status': 'gazed'})
+        for scores, expected in ((lambda s: (30., 1), {'status': 'completed', 'index': 30., 'samples': 3}),
+                                 (lambda s: (None, None), {'status': 'gazed'})):
+            seconds = iter([0, 0, 0, 0, 0, 0, 2.0, 2.0, 2.0, 2.0])
+            fake = type('Gaze', (), {'seconds': property(lambda self: next(seconds, 2.0)),
+                                     'start': lambda self: None, 'stopped': type('E', (), {'set': lambda self: None})()})
+            with patch('stress_relay.GazeWatch', return_value=fake()):
+                self.assertEqual(self.run_frames([(s, False) for s in range(1, 100)], scores), expected)
 
     def test_measurement_closes_on_session_change(self):
         with patch('stress_relay.time.time', return_value=100), patch('stress_relay.query', return_value={'phase': 'survey'}):
-            args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794'})
+            args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c'})
             self.assertIsNone(relay.measure(args, 'mock', 'mock', 'session', 110))
 
     def test_jetson_https_allowed_but_other_hosts_need_https(self):
