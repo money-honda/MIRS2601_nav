@@ -57,3 +57,8 @@ hd-guard:
 .PHONY: approach
 approach:
 	@bash pi5/attention-look-around-20261121/search-only-trial.sh --approach $(ARGS)
+
+# 試験(run.py / make approach)を強制終了して、停止指令(速度0)を1回送る。足回り(make up)とガードは止めない。
+.PHONY: kill
+kill:
+	@bash pi5/attention-look-around-20261121/kill.sh
