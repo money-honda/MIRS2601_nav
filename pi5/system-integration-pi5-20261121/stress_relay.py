@@ -86,6 +86,9 @@ def fresh_frame(camera, last_stamp):
     return stamp, session, jpeg, list(box), facing
 
 
+CAMERA = 'Jetsonのカメラ' if os.environ.get('MIRS_CAMERA_HOST') else '測定用カメラ'
+
+
 def log(text):
     print(f"[ストレス測定] {time.strftime('%H:%M:%S')} {text}", flush=True)
 
@@ -125,9 +128,9 @@ def measure(args, token, jetson_token, identifier, deadline):
         if samples or time.monotonic() - shown < 2:
             return
         shown = time.monotonic()
-        timing = (f'Jetson送信から応答まで {response_seconds:.2f}秒、撮影から応答まで {waited:.2f}秒'
-                  if response_seconds is not None else 'Jetson応答待ち')
-        log(f"Jetsonへ{counts['sent']}枚送信 / カメラが頭を見失い {counts['no_head']} / Jetsonで顔なし {counts['no_face']} / 古い {counts['stale']} / "
+        timing = (f'送信から応答まで {response_seconds:.2f}秒、撮影から応答まで {waited:.2f}秒'
+                  if response_seconds is not None else '評価サーバーの応答待ち')
+        log(f"評価サーバーへ{counts['sent']}枚送信 / カメラに顔なし {counts['no_head']} / 評価サーバーで顔なし {counts['no_face']} / 古い {counts['stale']} / "
             f"準備中 {counts['loading']} / 新しい映像なし {counts['no_frame']} / こちらを向いて {gazed:.1f}秒 ({timing})")
     log(f'開始(同じ人の値が{MIN_SAMPLES}件以上・{WINDOW_SECONDS:g}秒続くか、{GAZE_SECONDS:g}秒こちらを向けば完了、'
         f'制限 {deadline - time.time():.0f}秒)')
@@ -150,7 +153,7 @@ def measure(args, token, jetson_token, identifier, deadline):
         if frame is None:
             # The measuring camera is slow to start: wait for it until the deadline rather than giving up.
             if not stamp and time.monotonic() - shown >= 5:
-                log('カメラの映像を待っています')
+                log(f'{CAMERA}の映像を待っています')
                 shown = time.monotonic()
             elif stamp:
                 counts['no_frame'] += 1
@@ -158,13 +161,13 @@ def measure(args, token, jetson_token, identifier, deadline):
             time.sleep(0.2)
             continue
         if not stamp:
-            log('カメラの映像が届きました')
+            log(f'{CAMERA}の映像が届きました')
         if camera_session is not None and frame[1] != camera_session:
             restart('カメラが再接続されました')
         stamp, camera_session, jpeg, box, facing = frame
         if not first_head_logged and box:
             first_head_logged = True
-            log(f'人物の初検出（測定用カメラで頭部を検出） セッション={identifier} 撮影時刻={stamp:.3f}')
+            log(f'人物の初検出（{CAMERA}が顔を検出） セッション={identifier} 撮影時刻={stamp:.3f}')
         if facing:
             # ponytail: one camera check per Jetson round trip; replies slower than GAZE_GAP never add up
             # (then poll /status in a thread).
@@ -206,7 +209,7 @@ def measure(args, token, jetson_token, identifier, deadline):
         response_seconds = row['response_seconds'] = round(row['replied'] - row['sent'], 3)
         waited = row['replied'] - stamp
         if first_reply:
-            log(f'Jetsonの初回応答 セッション={identifier} 応答時刻={row["replied"]:.3f} '
+            log(f'評価サーバーの初回応答 セッション={identifier} 応答時刻={row["replied"]:.3f} '
                 f'送信から応答まで {response_seconds:.2f}秒、撮影から応答まで {waited:.2f}秒')
         score = result.get('score')
         row.update(status='stale' if result.get('stale') else 'score' if score is not None else 'no_face',
@@ -236,14 +239,14 @@ def measure(args, token, jetson_token, identifier, deadline):
                 return result
             if time.monotonic() - shown >= 2:
                 log(f'人物ID {person}: {len(samples)}件 / {elapsed:.0f}秒 (最新の値 {score:.1f}、'
-                    f'Jetson送信から応答まで {response_seconds:.2f}秒、撮影から応答まで {waited:.2f}秒)')
+                    f'送信から応答まで {response_seconds:.2f}秒、撮影から応答まで {waited:.2f}秒)')
                 shown = time.monotonic()
         else:  # the same face ID keeps its values across a face loss
             counts['no_face'] += 1
             report()
         time.sleep(0.2)
     log(f'制限時間までに完了しませんでした(集まった値 {len(samples)}件)' if stamp else
-        '制限時間までにカメラの映像が届きませんでした')
+        f'制限時間までに{CAMERA}の映像が届きませんでした')
     return {'status': 'unavailable'}
 
 
