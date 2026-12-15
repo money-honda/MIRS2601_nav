@@ -5,7 +5,7 @@ set -eo pipefail
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 code=$repo/pi5/mirs260x_migration/tools/camera_identity_approach
 venv=${CAMERA_VENV:-$HOME/mirs-camera-venv}
-LAN_IP=${LAN_IP:-192.168.50.6}; PORT=${PORT:-8786}
+LAN_IP=${LAN_IP:-192.168.60.6}; PORT=${PORT:-8786}
 
 until [ "$(ls /dev/v4l/by-id/*-video-index0 2>/dev/null | wc -l)" = 1 ]; do
     echo 'USB カメラ(1台)を待っています'; sleep 1
