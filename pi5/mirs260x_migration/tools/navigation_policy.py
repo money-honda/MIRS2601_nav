@@ -11,7 +11,7 @@ CAUTIOUS_SPEED = MIN_LINEAR_SPEED
 AVOID_DISTANCE = 2.0
 ACCELERATION = .10
 REVERSE_SPEED = MIN_LINEAR_SPEED
-REVERSE_DISTANCE = .50
+REVERSE_DISTANCE = 1.50  # 2026-12-15: user allowed up to 1.5 m (was 0.5 m)
 # Goal distance is measured from the current position, not the map origin.
 # Allow up to 10 m from the current position with obstacle avoidance enabled.
 OFF_MAX_GOAL_DISTANCE = 20.0

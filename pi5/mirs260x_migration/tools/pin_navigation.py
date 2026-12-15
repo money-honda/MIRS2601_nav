@@ -483,7 +483,7 @@ class PinNavigation(Node):
         if direction<0:
             self.reverse_travelled=getattr(self,'reverse_travelled',0.)+math.hypot(confirmed['x']-previous_confirmed['x'],confirmed['y']-previous_confirmed['y'])
             if self.reverse_travelled>REVERSE_DISTANCE+.01:
-                raise ValueError('後退の移動上限50cmに達したため停止しました。目的地を確認してください')
+                raise ValueError(f'後退の移動上限{REVERSE_DISTANCE*100:.0f}cmに達したため停止しました。目的地を確認してください')
         self.previous_pose=pose;self.previous_at=now
         self.previous_confirmed_pose=confirmed
         self.distance=math.dist((pose['x'],pose['y']),self.goal)
