@@ -22,6 +22,7 @@ LiDAR ─┐                          DDS(ROS_DOMAIN_ID=90)                     
 git clone <このリポジトリ> ~/MIRS2601_nav && cd ~/MIRS2601_nav     # Pi 5 と同じブランチ
 bash jetson/setup.sh       # カメラ用 venv・モデル取得・Docker イメージ作成(ROS 2 Jazzy は Docker 内)
 sudo cp jetson/camera/mirs-camera.service /etc/systemd/system/ && sudo systemctl enable --now mirs-camera
+sudo cp jetson/stress/mirs-stress.service /etc/systemd/system/ && sudo systemctl enable --now mirs-stress   # ストレス評価サーバー(~/stress/tls が要る)
 docker compose -f jetson/compose.yaml up -d      # 以後は Jetson 起動時に自動(restart: unless-stopped)
 ```
 Docker が無ければ先に入れ、`sudo usermod -aG docker,video $USER`。ユーザー名・場所が違えば `mirs-camera.service` を直す。

@@ -1,0 +1,17 @@
+# ストレス評価サーバー(HTTPS :8443)を Jetson の起動時に立てる。~/stress/tls の start.sh と同じ内容。
+# インストール: sudo cp mirs-stress.service /etc/systemd/system/ && sudo systemctl enable --now mirs-stress
+# 手動の start.sh で起動中なら先に stop.sh で止める(ポートが重なる)。
+[Unit]
+Description=MIRS stress evaluation server (Jetson)
+After=network-online.target
+
+[Service]
+User=mirs2601
+WorkingDirectory=/home/mirs2601/stress/tls
+Environment=STRESS_CERT=/home/mirs2601/stress/tls/cert.pem STRESS_KEY=/home/mirs2601/stress/tls/key.pem PORT=8443 PYTHONUNBUFFERED=1
+ExecStart=/bin/bash -c 'STRESS_TOKEN=$(cat token) exec ../MIRS2601_mental-detect/venv/bin/python stress_server_tls.py ../MIRS2601_mental-detect'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
