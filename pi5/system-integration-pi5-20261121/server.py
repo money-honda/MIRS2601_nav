@@ -378,13 +378,16 @@ def stop_process(child):
 def run_robot_flow(state, stopping, fake_approach=False):
     root = Path.home() / 'mirs260x_migration'
     trial = Path(__file__).resolve().parents[1] / 'attention-look-around-20261121/run.py'  # this repository's copy
+    code = trial.parents[1] / 'mirs260x_migration'  # this repository's copy; its DDS profile knows the Jetson
+    dds_profile = code / 'tools/lidar-tailscale/fastdds.xml'
+    remote_camera = (code / 'tools/remote_sensing.flag').is_file()  # the Jetson runs the camera recognition
     camera_command = [str(root / '.venvs/camera-pose-20261019/bin/python'),
                       str(root / 'updates/head-detail-test-20261113/preview.py')]
     approach_command = (['bash', '-ec',
                          'source /opt/ros/jazzy/setup.bash && source install/setup.bash && '
                          'export ROS_DOMAIN_ID=90 RMW_IMPLEMENTATION=rmw_fastrtps_cpp '
-                         'FASTRTPS_DEFAULT_PROFILES_FILE="$PWD/tools/lidar-tailscale/fastdds.xml" && '
-                         'exec python3 "$1" --drive --require-arrival "${@:2}"', 'approach', str(trial)]
+                         'FASTRTPS_DEFAULT_PROFILES_FILE="$1" && '
+                         'exec python3 "$2" --drive --require-arrival "${@:3}"', 'approach', str(dds_profile), str(trial)]
                         + (['--fake-approach'] if fake_approach else []))
     # The measuring camera is slow to start, so it stays on; it is closed only while the approach trial
     # needs the same USB camera.
@@ -398,7 +401,7 @@ def run_robot_flow(state, stopping, fake_approach=False):
                 if phase == 'approach_stopping':
                     state.transition(dict(state.current), 'finished', 'approach_cancelled')
             if phase != 'approach':
-                if (camera is None or camera.poll() is not None) and time.monotonic() - camera_started > 5:
+                if not remote_camera and (camera is None or camera.poll() is not None) and time.monotonic() - camera_started > 5:
                     camera_started = time.monotonic()
                     try:
                         camera = subprocess.Popen(camera_command, cwd=root, stdin=subprocess.DEVNULL,
