@@ -1,6 +1,6 @@
 """Hand only /target-status and /face.jpg of the loopback-only camera server to the robot LAN.
 
-The camera server (preview.py) answers 127.0.0.1 only on purpose; this forwards just those two GETs to it
+The camera server (preview.py) answers 127.0.0.1 only on purpose; this forwards just these GETs to it
 and listens on one LAN address. Usage: lan_gate.py <LAN IP> <port>
 """
 import sys
@@ -9,7 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import ProxyHandler, build_opener
 from urllib.error import HTTPError
 
-ALLOWED = ('/target-status', '/face.jpg')
+ALLOWED = ('/target-status', '/face.jpg', '/head-status', '/head.jpg')
 HTTP = build_opener(ProxyHandler({}))
 
 

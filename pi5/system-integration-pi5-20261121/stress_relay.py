@@ -25,6 +25,15 @@ def loopback_url(value):
     return value.rstrip('/')
 
 
+def camera_url(value):
+    """The local head camera, or the Jetson's (MIRS_CAMERA_HOST, set by run.py) when it does the recognition."""
+    host = os.environ.get('MIRS_CAMERA_HOST')
+    url = urlsplit(value)
+    if host and url.scheme == 'http' and url.hostname == host and url.port and url.path in ('', '/'):
+        return value.rstrip('/')
+    return loopback_url(value)
+
+
 def jetson_url(value):
     """The SSH-forwarded loopback port, or the Jetson's HTTPS server directly (certificate via --jetson-ca)."""
     url = urlsplit(value)
@@ -62,7 +71,7 @@ def fresh_frame(camera, last_stamp):
     follows (and judges the gaze of) goes to the Jetson, cut from the native-resolution image. The image may
     be a frame or two newer than the stamp: the Jetson only needs the order kept, so it is sent anyway.
     Returns (stamp, session, None, None, facing) when that frame has no head; facing is the camera's gaze check."""
-    status = query(camera + '/status')
+    status = query(camera + ('/head-status' if os.environ.get('MIRS_CAMERA_HOST') else '/status'))
     stamp = status.get('capture_stamp')
     session = status.get('session_id')
     if not status.get('fresh') or type(stamp) not in (float, int) or stamp <= last_stamp:
@@ -241,7 +250,7 @@ def measure(args, token, jetson_token, identifier, deadline):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--coordinator', default='http://127.0.0.1:8794', type=loopback_url)
-    parser.add_argument('--camera', default='http://127.0.0.1:8772', type=loopback_url)
+    parser.add_argument('--camera', default=f"http://{os.environ.get('MIRS_CAMERA_HOST') or '127.0.0.1'}:{8786 if os.environ.get('MIRS_CAMERA_HOST') else 8772}", type=camera_url)
     parser.add_argument('--jetson', default='http://127.0.0.1:8800', type=jetson_url)
     parser.add_argument('--jetson-ca', help='HTTPSで直接つなぐときの自己署名証明書(cert.pem)')
     parser.add_argument('--once', action='store_true', help='1回の測定後に終了。Jetson側も1人ずつ再起動する')

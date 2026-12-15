@@ -4,6 +4,7 @@ Adds GET /face.jpg: a square crop around the nearest confirmed face, taken from 
 original capture frame (the stock /frame.jpg is 480px wide with boxes drawn on it).
 """
 from dataclasses import replace
+import json
 import os
 from pathlib import Path
 import sys
@@ -58,6 +59,22 @@ def add_face_tracking(detector):
         return people
 
     detector.PersonDetector.detect = follow
+
+
+MAX_YAW, MAX_PITCH = 45, 50  # same limits as gaze_settings.json (gaze-approach-test): facing the robot
+
+
+def head_info(people, stamp, session):
+    """Status for the stress relay: the nearest face's box, and whether it looks at the robot."""
+    faces = [p for p in people if p.get('face_bbox_xywh') is not None]
+    face = max(faces, key=lambda p: p['face_bbox_xywh'][2] * p['face_bbox_xywh'][3], default=None)
+    info = dict(fresh=time.time() - stamp <= 2, capture_stamp=stamp, session_id=session, head_box=None, facing_robot=None)
+    if face:
+        x, y, w, h = face['face_bbox_xywh']
+        yaw, pitch = face.get('head_yaw_deg'), face.get('head_pitch_deg')
+        info.update(head_box=[round(x), round(y), round(x + w), round(y + h)],
+                    facing_robot=None if yaw is None or pitch is None else abs(yaw) <= MAX_YAW and abs(pitch) <= MAX_PITCH)
+    return info, face
 
 
 def add_face_threads(features, ort):
@@ -143,7 +160,30 @@ def add_face_endpoint(preview, detector, state):
 
     def with_face(store):
         class Handler(handler_for(store)):
+            def head(self):
+                """/head-status (JSON) and /head.jpg (the nearest face, confirmed or not) for stress_relay.py."""
+                if self.headers.get('Host', '').split(':')[0] not in ('localhost', '127.0.0.1'):
+                    return self.send_error(403)
+                try:
+                    frame, people, stamp, session = latest['face']
+                    info, face = head_info(people, stamp, session)
+                    if self.path == '/head-status':
+                        body, mime = json.dumps(info).encode(), 'application/json'
+                    elif face is None or not info['fresh']:
+                        raise ValueError
+                    else:
+                        body, mime = face_jpeg(frame, face['face_bbox_xywh']), 'image/jpeg'
+                except (KeyError, TypeError, ValueError):
+                    return self.send_error(503, 'No face')
+                self.send_response(200)
+                for name, value in (('Content-Type', mime), ('Content-Length', str(len(body))), ('Cache-Control', 'no-store')):
+                    self.send_header(name, value)
+                self.end_headers()
+                self.wfile.write(body)
+
             def do_GET(self):
+                if self.path in ('/head-status', '/head.jpg'):
+                    return self.head()
                 if self.path != '/face.jpg':
                     return super().do_GET()
                 if self.headers.get('Host', '').split(':')[0] not in ('localhost', '127.0.0.1'):
