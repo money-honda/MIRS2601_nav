@@ -43,3 +43,6 @@ echo 192.168.60.6 > ~/mirs260x_migration/tools/remote_sensing.flag
 - カメラ認識は常に 1920x1080・顔追従つき(ストレス評価時の設定)で動く。`--search-only` でも同じ。
 - 顔画像の LAN 公開は `jetson/camera/lan_gate.py` が `/target-status` と `/face.jpg` だけに絞る(本体 `preview.py` は従来どおりループバック専用)。LAN は直結・非公開の前提。
 - `live_map_http`(8768)と地図UIは Pi 5 のまま。Jetson の SLAM が出す `/map_dynamic`・`/tf` を DDS で受ける。
+
+## 自己フィルタ設定は Pi 5 と Jetson で同じにする
+Pi 5 のガードは、LiDAR の元データ(`/scan_raw`)を自分の `self_filter_config.json` でフィルタし直し、Jetson が出す `/scan` と照合する。両者の `self_filter_config.json` と `navigation_policy.py`(後退の可否)が違うと「LiDARの元データと機体の除外処理後の点群が一致しません」でガードが走行を止める。変更したら両方に同じファイルを置き、Jetson は `docker exec mirs-sensing pkill -f scan_self_filter.py`(自動で再起動する。地図はリセットされない)。
