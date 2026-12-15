@@ -4,6 +4,7 @@ The camera server (preview.py) answers 127.0.0.1 only on purpose; this forwards 
 and listens on one LAN address. Usage: lan_gate.py <LAN IP> <port>
 """
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import ProxyHandler, build_opener
 from urllib.error import HTTPError
@@ -39,4 +40,11 @@ def handler(port):
 
 
 if __name__ == '__main__':
-    ThreadingHTTPServer((sys.argv[1], int(sys.argv[2])), handler(int(sys.argv[2]))).serve_forever()
+    while True:  # the LAN address may come up after this service starts: keep trying instead of dying silently
+        try:
+            server = ThreadingHTTPServer((sys.argv[1], int(sys.argv[2])), handler(int(sys.argv[2])))
+            break
+        except OSError as error:
+            print(f'{sys.argv[1]}:{sys.argv[2]} を開けません({error})。再試行します', flush=True)
+            time.sleep(2)
+    server.serve_forever()

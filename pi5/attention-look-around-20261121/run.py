@@ -77,9 +77,21 @@ def read_status(port, yaw, pitch, prefer=None):
             raw = response.read(65537)
         if len(raw) > 65536:
             raise ValueError('Camera status too large')
-        return observation(json.loads(raw), time.time(), yaw, pitch, prefer)
-    except (OSError, ValueError):
+        status = json.loads(raw)
+        if isinstance(status, dict) and status.get('fresh') is not True:
+            why = f"{status.get('state')}: {status.get('message')}"
+            if why != read_status.last:  # the camera side says why it has no image (e.g. no USB camera)
+                read_status.last = why
+                print(f'カメラ側の状態: {why}', flush=True)
+        return observation(status, time.time(), yaw, pitch, prefer)
+    except (OSError, ValueError) as error:
+        if read_status.last != repr(error):
+            read_status.last = repr(error)
+            print(f'カメラ({CAMERA_HOST or "127.0.0.1"})の状態を取得できません: {error!r}', flush=True)
         return None, 'カメラの認識結果を待っています'
+
+
+read_status.last = None
 
 
 def free_port(start, tries=20):

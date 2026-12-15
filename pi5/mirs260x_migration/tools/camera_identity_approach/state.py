@@ -60,6 +60,7 @@ class FrameStore:
             result.update(fresh=fresh,detection_fresh=fresh,frame_seq=self.seq,session_id=self.session_id,
                           detection_age_s=now-self.target_captured if self.target_data else None)
             result['identity']=self.identity.public(result.get('people',[]),fresh)
+            result.update(state=self.data.get('state'),message=self.data.get('message'))  # why frames are missing
             return result
 
     def snapshot(self, now=None):
