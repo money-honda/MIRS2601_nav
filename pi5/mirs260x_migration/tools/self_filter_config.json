@@ -52,7 +52,7 @@
   ],
   "calibration_note": "2026-10-31 user requested exclusion within 40 mm of all four post centres after intermittent self-detection. Explicit circular radius 0.04 m; physical 20 mm square posts, 15 mm tolerance, registered centres and laser TF unchanged. Rear cable exclusion and 500 mm stopping radius unchanged. Pi was powered off during local preparation; live application and scan validation are pending.",
   "rear_cable_exclusion": {
-    "enabled": false,
+    "enabled": true,
     "rear_start_m": 0.2,
     "rear_end_m": 0.6,
     "half_width_m": 0.25,

@@ -6,7 +6,7 @@ from motion_settings import (OBSTACLE_STOP_ENABLED,MIN_LINEAR_SPEED,MAX_LINEAR_S
                              MIN_TURN_ANGULAR_SPEED,TURN_IN_PLACE_THRESHOLD_RAD,HEADING_TOLERANCE_RAD,MOTION_SETTINGS_ID)
 
 POLICY_VERSION = 17
-REVERSE_ENABLED = True  # 2026-12-15: the rear cable is gone; backs up only for goals within REVERSE_DISTANCE
+REVERSE_ENABLED = False  # 2026-12-15: reverse tried and withdrawn: something stays 41-45 cm behind the robot (stops the approach)
 CAUTIOUS_SPEED = MIN_LINEAR_SPEED
 AVOID_DISTANCE = 2.0
 ACCELERATION = .10
