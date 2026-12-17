@@ -1,20 +1,17 @@
 'use strict';
 (() => {
   const games = new Map([
-    ['リバーシ', 'Reversi'],
-    ['パズル', 'Tetrinu'],
-    ['森尾', 'Morio'],
-    ['PING', 'Ping'],
-    ['マインスイーパー', 'Mine'],
-    ['ミニゲーム拒否', null]
+    ['reversi', 'Reversi'],
+    ['tetris', 'Tetrinu'],
+    ['mario', 'Morio'],
+    ['ping', 'Ping'],
+    ['minesweeper', 'Mine'],
+    ['mochi', 'mochi']
   ]);
-  const timer = setInterval(() => {
-    const stage = window.vm?.runtime.getTargetForStage();
-    const answer = stage?.variables['En{gT.r46VxwL/SG|5yu'];
-    if (!games.has(answer?.value)) return;
-    const game = games.get(answer.value);
-    answer.value = '-';
-    parent.postMessage({type: 'mirs-game-selected', game}, location.origin);
-  }, 50);
-  window.addEventListener('pagehide', () => clearInterval(timer));
+  window.addEventListener('gameselected', ({detail}) => {
+    const game = detail.play ? games.get(detail.game) : null;
+    if (game !== undefined) {
+      parent.postMessage({type: 'mirs-game-selected', game}, location.origin);
+    }
+  });
 })();

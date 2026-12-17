@@ -1,38 +1,24 @@
 'use strict';
 (() => {
-  const schema = JSON.parse(document.getElementById('mirs-survey-schema').textContent);
-  const id = new URL(location.href).searchParams.get('id');
+  const id = new URLSearchParams(location.search).get('id');
   if (!id || !/^[a-f0-9]{32}$/.test(id)) return;
-  const pending = '回答を送信しています…';
-  let submitting = false;
-  let saved = false;
-  const timer = setInterval(async () => {
-    const stage = window.vm?.runtime.getTargetForStage();
-    const notice = stage?.variables[schema.notice_id];
-    if (saved || submitting || notice?.value !== schema.success) return;
-    const entries = stage.variables[schema.answers_id]?.value;
-    if (!Array.isArray(entries) || entries.length !== schema.question_count) return;
-    // Scratch uses 0…3 and 1.5 for unanswered. The stored answers use 1…4.
-    if (!entries.every(value => [0, 1, 2, 3, '0', '1', '2', '3'].includes(value))) {
-      notice.value = '未回答の項目があります。';
-      return;
-    }
-    submitting = true;
-    notice.value = pending;
+
+  async function submit() {
+    // The HTML asks about relaxation before tension. The server expects the reverse order.
+    const choices = window.surveyResult.answers;
+    const answers = [0, 1, 3, 2, 4, 5].map(index => choices[index] + 1);
     try {
       const response = await fetch('/api/survey', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({id, answers: entries.map(value => Number(value) + 1)}),
+        body: JSON.stringify({id, answers}),
         signal: AbortSignal.timeout(8000)
       });
-      if (!response.ok) throw Error();
-      saved = true;
-      notice.value = schema.success;
-      clearInterval(timer);
+      if (!response.ok) throw new Error('Could not save survey');
+      const state = await response.json();
+      window.parent.postMessage({type: 'survey-sent', state}, location.origin);
     } catch {
-      notice.value = '送信できませんでした。もう一度送信してください。';
-    } finally {
-      submitting = false;
+      window.dispatchEvent(new Event('survey-error'));
     }
-  }, 100);
+  }
+  window.addEventListener('survey-done', submit);
 })();

@@ -193,7 +193,7 @@ def collect(args, token, jetson_token, identifier, deadline, gaze):
         if state.get('phase') != 'stress' or state.get('id') != identifier:
             log('測定画面が終わったため中止しました')
             return None
-        done = gazed(gaze, samples)
+        done = None if args.require_score else gazed(gaze, samples)
         if done:
             return done
         try:
@@ -243,7 +243,7 @@ def collect(args, token, jetson_token, identifier, deadline, gaze):
                 continue
             raise
         row['replied'] = round(time.time(), 3)
-        done = gazed(gaze, samples)  # the sum ran during the upload
+        done = None if args.require_score else gazed(gaze, samples)  # the sum ran during the upload
         if done:
             return done
         first_reply = response_seconds is None
@@ -298,6 +298,7 @@ def main():
     parser.add_argument('--jetson', default='http://127.0.0.1:8800', type=jetson_url)
     parser.add_argument('--jetson-ca', help='HTTPSで直接つなぐときの自己署名証明書(cert.pem)')
     parser.add_argument('--once', action='store_true', help='1回の測定後に終了。Jetson側も1人ずつ再起動する')
+    parser.add_argument('--require-score', action='store_true', help='Wait for stress samples even when gaze is confirmed')
     args = parser.parse_args()
     if args.jetson.startswith('https:'):
         global OPENER
@@ -322,15 +323,25 @@ def main():
             continue
         seen = identifier
         try:
-            result = measure(args, token, jetson_token, identifier, state['deadline'])
+            deadline = state['deadline']
+            if args.require_score and deadline is None:
+                deadline = time.time() + 180
+            result = measure(args, token, jetson_token, identifier, deadline)
         except (OSError, ValueError, TimeoutError) as exc:
             log(f'エラーで中止しました: {type(exc).__name__}: {exc}')
             result = {'status': 'error'}
+        if args.require_score and (not result or result.get('status') != 'completed'):
+            seen = None
+            time.sleep(1)
+            continue
         if result is not None:
             try:
                 query(args.coordinator + '/api/stress-result', data=json.dumps({'id': identifier, **result}).encode(),
                       headers={**headers, 'Content-Type': 'application/json'})
             except (OSError, ValueError):
+                if args.require_score:
+                    seen = None
+                    time.sleep(1)
                 print('Coordinator did not accept the result; it cannot advance this session with this result.', flush=True)
         if args.once:
             break

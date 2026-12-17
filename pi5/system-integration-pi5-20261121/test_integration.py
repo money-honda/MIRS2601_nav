@@ -108,6 +108,19 @@ class FlowTests(unittest.TestCase):
         view = self.event('survey', answers=[4, 1, 1, 4, 4, 1])  # calm/relaxed/content high, rest low: least anxious
         self.assertEqual((view['survey_score'], view['stress_index']), (20.0, 42))
 
+    def test_standalone_can_switch_games_without_resubmitting(self):
+        session = SessionStore(self.root, 'bench', True, False, no_ui_timeout=True)
+        uid = session.apply('start', {})['id']
+        session.apply('survey', {'id': uid, 'answers': [2] * 6})
+        for game in ('Morio', 'mochi', 'Mine', 'Reversi', 'Tetrinu', 'Ping'):
+            play = session.apply('game-choice', {'id': uid, 'game': game, 'play': True})
+            self.assertEqual(play['phase'], 'game')
+            menu = session.apply('game-return', {'id': uid})
+            self.assertEqual(menu['phase'], 'offer')
+            self.assertTrue(menu['survey_completed'])
+            self.assertIsNone(menu['deadline'])
+        self.assertEqual(session.apply('game-choice', {'id': uid, 'play': False})['phase'], 'finished')
+
     def test_duplicate_submit_and_accepted_game(self):
         self.event('consent', allow=False)
         answers = [4] * 6
@@ -131,7 +144,8 @@ class FlowTests(unittest.TestCase):
         self.session_id = self.state.apply('start', {})['id']
         self.assertEqual(self.event('stress-result', status='gazed')['phase'], 'approach')  # no value needed
 
-    def test_camera_stays_on_between_sessions_and_closes_only_for_approach(self):
+    @patch('server.Path.is_file', return_value=False)  # local camera mode without remote_sensing.flag
+    def test_camera_stays_on_between_sessions_and_closes_only_for_approach(self, _is_file):
         self.state = SessionStore(self.root, 'bench', True, True, unattended=True, approach_enabled=True)
         started, killed = [], []
 
@@ -246,7 +260,7 @@ class RelayTests(unittest.TestCase):
             if url.endswith('/api/worker'):
                 return {'phase': 'stress', 'id': 'S'}
             return {'timestamp': float(_['headers']['X-Timestamp']), 'score': None}
-        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'jetson': 'https://j:8443'})
+        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'require_score': False, 'jetson': 'https://j:8443'})
         with patch('stress_relay.query', side_effect=query), patch('stress_relay.fresh_frame', side_effect=lambda *a: next(frames)), \
                 patch('stress_relay.time.time', side_effect=lambda: next(now)), \
                 patch('stress_relay.time.monotonic', side_effect=lambda: next(clock)), \
@@ -268,7 +282,7 @@ class RelayTests(unittest.TestCase):
                 return {'phase': 'stress', 'id': 'S'}
             stamp = float(_['headers']['X-Timestamp'])
             return {'timestamp': stamp, 'score': 40. if stamp < 5 else 70., 'face_id': 1 if stamp < 5 else 2}
-        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'jetson': 'https://j:8443'})
+        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'require_score': False, 'jetson': 'https://j:8443'})
         with patch('stress_relay.query', side_effect=query), patch('stress_relay.fresh_frame', side_effect=lambda *a: next(frames)), \
                 patch('stress_relay.time.time', return_value=100), patch('stress_relay.time.monotonic', side_effect=lambda: next(clock)), \
                 patch('stress_relay.time.sleep'):
@@ -276,7 +290,7 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(result['status'], 'completed')
         self.assertEqual(result['index'], 70.)  # only the second person's values
 
-    def run_frames(self, frames, scores):
+    def run_frames(self, frames, scores, require_score=False):
         """measure() over frames (stamp, facing); scores maps a stamp to the Jetson's (score, face_id)."""
         clock = iter(range(100, 10_000))
         frames = iter((stamp, 'cam', b'jpg', [0, 0, 9, 9], facing) for stamp, facing in frames)
@@ -287,7 +301,7 @@ class RelayTests(unittest.TestCase):
             stamp = float(_['headers']['X-Timestamp'])
             score, person = scores(stamp)
             return {'timestamp': stamp, 'score': score, 'face_id': person}
-        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'jetson': 'https://j:8443'})
+        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'require_score': require_score, 'jetson': 'https://j:8443'})
         with patch('stress_relay.query', side_effect=query), patch('stress_relay.fresh_frame', side_effect=lambda *a: next(frames)),                 patch('stress_relay.time.time', return_value=100), patch('stress_relay.time.monotonic', side_effect=lambda: next(clock)),                 patch('stress_relay.time.sleep'):
             return relay.measure(args, 'w', 'j', 'S', 1000)
 
@@ -311,6 +325,15 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(self.watch([(1, False), (2, True), (2.5, True), (3.5, True), (4, True)]), 2.0)
         self.assertEqual(self.watch([(1, True), (4, True), (5, True), (6, True)]), 2.0)  # a 3 s gap starts again at 4
         self.assertEqual(self.watch([(1, True), (1, True), (1.5, True)]), .5)  # a repeated stamp counts once
+
+    def test_standalone_waits_for_score_despite_gaze(self):
+        with patch('stress_relay.GazeWatch') as watch:
+            watch.return_value.seconds = 3
+            result = self.run_frames(((i, True) for i in range(1, 100)),
+                                     lambda i: (None, None) if i < 4 else (63., 1),
+                                     require_score=True)
+        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(result['index'], 63.)
 
     def test_two_seconds_facing_ends_with_the_values_so_far(self):
         for scores, expected in ((lambda s: (30., 1), {'status': 'completed', 'index': 30., 'samples': 3}),
@@ -343,7 +366,7 @@ class RelayTests(unittest.TestCase):
                 return replies[0]
             stamp = float(_['headers']['X-Timestamp'])
             return {'score': None, 'stale': True} if stamp == 1 else {'timestamp': stamp, 'score': 70., 'face_id': 3}
-        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'jetson': 'https://j:8443'})
+        args = type('Args', (), {'coordinator': 'http://127.0.0.1:8794', 'camera': 'c', 'require_score': False, 'jetson': 'https://j:8443'})
         with patch('stress_relay.query', side_effect=query), patch('stress_relay.fresh_frame', side_effect=lambda *a: next(frames)), \
                 patch('stress_relay.time.time', return_value=100), patch('stress_relay.time.monotonic', side_effect=lambda: next(clock)), \
                 patch('stress_relay.time.sleep'):

@@ -68,51 +68,17 @@ try {
   await send('Page.navigate', {url});
   await until(() => evaluate("document.querySelector('button')?.textContent === 'チェックを開始'"), 'Start button missing');
   await evaluate("document.querySelector('button').click()");
-  await until(() => evaluate(`(() => {
-    const doc = document.querySelector('iframe')?.contentWindow;
-    return !!doc?.vm?.runtime.getTargetForStage() && doc.document.querySelector('#loading')?.hidden;
-  })()`), 'TurboWarp failed to load');
-  const meta = await evaluate(`(() => {
-    const child = document.querySelector('iframe').contentWindow;
-    const schema = JSON.parse(child.document.querySelector('#mirs-survey-schema').textContent);
-    const stage = child.vm.runtime.getTargetForStage();
-    return { count:stage.variables[schema.answers_id].value.length,
-      error:!child.document.querySelector('#error').hidden };
-  })()`);
-  assert.equal(meta.count, 20);
-  assert.equal(meta.error, false);
-  function io(key, isDown) {
-    return evaluate(`document.querySelector('iframe').contentWindow.vm.postIOData('keyboard', ${JSON.stringify({key, isDown})})`);
+  const survey = "document.querySelector('#content iframe')?.contentDocument";
+  await until(() => evaluate(`!!${survey}?.querySelector('[data-act="start"]')`), 'Survey did not open');
+  await evaluate(`${survey}.querySelector('[data-act="start"]').click()`);
+  for (let i = 0; i < 6; i++) {
+    await evaluate(`${survey}.querySelector('[data-i="${i % 4}"]').click()`);
   }
-  await io('ArrowRight', true);
-  await until(() => evaluate(`(() => {
-    const child = document.querySelector('iframe').contentWindow;
-    const schema = JSON.parse(child.document.querySelector('#mirs-survey-schema').textContent);
-    return child.vm.runtime.getTargetForStage().variables[schema.answers_id].value[0] === 2;
-  })()`), 'Original Scratch answer editing did not run');
-  await io('ArrowRight', false);
-  await evaluate(`(() => {
-    const child = document.querySelector('iframe').contentWindow;
-    const schema = JSON.parse(child.document.querySelector('#mirs-survey-schema').textContent);
-    const stage = child.vm.runtime.getTargetForStage();
-    stage.lookupVariableByNameAndType('sel', '').value = 20;
-  })()`);
-  await sleep(200);
-  await io(' ', true);
-  await sleep(150);
-  await io(' ', false);
-  await sleep(450);
-  const unfilled = await (await fetch(url + 'api/status')).json();
-  assert.equal(unfilled.survey_completed, false);
-  await evaluate(`(() => {
-    const child = document.querySelector('iframe').contentWindow;
-    const schema = JSON.parse(child.document.querySelector('#mirs-survey-schema').textContent);
-    const stage = child.vm.runtime.getTargetForStage();
-    // Populate known VM values to test the storage connection with no physical controller.
-    stage.variables[schema.answers_id].value = Array.from({length:20}, (_, i) => i % 4);
-  })()`);
-  await io(' ', true);
-  await until(() => evaluate("document.querySelector('h1')?.textContent === 'セルフチェックが完了しました'"), 'Survey did not complete');
+  const status = async () => (await fetch(url + 'api/status')).json();
+  assert.equal((await status()).survey_completed, false);
+  await evaluate(`${survey}.querySelector('button.opt').click()`);
+  await until(async () => (await status()).phase === 'offer', 'Survey did not complete');
+  await until(() => evaluate("document.querySelector('#content iframe')?.getAttribute('src') === '/game'"), 'Game menu missing');
   const file = (await readdir(path.join(temp, 'data'))).find(name => name.endsWith('.json'));
   const record = JSON.parse(await readFile(path.join(temp, 'data', file), 'utf8'));
   assert.equal(Object.hasOwn(record, 'survey'), false);
@@ -120,7 +86,7 @@ try {
   assert.equal(record.approach, 'simulated');
   assert.equal(Object.hasOwn(record, 'voice'), false);
   assert.deepEqual(errors, []);
-  console.log('Chromium: UI3 opened without an audio step. The 20-question submission completed without storing responses.');
+  console.log('Chromium: Six answers confirmed and game menu opened without storing individual answers.');
 } finally {
   socket?.close();
   browser?.kill();

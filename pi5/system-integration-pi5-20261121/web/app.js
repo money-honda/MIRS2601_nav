@@ -61,7 +61,7 @@ function button(label, task) {
 
 function frame(url, label, game = false) {
   const el = document.createElement('iframe');
-  el.src = url;
+  el.src = url === '/game' && state.game ? '/game#list' : url;
   el.title = label;
   el.allow = game ? 'gamepad *' : 'gamepad';
   if (game) el.setAttribute('sandbox', 'allow-scripts');
@@ -69,26 +69,51 @@ function frame(url, label, game = false) {
   content.append(el);
 }
 
+
+let penguinReadyAt = Infinity;
+if (standalone) {
+  const penguin = document.createElement('iframe');
+  penguin.title = '測定中';
+  penguin.addEventListener('load', () => {
+    requestAnimationFrame(() => {
+      penguinReadyAt = performance.now() + 3000;
+    });
+  }, {once: true});
+  penguin.src = '/standby';
+  content.replaceChildren(penguin);
+}
+
+function waitingForMeasurement(next) {
+  if (!standalone || !next.stress_enabled) return false;
+  if (next.phase === 'stress') return true;
+  return next.phase === 'survey' && (next.stress !== 'completed' ||
+    !Number.isFinite(next.stress_index) || performance.now() < penguinReadyAt);
+}
+
 function render(next) {
+  if (waitingForMeasurement(next)) return;
   if (state.phase === 'survey' && next.id === state.id && next.survey_completed && next.phase !== 'survey') {
     if (surveyTransitionTimer === undefined) {
-      // Show both stress values for 5 s before the game-selection page starts loading.
       const result = document.createElement('div');
       result.id = 'result';
-      const line = (label, value) => {
-        const row = document.createElement('p');
-        row.textContent = label + '：' + (value ?? '測定なし');
-        result.append(row);
-      };
-      line('アンケートのストレス値(STAI-6, 20〜80)', next.survey_score ?? state.survey_score);
-      line('カメラのストレス値(0〜100)', next.stress_index ?? state.stress_index);
+      result.textContent = 'ご協力ありがとうございました。';
       document.body.append(result);
       surveyTransitionTimer = setTimeout(() => {
-        result.remove();
-        state = next;
-        surveyTransitionTimer = undefined;
-        render(next);
-      }, 5000);
+        result.replaceChildren();
+        const line = (label, value) => {
+          const row = document.createElement('p');
+          row.textContent = label + '：' + (value ?? '測定なし');
+          result.append(row);
+        };
+        line('アンケートのストレス値(STAI-6, 20〜80)', next.survey_score ?? state.survey_score);
+        line('カメラのストレス値(0〜100)', next.stress_index ?? state.stress_index);
+        surveyTransitionTimer = setTimeout(() => {
+          result.remove();
+          state = next;
+          surveyTransitionTimer = undefined;
+          render(next);
+        }, 5000);
+      }, 2000);
     }
     return;
   }
@@ -98,7 +123,7 @@ function render(next) {
   activeKey = key;
   if (state.phase === 'game') {  // the game is the whole page; its exit button ends the session
     location.replace('/games/' + encodeURIComponent(state.game) + '?id=' + encodeURIComponent(state.id) +
-                     (kiosk ? '&kiosk=1' : ''));
+                     (kiosk ? '&kiosk=1' : standalone ? '&standalone=1' : ''));
     return;
   }
   document.getElementById('mode').textContent = state.mode === 'demo' ? 'PCデモ・走行模擬' : '停止状態での統合試験';
@@ -187,6 +212,11 @@ async function poll() {
 }
 
 window.addEventListener('message', event => {
+  if (event.origin === location.origin && event.source === content.querySelector('iframe')?.contentWindow &&
+      event.data?.type === 'survey-sent' && state.phase === 'survey' && event.data.state?.id === state.id) {
+    render(event.data.state);
+    return;
+  }
   if (event.origin !== 'null' || event.source !== content.querySelector('iframe')?.contentWindow) return;
   if (state.phase === 'offer' && event.data?.type === 'mirs-game-selected') {
     const game = event.data.game;

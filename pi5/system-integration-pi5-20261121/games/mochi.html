@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>もちの帰り道 | MIRS 2601</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff7e7;color:#302445;font:bold 16px Meiryo,sans-serif;display:grid;place-items:center;min-height:100vh}
+main{width:min(94vw,1160px,calc((100vh - 144px)*1.778));min-width:min(94vw,540px)}
+header,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+h1{font-size:clamp(20px,3vw,32px);margin:0 auto 0 0;letter-spacing:.06em}
+button,a,kbd{font:inherit;color:inherit;text-decoration:none;background:white;border:2px solid;border-radius:9px;padding:6px 12px;box-shadow:0 3px #302445;cursor:pointer}
+kbd{padding:2px 7px;cursor:auto}button:hover,a:hover{background:#ffcd87}
+canvas{width:100%;display:block;border-radius:16px;outline:3px solid;box-shadow:0 7px #302445;image-rendering:pixelated}
+footer{justify-content:center;font-size:14px;gap:20px;margin-top:24px}
+.preview header,.preview footer{display:none}.preview main,.preview canvas{width:100vw;height:100vh;object-fit:cover;border-radius:0}.preview{overflow:hidden}
+</style>
+<main><header><a href="../index.html">‹ 一覧</a><h1>もちの帰り道</h1><button id="customPad">ボタン設定</button><button id="sound">音 ON</button><button id="pause">Ⅱ 休憩</button></header>
+<canvas width="960" height="540" aria-label="夕暮れの海沿いを右へ進み、家の玄関を目指そう"></canvas>
+<footer>ボタン設定で操作を確認・変更できます　SELECT / START でポーズ・再開</footer></main>
+<script>
+'use strict'
+const $=s=>document.querySelector(s),g=$('canvas').getContext('2d'),preview=location.search.includes('preview')
+const ink='#302445',cream='#fff5cf',red='#ee5059',gold='#ffcb59'
+const coins=new Set();let audio,muted=false
+function tone(f,d=.1,end=f){
+ if(muted||preview||!window.AudioContext)return
+ audio??=new AudioContext()
+ const a=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime
+ a.type='square';a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(end,t+d)
+ v.gain.value=.035;v.gain.exponentialRampToValueAtTime(.001,t+d)
+ a.connect(v).connect(audio.destination);a.start();a.stop(t+d)
+}
+const keys=new Set()
+let state='play',miss=0,checkpoint=false,x,y,v,cam,t,bridge,fall,spike,block,goal,grace,buffer,delay,reason,face,walk
+function reset(full=false){
+ if(full){checkpoint=false;miss=0;coins.clear()}
+ x=checkpoint?1550:110;y=420;v=0;cam=Math.max(0,x-270);t=bridge=fall=spike=buffer=0
+ goal=2820;block=false;grace=6;face=1;walk=false;state='play';$('#pause').textContent='Ⅱ 休憩'
+}
+reset()
+const inSession=new URLSearchParams(location.search).has('id')
+if(inSession){
+ $('header').style.paddingRight='150px'
+ $('header a').onclick=e=>{e.preventDefault();window.dispatchEvent(new Event('mirs-game-exit'))}
+}
+function pause(){
+ if(state==='play')state='pause'
+ else if(state==='pause')state='play'
+ $('#pause').textContent=state==='pause'?'▶ 再開':'Ⅱ 休憩'
+}
+function action(k){
+ if((state==='pause'||state==='clear')&&k==='Backspace'){$('header a').click();return}
+ if(k==='Escape'){pause();return}
+ if(k==='KeyR'){reset(state==='clear');return}
+ if(!['Space','ArrowUp','KeyW','Enter'].includes(k))return
+ if(state==='clear')reset(true)
+ else if(state==='pause')pause()
+ else if(state==='dead')reset()
+ else buffer=7
+}
+$('#pause').onclick=()=>{pause();$('#pause').blur()}
+$('#sound').onclick=()=>{muted=!muted;$('#sound').textContent=muted?'音 OFF':'音 ON';tone(540);$('#sound').blur()}
+onkeydown=e=>{
+ if(document.querySelector('dialog[open]'))return
+ if(e.target!==document.body&&e.code==='Enter')return
+ if(['Space','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()
+ if(!e.repeat)action(e.code)
+ keys.add(e.code)
+}
+onkeyup=e=>keys.delete(e.code)
+onblur=()=>{keys.clear();if(!preview&&state==='play'&&t)pause()}
+
+
+// Controller bindings are separate for each game, device type and player slot.
+const padConfig=(()=>{
+ const names=["左移動","右移動","ジャンプ","やり直す"];
+ const cache=new Map();
+ const key=(p,i)=>'mirs.buttons.v2.mochi.'+i+'.'+p.mapping+'.'+p.id+'.'+p.buttons.length;
+ const defaults=[-1,-2,1,0];
+ // Negative numbers represent directions from either axes or D-pad buttons.
+ function pressed(p){
+   const std=p.mapping==='standard',b=n=>!!p.buttons[n]?.pressed;
+   const held=new Set();
+   const x=p.axes[0]||0,y=p.axes[1]||0;
+   if(x<-.55||std&&b(14))held.add(-1);
+   if(x>.55||std&&b(15))held.add(-2);
+   if(y<-.55||std&&b(12))held.add(-3);
+   if(y>.55||std&&b(13))held.add(-4);
+   p.buttons.forEach((btn,j)=>{if(btn.pressed&&!(std&&j>=12&&j<=15))held.add(j)});
+   return held;
+ }
+ // Retropedia SFC (16c0:05dc) exposes L/R as buttons 4/5 on the Pi.
+ function fixed(p){
+   if(p.mapping==='standard')return [8,9];
+   if(p.buttons.length===8||/retropedia|sfc_controller|16c0.*05dc/i.test(p.id))return [6,7];
+   return [4,5];
+ }
+ const reserved=(p,b)=>fixed(p).includes(b)||(p.mapping==='standard'&&b>=12&&b<=15);
+ const padLabel=(n,p)=>n<0?['←','→','↑','↓'][-n-1]:n===1?'A':n===0?'B':p&&fixed(p)[0]!==4&&n===4?'L':p&&fixed(p)[0]!==4&&n===5?'R':'ボタン '+n;
+ function mapping(p,i){
+   const id=key(p,i);
+   if(!cache.has(id)){
+     let v;
+     try{v=JSON.parse(localStorage.getItem(id))}catch{}
+     cache.set(id,Array.isArray(v)&&v.length===names.length&&new Set(v).size===v.length&&
+       v.every(b=>Number.isInteger(b)&&b>=-4&&b<p.buttons.length&&!reserved(p,b))?v:null);
+   }
+   return cache.get(id);
+ }
+ function read(p,i){
+   const held=pressed(p),map=mapping(p,i)||defaults;
+   return {assigned:map.map(n=>held.has(n)),pause:fixed(p).some(n=>held.has(n))};
+ }
+ let slot=0,draft=null,notice='',wait=false,closing=false,device=null;
+ const pads=()=>Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected!==false);
+ const panel=document.createElement('dialog');
+ panel.style.cssText='width:min(490px,92vw);padding:22px;border:2px solid #17324c;border-radius:18px;background:#fffdf7;color:#18304b;text-align:center;font:600 17px/1.55 sans-serif;max-height:92vh;overflow:auto;box-shadow:0 0 0 100vmax #09182caa';
+ document.body.append(panel);
+ panel.addEventListener('cancel',e=>{e.preventDefault();back()});
+ function paint(){
+   const p=pads()[slot];
+   const map=draft||(p&&mapping(p,slot))||defaults;
+   panel.innerHTML='<h2 style="margin:0 0 12px">ボタン設定</h2>'+
+    '<button id="padSlot">◀　'+(slot+1)+'P　▶</button>'+
+    '<div style="margin:12px auto">'+names.map((label,j)=>
+    '<div style="display:flex;justify-content:space-between;padding:3px 12px;background:'+(draft?.length===j?'#ffe298':'#edf2f8')+'"><span>'+label+'</span><span>'+
+    (map[j]!=null?padLabel(map[j],p):'―')+'</span></div>').join('')+'</div>'+
+    '<div style="font-size:14px">SELECT / START はポーズ・再開専用です</div><div>'+(draft?names[draft.length]+'に使うボタンを押してください':p?'左右で 1P / 2P を選択':'コントローラーが未接続です')+'</div>'+
+    '<div style="font-size:15px;color:#155899;min-height:24px">'+notice+'</div>'+
+    (draft?'':'<button id="padStart">A ボタン割り当て変更</button> <button id="padReset">↓ 初期化</button> ')+
+    '<button id="padBack">'+(draft?'START キャンセル':'B 戻る')+'</button>';
+   panel.querySelector('#padSlot').onclick=flip;
+   panel.querySelector('#padBack').onclick=back;
+   if(!draft){
+    panel.querySelector('#padStart').onclick=start;
+    panel.querySelector('#padReset').onclick=()=>save(null);
+   }
+ }
+ function open(){slot=0;closing=false;draft=null;notice='';wait=true;device=pads()[0]?.index;paint();panel.showModal()}
+ function flip(){if(draft)return;slot=1-slot;device=pads()[slot]?.index;notice='';paint()}
+ function back(){if(draft){draft=null;notice='登録を取り消しました';paint()}else closing=true}
+ function start(){if(!pads()[slot])return;draft=[];notice='';wait=true;paint()}
+ function save(v){
+   const p=pads()[slot];if(!p)return;
+   const id=key(p,slot);cache.set(id,v);
+   try{localStorage.setItem(id,JSON.stringify(v));notice=v?'保存しました':'初期設定に戻しました'}
+   catch{notice='この画面を閉じるまで有効です'}
+   draft=null;paint();
+ }
+ function poll(){
+   if(!panel.open)return false;
+   const list=pads(),p=list[slot];
+   if(device!==p?.index){device=p?.index;draft=null;notice='';paint();wait=true}
+   const has=n=>list.some(g=>g.buttons[n]?.pressed);
+   const dir=(a,d,n)=>list.some(g=>(g.axes[a]||0)*d>.55||g.mapping==='standard'&&g.buttons[n]?.pressed);
+   const left=dir(0,-1,14),right=dir(0,1,15),down=dir(1,1,13),up=dir(1,-1,12);
+   if(!up&&!left&&!right&&!down&&!list.some(g=>g.buttons.some(b=>b.pressed))){
+     wait=false;if(closing){panel.close();const info=document.querySelector("#instructions");if(info)info.innerHTML=guide()}return true;
+   }
+   if(wait||closing)return true;
+   wait=true;
+   if(draft){
+     if(pressed(p).has(fixed(p)[1])){back();return true}
+     const inputs=[...pressed(p)];
+     if(inputs.some(b=>reserved(p,b))){notice='SELECT は登録できません';paint();return true}
+     if(inputs.length!==1){notice='選択したプレイヤーのボタンを1つ押してください';paint();return true}
+     if(draft.includes(inputs[0]))notice='別のボタンを選んでください';
+     else{draft.push(inputs[0]);notice=''}
+     if(draft.length===names.length)save(draft);else paint();
+   }else if(left||right)flip();
+   else if(has(0))back();
+   else if(has(1))start();
+   else if(down)save(null);
+   return true;
+ }
+ function guide(){
+   const list=pads().slice(0,2);
+   return (list.length?list:[null]).map((p,i)=>{
+     const v=p&&mapping(p,i)||defaults;
+     return (i+1)+'P　'+names.map((name,j)=>padLabel(v[j],p)+' '+name).join('　');
+   }).join('<br>');
+ }
+ return {open,poll,read,guide};
+})();
+
+
+document.querySelector('#customPad').onclick=()=>{if(state==='play')pause();padConfig.open()}
+let lastPad=[]
+function input(){
+ const pads=Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected!==false)
+ const p=pads[0],b=i=>!!p?.buttons[i]?.pressed
+ const configs=pads.map((pad,i)=>padConfig.read(pad,i))
+ const pauseDown=configs.some(c=>c.pause)
+ const canExit=state==='pause'||state==='clear'
+ const jump=canExit?pads.some(g=>g.buttons[1]?.pressed):configs.some(c=>c.assigned[2])
+ const up=pads.some(pad=>pad.axes[1]<-.5||pad.mapping==='standard'&&pad.buttons[12]?.pressed)
+ const now=[jump,pauseDown,pads.some(pad=>pad.buttons[0]?.pressed),up,configs.some(c=>c.assigned[3])]
+ if(pauseDown&&!lastPad[1])action('Escape')
+ else if(canExit&&up&&!lastPad[3])padConfig.open()
+ else if(canExit&&now[2]&&!lastPad[2])action('Backspace')
+ else if(!canExit&&now[4]&&!lastPad[4])action('KeyR')
+ else if(jump&&!lastPad[0])action('Space')
+ lastPad=now
+ return +(keys.has('ArrowRight')||keys.has('KeyD')||configs.some(c=>c.assigned[1]))
+ - +(keys.has('ArrowLeft')||keys.has('KeyA')||configs.some(c=>c.assigned[0]))
+}
+function die(s){
+ state='dead';delay=48;miss++;reason=s;tone(320,.32,55)
+}
+// Coordinates use the centre of the player's feet. Each tick is 1/60 s.
+const ground=[[0,420,550],[666,420,274],[1060,420,142],[1300,420,490],[1900,420,404],[2370,420,700]]
+function surfaces(){
+ const a=[...ground,[700,304,48],[748,304,48],[796,304,48],[2030,308,48]]
+ if(block)a.push([2078,308,48])
+ if(bridge<13)a.push([940,420,120])
+ return a
+}
+function tick(dir){
+ if(state==='dead'){if(--delay<=0)reset();return}
+ if(state!=='play')return
+ t++;walk=!!dir;if(dir)face=dir
+ x=Math.max(16,Math.min(3030,x+dir*4))
+ if(buffer>0&&grace>0){v=-14;grace=buffer=0;tone(260,.14,780)}
+ buffer--;grace--
+ if(x>320&&spike<12)spike++
+ if(x>920||bridge)bridge++
+ if(x>1600||fall)fall++
+ if(x>2680&&goal<2970){if(goal===2820)tone(610,.2,210);goal+=5}
+ const old=y;v=Math.min(16,v+.6);y+=v
+ if(!block&&x>2064&&x<2140&&old-34>=356&&y-34<356){block=true;tone(125)}
+ for(const [l,h,w] of surfaces()){
+  if(x+14<=l||x-14>=l+w)continue
+  if(old<=h&&y>=h){y=h;v=0;grace=6}
+  else if(h<420&&old-34>=h+48&&y-34<h+48){y=h+82;v=0}
+ }
+ for(const l of [550,1202,1790,2304])for(let i=0;i<3;i++){const a=l+14+i*44;if(!coins.has(a)&&Math.abs(a-x)<24&&Math.abs(y-18-(320-32*(i%2)))<30){coins.add(a);tone(980,.08,1400)}}
+ if(!checkpoint&&x>=1520){checkpoint=true;tone(550,.3,1100)}
+ cam=Math.min(2110,Math.max(0,x-270))
+ if(y>576)return die('海に落ちた！')
+ if(x>384&&x<456&&y>424-spike*3)return die('そこから出るの？')
+ if(x>1634&&x<1730&&y-32<rockY()+68&&y>rockY())return die('頭上注意！')
+ if(x>2140&&x<2208&&y>390)return die('上から行こう。')
+ if(x>2600&&x<2670&&y>390)return die('あと少し！')
+ if(Math.abs(x-goal)<22&&y===420){state='clear';tone(440,.45,1320)}
+}
+function rockY(){return fall?Math.min(600,-80+fall*fall*.8):-80}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function label(s,x,y,n,c=cream,align='center'){
+ g.fillStyle=c;g.textAlign=align;g.font='bold '+n+'px Meiryo,sans-serif';g.fillText(s,x,y)
+}
+function box(x,y,w,h,c){rect(x,y,w,h,ink);rect(x+4,y+4,w-8,h-8,c)}
+function disc(x,y,r,c){
+ for(let i=-r;i<r;i+=4){let w=Math.round(Math.sqrt(r*r-i*i)/4)*4;rect(x-w,y+i,2*w,4,c)}
+}
+function scene(){
+ let sky=g.createLinearGradient(0,0,0,350)
+ sky.addColorStop(0,'#8069b7');sky.addColorStop(.55,'#fa9196');sky.addColorStop(1,'#ffd888')
+ rect(0,0,960,540,sky)
+ const sun=734-cam*.08
+ disc(sun,214,76,'#ffbb83');disc(sun,214,64,cream)
+ for(let i=0;i<8;i++){
+  let l=(i*317+70-cam*.14+t*.12+1200)%1200-150,h=84+i*53%150
+  rect(l,h,132,8,'#ffcab1');rect(l+24,h-8,76,8,'#ffcab1');rect(l+48,h-16,24,8,'#ffcab1')
+ }
+ for(let i=0;i<960;i+=8){
+  let u=i+cam*.23,h=24+Math.round((Math.sin(u*.011)*26+Math.cos(u*.024)*12)/8)*8
+  rect(i,314-h,8,Math.max(0,h+8),'#a06fa1')
+ }
+ rect(0,320,960,220,'#846dae')
+ for(let i=0;i<60;i++){
+  rect((i*337+t*.4)%1030-70,320+i*37%215,64,4,'#bb82b1')
+  rect(sun+Math.sin(i*34+t*.04)*58-40,320+i*4,24+i*17%100,3,'#ffb092')
+ }
+ for(let i=0;i<5;i++){
+  const l=i*362-80-cam*.48%362
+  rect(l,180,10,240,'#57416d');rect(l-24,200,58,8,'#57416d')
+  for(let j=0;j<362;j+=3)rect(l+j,190+48*Math.sin(j*Math.PI/362),4,3,'#57416d')
+ }
+}
+function spikes(l,w,h){
+ for(let j=0;j<w;j+=20)for(let i=0;i<h;i+=3){
+  let a=Math.floor(10*i/h);rect(l+j+10-a,420-h+i,a*2+2,3,ink)
+  if(a>3)rect(l+j+13-a,420-h+i,2*a-6,3,'#ff7768')
+ }
+}
+function draw(){
+ scene();g.save();g.translate(-cam,0)
+ for(const [l,h,w] of surfaces()){
+  if(h===420){
+   rect(l,h,w,144,ink);rect(l,h+4,w,8,'#ffd18e');rect(l,h+12,w,10,'#cc706d')
+   for(let i=0;i<w-4;i+=40)rect(l+i,h+4,4,18,ink)
+   for(let i=0;i<w-24;i+=32)rect(l+i+6,h+32+i%3*12,18,8,'#50365a')
+  }else{
+   box(l,h,w,48,l===748?gold:'#cf6864');rect(l+4,h+4,40,5,cream)
+   label(l===748?'？':'×',l+24,h+36,28,ink)
+  }
+ }
+ for(const l of [230,844,1400,2450]){
+  rect(l,360,10,60,ink);box(l-30,340,72,44,'#ffcb86');label('➜',l+6,373,30,ink)
+ }
+ for(const l of [550,1202,1790,2304]){
+  for(let i=0;i<3;i++){
+   if(coins.has(l+14+i*44))continue;const h=320-32*(i%2)+4*Math.sin(t/14+i)
+   disc(l+14+i*44,h,12,ink);disc(l+14+i*44,h,8,gold);rect(l+12+i*44,h-4,4,8,cream)
+  }
+ }
+ rect(1520,272,6,148,ink);box(1524,276,78,40,checkpoint?'#68e8bd':cream);label('SAVE',1563,303,18,ink)
+ spikes(390,60,spike*3);spikes(2144,60,33);spikes(2604,60,33)
+ let ry=rockY();box(1648,ry,68,68,'#846799');label('▼',1682,ry+46,32)
+ if(fall&&fall<24)label('！',1682,240,48,red)
+ box(goal-64,308,128,112,'#ffaf74')
+ for(let i=0;i<8;i++)rect(goal-52-i*4,264+i*6,104+i*8,7,ink)
+ box(goal-25,348,50,72,cream);label('家',goal,335,21,ink)
+ if(goal>2820&&goal<2970)label('!?',goal,246,26)
+ g.save();g.translate(x,Math.round(y));g.scale(face,1)
+ const step=walk&&v===0?Math.sin(t*.4)*4:0
+ rect(-17-step,-8,13,8,ink);rect(5+step,-8,13,8,ink)
+ for(let i=0;i<2;i++){
+  const c=i?'#fffbee':ink
+  rect(-20+i*4,-28+i*4,40-i*8,22-i*8,c);rect(-15+i*4,-36+i*4,30-i*8,32-i*8,c)
+ }
+ rect(-24,-13,12,6,red);rect(-16,-10,32,5,red)
+ rect(-6,-26,4,7,ink);rect(9,-26,4,7,ink);rect(0,-18,7,3,ink);rect(-12,-19,5,4,'#ff9387')
+ g.restore();g.restore()
+ if(preview)return
+ rect(22,22,244,46,ink);label('1-1　夕焼け海岸',144,53,22)
+ label("● "+coins.size+" / 12",862,99,19,ink);rect(786,22,152,46,ink);label('ミス　'+miss,862,53,21)
+ rect(290,42,472,6,ink);rect(290,42,472*x/2970,6,gold);rect(284+472*x/2970,37,14,16,cream)
+ if(state==='dead'){box(326,150,308,64,ink);label(reason,480,191,24)}
+ if(state==='pause'||state==='clear'){
+  const win=state==='clear'
+  rect(0,0,960,540,'#261639aa');box(205,134,550,272,cream)
+  label(win?'ただいま！':'ひとやすみ',480,216,46,ink)
+  label(win?'ステージ 1 クリア　／　ミス '+miss+' 回':'ボタン設定で操作を確認できます',480,278,23,ink)
+  label(win?'A でもう一度':'SELECT / START で再開',480,334,21,ink)
+  label('↑ ボタン設定　 B 一覧へ',480,371,20,ink)
+ }
+}
+let prev=0,acc=0
+function frame(now){
+ acc+=Math.min(100,now-prev);prev=now
+ if(padConfig.poll()){acc=0;requestAnimationFrame(frame);return}
+ const dir=input()
+ while(acc>=1000/60){tick(dir);acc-=1000/60}
+ draw();requestAnimationFrame(frame)
+}
+if(preview){x=594;y=232;spike=12;draw()}else requestAnimationFrame(frame)
+</script></html>

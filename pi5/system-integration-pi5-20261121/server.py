@@ -41,7 +41,7 @@ PHASE_LABELS = {'consent': '同意確認', 'stress': 'ストレス測定中', 'a
 
 class SessionStore:
     def __init__(self, data_dir, mode, game_available, stress_enabled, *, record_answers=False, approach_enabled=False,
-                 unattended=False):
+                 unattended=False, no_ui_timeout=False):
         self.directory = data_dir
         self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.mode = mode
@@ -51,6 +51,7 @@ class SessionStore:
         self.approach_enabled = approach_enabled
         # Unattended (robot): no consent screen; a measurement that finds nobody ends quietly, not in the survey.
         self.unattended = unattended
+        self.no_ui_timeout = no_ui_timeout
         self.current = None
         self.lock = threading.Lock()
 
@@ -66,6 +67,8 @@ class SessionStore:
     def transition(self, record, phase, event, seconds=None):
         record['phase'] = phase
         record['events'] = record['events'] + [{'event': event, 'at': utc()}]
+        if self.no_ui_timeout and phase in ('consent', 'stress', 'survey', 'offer'):
+            seconds = None
         record['deadline'] = None if seconds is None else time.time() + seconds
         self.save(record)
         stress = record.get('stress') or {}
@@ -96,6 +99,7 @@ class SessionStore:
         response['approach'] = current.get('approach')
         return {**response, 'service': SERVICE, 'mode': self.mode, 'stress_enabled': self.stress_enabled,
                 'game_available': self.game_available, 'record_answers': self.record_answers,
+                'no_ui_timeout': self.no_ui_timeout,
                 'survey_completed': current.get('survey_completed', False),
                 'survey_saved': bool(current.get('survey')),
                 # Shown for a moment right after the survey is sent.
@@ -173,6 +177,8 @@ class SessionStore:
                 record['game'] = game
             self.transition(record, 'game' if args['play'] else 'finished',
                             'game_accepted' if args['play'] else 'game_declined')
+        elif action == 'game-return' and phase == 'game':
+            self.transition(record, 'offer', 'game_returned', SURVEY_SECONDS)
         elif action == 'game-end' and phase == 'game':
             self.transition(record, 'finished', 'game_ended')
         else:
@@ -181,7 +187,8 @@ class SessionStore:
 
 
 # Keep the D1-30 URLs for the original games. New games use the filename stem.
-ORIGINAL_GAMES = {'reversi': 'Reversi', 'tetrinu': 'Tetrinu', 'morio': 'Morio', 'ping': 'Ping', 'mine': 'Mine'}
+ORIGINAL_GAMES = {'reversi': 'Reversi', 'tetrinu': 'Tetrinu', 'morio': 'Morio', 'ping': 'Ping', 'mine': 'Mine',
+                  'mochi': 'mochi'}
 
 
 def game_files():
@@ -198,11 +205,11 @@ ASSETS = {
     '/app.js': ('web/app.js', 'text/javascript; charset=utf-8'),
     '/app.css': ('web/app.css', 'text/css; charset=utf-8'),
     '/survey-bridge.js': ('web/survey-bridge.js', 'text/javascript; charset=utf-8'),
-    '/ui3': ('content/ui3.html', 'text/html; charset=utf-8'),
+    '/ui3': ('content/survey.html', 'text/html; charset=utf-8'),
     '/standby': ('content/standby.html', 'text/html; charset=utf-8'),
     '/game': ('content/select.html', 'text/html; charset=utf-8'),
 }
-UI_ACTIONS = {'start', 'consent', 'skip', 'survey', 'cancel', 'game-choice', 'game-end'}
+UI_ACTIONS = {'start', 'consent', 'skip', 'survey', 'cancel', 'game-choice', 'game-return', 'game-end'}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -269,6 +276,9 @@ class Handler(BaseHTTPRequestHandler):
                 # IDs contain only ASCII letters, numbers, hyphens and underscores.
                 buttons = ''.join(f'<button data-game="{name}">{name}</button>' for name in games)
                 data = data.replace(b'<!-- games -->', buttons.encode('ascii'))
+            elif path == '/ui3':
+                script = b'<script src="/survey-bridge.js"></script>'
+                data = data.replace(b'</body>', script + b'</body>', 1)
             elif path == '/game' or path.startswith('/games/'):
                 bridge = (ROOT / 'web' / ('game-select.js' if path == '/game' else 'game-exit.js')).read_bytes()
                 # TurboWarp's embedded runtime also contains this text.
@@ -460,6 +470,8 @@ def main():
                         help='ロボット用: 同意画面を出さずに開始と同時にストレス測定へ進み、測定できなければセルフチェックに進まず終了する')
     parser.add_argument('--fake-approach', action='store_true',
                         help='接近は走行せずに到着したものとして扱い、アンケートへ進む(--enable-approach と併用)')
+    parser.add_argument('--no-ui-timeout', action='store_true',
+                        help='セルフチェックとゲーム選択の制限時間を無効にする')
     args = parser.parse_args()
     if args.enable_approach and not args.enable_stress:
         parser.error('--enable-approach には --enable-stress が必要です')
@@ -472,8 +484,8 @@ def main():
     token = os.environ.get('MIRS_WORKER_TOKEN', '').encode()
     if args.enable_stress and (args.mode != 'bench' or len(token) < 24):
         parser.error('Jetson連携にはbenchモードと24文字以上のMIRS_WORKER_TOKENが必要です')
-    if not (ROOT / 'content/ui3.html').is_file():
-        parser.error('content/ui3.htmlを準備してください（prepare_ui3.py）')
+    if not (ROOT / 'content/survey.html').is_file():
+        parser.error('content/survey.htmlを準備してください')
     try:
         server = ThreadingHTTPServer(('127.0.0.1', args.port), Handler)
     except OSError as error:
@@ -491,6 +503,7 @@ def main():
             existing and existing.get('mode') == args.mode
             and existing.get('stress_enabled') is args.enable_stress
             and existing.get('record_answers') is record_answers
+            and existing.get('no_ui_timeout', False) is args.no_ui_timeout
             and not args.enable_stress and args.data_dir == ROOT / 'data'
         ):
             print(f'統合試験版は起動済みです。ブラウザーで http://127.0.0.1:{args.port}/ を開いてください。')
@@ -501,7 +514,7 @@ def main():
         server.state = SessionStore(args.data_dir, args.mode, (ROOT / 'content/select.html').is_file(),
                                     args.enable_stress, record_answers=record_answers,
                                     approach_enabled=args.enable_approach,
-                                    unattended=args.unattended)
+                                    unattended=args.unattended, no_ui_timeout=args.no_ui_timeout)
         stopping = threading.Event()
         worker = threading.Thread(target=run_robot_flow, args=(server.state, stopping, args.fake_approach))
         if args.enable_approach:
